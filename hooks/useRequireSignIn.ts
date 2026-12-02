@@ -16,10 +16,19 @@ function currentPagePath(): string | null {
   return state && linking.config ? getPathFromState(state as any, linking.config) : null;
 }
 
+export type RequireSignInOptions = {
+  /**
+   * The link path a guest lands on after signing in, e.g. `'community/adoption/new'` — so the
+   * action they asked for resumes, not just the page they were on. Default: the page.
+   */
+  resumePath?: string;
+};
+
 /**
  * Wraps an action only a signed-in user can take — booking, messaging, a group request — for the
  * pages a guest can browse (app review G7). Signed in, the action runs. A guest is sent to sign in
- * instead, with the page remembered, so signing in (or signing up) brings them back to it.
+ * instead, with the page (or `resumePath`) remembered, so signing in (or signing up) brings them
+ * back to it.
  */
 export function useRequireSignIn() {
   const { isLoggedIn } = useAuth();
@@ -27,12 +36,12 @@ export function useRequireSignIn() {
   const navigation = useNavigation<any>();
 
   return useCallback(
-    (action: () => void) => {
+    (action: () => void, options?: RequireSignInOptions) => {
       if (isLoggedIn) {
         action();
         return;
       }
-      rememberDeepLink(currentPagePath());
+      rememberDeepLink(options?.resumePath ?? currentPagePath());
       // Said on the sign-in page: it opened on "Welcome back!" with no word on why.
       navigation.navigate('Login', { notice: t('login.signInToContinue') });
     },

@@ -9,6 +9,7 @@ import { useNotifications } from '../../context/NotificationsContext';
 import { useMessages } from '../../context/MessagesContext';
 import {
   GROUP_LABEL_KEYS,
+  navSelectionRoute,
   primaryNavItems,
   secondaryNavGroups,
   type NavItem,
@@ -53,7 +54,10 @@ export default function SideNav({ activeRoute }: SideNavProps) {
   const { unreadCount } = useNotifications();
   const { unreadCount: unreadMessages } = useMessages();
 
-  const roles = { isPartner, isAdmin, isProviderProfile, isGuest: !isLoggedIn };
+  const isGuest = !isLoggedIn;
+  const roles = { isPartner, isAdmin, isProviderProfile, isGuest };
+  // A child screen (a listing's page) keeps its parent item (Adoption) highlighted.
+  const selectedRoute = navSelectionRoute(activeRoute);
   const primary = primaryNavItems(roles);
   const groups = secondaryNavGroups(roles);
 
@@ -73,7 +77,7 @@ export default function SideNav({ activeRoute }: SideNavProps) {
   };
 
   const renderItem = (item: NavItem) => {
-    const isSelected = activeRoute === item.route;
+    const isSelected = selectedRoute === item.route;
     const badge = badgeFor(item);
 
     return (
@@ -81,7 +85,7 @@ export default function SideNav({ activeRoute }: SideNavProps) {
         key={item.route}
         // A real link on web (an <a href>), so an entry opens in a new tab like any other link.
         {...({ href: navItemHref(item) } as object)}
-        onPress={(e) => pressNavItem(item, e)}
+        onPress={(e) => pressNavItem(item, e, isGuest)}
         accessibilityRole="link"
         accessibilityLabel={t(item.labelKey)}
         accessibilityState={{ selected: isSelected }}

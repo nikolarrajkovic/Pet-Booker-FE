@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { TranslationKey } from '../i18n';
+import { isCommunityLive, type CommunityArea } from './communityFeatures';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -7,11 +8,11 @@ type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
  * Which section of the sidebar an item belongs to.
  *
  * `primary` is the set the **mobile tab bar** shows — the app's top-level destinations. The other
- * three groups exist only in the web design: on a phone they are reached through the Profile and
- * Partner Hub menus, which is fine when navigation is a 5-icon bar, and pointless when there is a
- * whole column of space for them.
+ * groups exist only in the web design: on a phone they are reached through the Profile, Partner
+ * Hub and Community screens, which is fine when navigation is a 5-icon bar, and pointless when
+ * there is a whole column of space for them.
  */
-export type NavGroup = 'primary' | 'manage' | 'partner' | 'admin';
+export type NavGroup = 'primary' | 'community' | 'manage' | 'partner' | 'admin';
 
 export type NavItem = {
   /** The route to navigate to, and the one that marks this item selected. */
@@ -36,7 +37,27 @@ export type NavItem = {
    * text "Missing permission for command 'SearchPets'."
    */
   requires?: 'partner' | 'admin' | 'user' | 'consumer';
+  /**
+   * A Community item, hidden until its area is live (`navigation/communityFeatures.ts`); `'hub'`
+   * means "any area is live" — the Community tab and the hub itself.
+   */
+  community?: CommunityArea | 'hub';
+  /**
+   * A primary item the phone bar drops first when the account would get more than `MAX_TABS`; the
+   * Profile menu then lists it instead (phone design only). The sidebar always shows it.
+   */
+  optionalTab?: boolean;
+  /** Subtitle of the Profile-menu tile an `optionalTab` item becomes when the bar drops it. */
+  menuSubtitleKey?: TranslationKey;
+  /**
+   * Shown to guests although it needs an account: a guest's press asks them to sign in, then
+   * opens the item (its path is held by `navigation/pendingDeepLink`).
+   */
+  guestSignIn?: boolean;
 };
+
+/** The most tabs the phone bar shows (WEB_LAYOUT.md: 3–5). */
+export const MAX_TABS = 5;
 
 /**
  * Every navigation destination in the app, in one list.
@@ -71,6 +92,19 @@ export const NAV_ITEMS: NavItem[] = [
     requires: 'consumer',
   },
   {
+    // Hidden until a Community area is live. The first tab dropped when an account would have six
+    // (an admin who is also a partner): it then sits in the Profile menu (B22).
+    route: 'Community',
+    isTab: true,
+    labelKey: 'tabs.community',
+    icon: 'earth-outline',
+    group: 'primary',
+    requires: 'consumer',
+    community: 'hub',
+    optionalTab: true,
+    menuSubtitleKey: 'community.subtitle',
+  },
+  {
     route: 'PartnerHub',
     isTab: true,
     labelKey: 'tabs.partner',
@@ -87,6 +121,35 @@ export const NAV_ITEMS: NavItem[] = [
     requires: 'admin',
   },
   { route: 'Profile', isTab: true, labelKey: 'tabs.profile', icon: 'person', group: 'primary' },
+
+  // ── Community — one item per area, each hidden until its area is live ──────────────────────
+  {
+    route: 'AdoptionList',
+    labelKey: 'adoption.title',
+    icon: 'heart-outline',
+    group: 'community',
+    requires: 'consumer',
+    community: 'adoption',
+  },
+  {
+    // Private to the pet's owner, so it needs a user row; a guest still sees it and is asked to
+    // sign in, then lands on it.
+    route: 'HealthRecords',
+    labelKey: 'health.title',
+    icon: 'medkit-outline',
+    group: 'community',
+    requires: 'user',
+    community: 'health',
+    guestSignIn: true,
+  },
+  {
+    route: 'Forum',
+    labelKey: 'forum.title',
+    icon: 'chatbox-ellipses-outline',
+    group: 'community',
+    requires: 'consumer',
+    community: 'forum',
+  },
 
   // ── Manage — the Profile menu, promoted to real navigation on web ───────────────────────────
   {
@@ -217,10 +280,19 @@ export const NAV_ITEMS: NavItem[] = [
 
 /** Heading rendered above each sidebar group. `primary` needs none — it sits under the logo. */
 export const GROUP_LABEL_KEYS: Record<Exclude<NavGroup, 'primary'>, TranslationKey> = {
+  community: 'nav.community',
   manage: 'nav.manage',
   partner: 'nav.partner',
   admin: 'nav.admin',
 };
+
+/** Render order of the headed groups; a test pins that it names every key of GROUP_LABEL_KEYS. */
+export const SECONDARY_GROUP_ORDER = ['community', 'manage', 'partner', 'admin'] as const;
+
+/** A Community item shows only once its area (or, for the hub, any area) is live. */
+const isLive = (item: NavItem) =>
+  item.community === undefined ||
+  isCommunityLive(item.community === 'hub' ? undefined : item.community);
 
 export type NavRoles = {
   isPartner: boolean;
@@ -246,9 +318,13 @@ export function visibleNavItems({
   isGuest = false,
 }: NavRoles): NavItem[] {
   if (isGuest) {
+    // A guest browses the public pages: the primary ones, the public Community areas, and the
+    // items that ask them to sign in first (Health records).
     return NAV_ITEMS.filter(
       (item) =>
-        item.group === 'primary' && (item.requires === undefined || item.requires === 'consumer')
+        isLive(item) &&
+        (item.group === 'primary' || item.group === 'community') &&
+        (item.requires === undefined || item.requires === 'consumer' || item.guestSignIn === true)
     );
   }
   // A managed ProviderProfile has no user row, so both user-scoped destinations and the consumer
@@ -258,6 +334,7 @@ export function visibleNavItems({
   const canBook = !isProviderProfile;
 
   return NAV_ITEMS.filter((item) => {
+    if (!isLive(item)) return false;
     switch (item.requires) {
       case undefined:
         return true;
@@ -275,9 +352,30 @@ export function visibleNavItems({
   });
 }
 
-/** The tab-bar set: the primary destinations this account may see. */
+/** The primary destinations this account may see — the top of the sidebar. */
 export function primaryNavItems(roles: NavRoles): NavItem[] {
   return visibleNavItems(roles).filter((item) => item.group === 'primary');
+}
+
+/**
+ * The phone bar's tabs: the primary destinations, cut to `MAX_TABS` (B22). An account that would
+ * get more (an admin who is also a partner, once Community is live) loses its `optionalTab` items
+ * first; those move to the Profile menu (`droppedTabItems`). The sidebar is not budgeted.
+ */
+export function tabBarItems(roles: NavRoles): NavItem[] {
+  const primary = primaryNavItems(roles);
+  if (primary.length <= MAX_TABS) return primary;
+  const kept = primary.filter((item) => !item.optionalTab);
+  if (kept.length > MAX_TABS && __DEV__) {
+    console.warn(`The tab bar has ${kept.length} required tabs; only ${MAX_TABS} fit.`);
+  }
+  return kept.slice(0, MAX_TABS);
+}
+
+/** Primary destinations the phone bar had no room for: the Profile menu lists them instead. */
+export function droppedTabItems(roles: NavRoles): NavItem[] {
+  const shown = new Set(tabBarItems(roles).map((item) => item.route));
+  return primaryNavItems(roles).filter((item) => !shown.has(item.route));
 }
 
 /** The sidebar's non-primary sections, in render order, with empty groups dropped. */
@@ -285,7 +383,37 @@ export function secondaryNavGroups(
   roles: NavRoles
 ): { group: Exclude<NavGroup, 'primary'>; items: NavItem[] }[] {
   const visible = visibleNavItems(roles);
-  return (['manage', 'partner', 'admin'] as const)
-    .map((group) => ({ group, items: visible.filter((item) => item.group === group) }))
-    .filter(({ items }) => items.length > 0);
+  return SECONDARY_GROUP_ORDER.map((group) => ({
+    group,
+    items: visible.filter((item) => item.group === group),
+  })).filter(({ items }) => items.length > 0);
+}
+
+/**
+ * Screens that are not themselves nav items, mapped to the item that should look selected while
+ * they are open: a listing's page keeps "Adoption" highlighted in the sidebar. Each Community
+ * feature's screens are listed here up front so later PRs only add the screens.
+ */
+export const NAV_PARENTS: Record<string, string> = {
+  AdoptionListingDetail: 'AdoptionList',
+  CreateAdoptionListing: 'AdoptionList',
+  EditAdoptionListing: 'AdoptionList',
+  RequestAdoption: 'AdoptionList',
+  MyAdoptions: 'AdoptionList',
+  AdoptionRequestDetail: 'AdoptionList',
+  AdoptionAgreement: 'AdoptionList',
+  PetHealth: 'HealthRecords',
+  PetHealthRecordDetail: 'HealthRecords',
+  AddPetHealthRecord: 'HealthRecords',
+  EditPetHealthRecord: 'HealthRecords',
+  EditPetHealthProfile: 'HealthRecords',
+  ForumTopic: 'Forum',
+  CreateForumTopic: 'Forum',
+  EditForumTopic: 'Forum',
+  BlockedUsers: 'Settings',
+};
+
+/** The nav item a route selects: its parent's for a child screen, its own otherwise. */
+export function navSelectionRoute(route?: string): string | undefined {
+  return route === undefined ? undefined : (NAV_PARENTS[route] ?? route);
 }

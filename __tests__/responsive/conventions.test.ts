@@ -202,9 +202,9 @@ describe('the nav bars cannot drift apart', () => {
       ['TabBar', tabBar],
       ['SideNav', sideNav],
     ] as const) {
-      expect(`${name}: ${/'(Home|Search|Profile|PartnerHub|AdminDashboard)'/.test(src)}`).toBe(
-        `${name}: false`
-      );
+      expect(
+        `${name}: ${/'(Home|Search|Community|Profile|PartnerHub|AdminDashboard)'/.test(src)}`
+      ).toBe(`${name}: false`);
     }
   });
 

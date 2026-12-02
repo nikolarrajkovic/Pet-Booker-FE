@@ -15,7 +15,7 @@ import { useNavigation } from '@react-navigation/native';
  * See BACKEND_GAPS / CLAUDE.md navigation notes. Navigation is loosely typed
  * (`any`) to match the rest of the app, which has no RootStackParamList yet.
  */
-export type MainTab = 'Home' | 'Search' | 'PartnerHub' | 'AdminDashboard' | 'Profile';
+export type MainTab = 'Home' | 'Search' | 'Community' | 'PartnerHub' | 'AdminDashboard' | 'Profile';
 
 export function useAppNavigation() {
   const navigation = useNavigation<any>();

@@ -16,6 +16,7 @@ import GuestProfile from '../components/GuestProfile';
 import { countBookings, BookingState } from '../../../services/bookings';
 import { BecomePartnerBanner, MenuItem } from '../components';
 import { usePageGutter } from '../../../hooks/usePageGutter';
+import { droppedTabItems } from '../../../navigation/navItems';
 import Constants from 'expo-constants';
 
 /** The running build's version, from app.json via the Expo manifest. */
@@ -132,7 +133,7 @@ export default function ProfileScreen() {
     subtextColor,
     borderColor,
   } = useThemeColors();
-  const { signOut, isPartner, isProviderProfile, currentUser, isLoggedIn } = useAuth();
+  const { signOut, isPartner, isAdmin, isProviderProfile, currentUser, isLoggedIn } = useAuth();
   const { t } = useLocale();
   const { isWebLayout } = useResponsive();
   const tabBarSpacing = useTabBarSpacing();
@@ -188,6 +189,11 @@ export default function ProfileScreen() {
 
   const baseMenu = isPartner ? PARTNER_MENU_ITEMS : USER_MENU_ITEMS;
   const scopedMenu = isProviderProfile ? withoutUserScopedItems(baseMenu) : baseMenu;
+  // Tabs the phone bar had no room for (B22: an admin who is also a partner keeps Community here).
+  // The web sidebar always lists them, so this is the phone design only.
+  const droppedTabs = isWebLayout
+    ? []
+    : droppedTabItems({ isPartner, isAdmin, isProviderProfile, isGuest: !isLoggedIn });
   const menuItems =
     liveSession !== 'none'
       ? [
@@ -283,6 +289,27 @@ export default function ProfileScreen() {
                 borderColor={borderColor}
                 badge={(item as any).badge}
                 onPress={() => handleMenuPress(item.id)}
+              />
+            ))}
+            {droppedTabs.map((item) => (
+              <MenuItem
+                key={`tab-${item.route}`}
+                icon={item.icon as string}
+                iconType="ionicons"
+                title={t(item.labelKey)}
+                subtitle={item.menuSubtitleKey ? t(item.menuSubtitleKey) : ''}
+                color={BRAND_GREEN}
+                isDarkMode={isDarkMode}
+                cardBg={cardBg}
+                textColor={textColor}
+                subtextColor={subtextColor}
+                borderColor={borderColor}
+                onPress={() =>
+                  (navigation as any).navigate('MainTabs', {
+                    screen: item.route,
+                    params: item.params,
+                  })
+                }
               />
             ))}
           </ResponsiveGrid>

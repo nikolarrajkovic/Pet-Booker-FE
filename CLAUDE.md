@@ -34,7 +34,7 @@ services/           # All API calls and storage utilities
   admin.ts          # Admin-only actions: approve/declineServiceProvider, approve/declineCertificate
   service-discounts.ts  # ServiceDiscountDto, DiscountType (0=Percent,1=Fixed), getServiceDiscounts, create/update/deleteServiceDiscount, endOfDayIso. Server-enforced coherence (422 otherwise): Percent needs percentAmount in (0,100] (amount may repeat it); Fixed needs amount>0 and percentAmount=null; applyTo must be strictly AFTER applyFrom. `toWritableDiscount` enforces all three on the way out — write through these functions, never a hand-built body. Powers the Promotions "offer" create/edit flow.
   notifications.ts  # UserNotificationSettingsDto (incl. preferredLanguage + preferredCurrency — display prefs; payments stay RSD), getNotificationSettings, saveNotificationSettings, defaultNotificationSettings (notification PREFERENCES)
-  app-notifications.ts  # AppNotificationDto, NotificationType (0–35; 35 = GroupBookingRequestedAsap), notificationTypeFromName, getAppNotifications, getInboxNotificationsPage, getUnreadNotificationCount, markNotificationRead, markAllNotificationsRead, notificationPayload/pushNotificationPayload, notificationBookingId (in-app notification INBOX)
+  app-notifications.ts  # AppNotificationDto, NotificationType (0–52; 52 = BookingChangedBySupport; Community has 53–73 reserved, backend docs/community/README.md §5.3), notificationTypeFromName, getAppNotifications, getInboxNotificationsPage, getUnreadNotificationCount, markNotificationRead, markAllNotificationsRead, notificationPayload/pushNotificationPayload, notificationBookingId (in-app notification INBOX)
   service-addons.ts # Helpers over a service's `additionalServices`. Each extra is one KIND from a preset list (`AdditionalServiceKind` flags in services.ts, feedback 2026-10-26): partners pick a kind in the editor; there is no name field at all. **Show an extra or a bill line with `addonLabel(tEnum, x)`** (the kind's translation, `enums.additionalServiceKind`). **Each type of service offers its own kinds**, published by the API on `/enums` (`serviceProviderType[].additionalServiceKinds`, its `AdditionalServiceKinds.AllowedFor`, which the validators enforce) and read with `offeredKindsMask(enums.serviceProviderType, type)` → `kindsForType`/`kindFitsType`: the editor's menu lists only those, and a type change that strands an extra blocks the save. There is no copy of the table in the app (there was until 2026-10-29); while the enums load the editor doesn't narrow and the API still decides. Also: legOfKind/isTransportKind (only a pickup, drop-off or pet taxi can be per-distance), getEnabledServiceAddons, isPerDistance, requiredAddresses(For) (by kind: a pickup needs a pickup address however it is priced), addonPriceLabel ("5 € + 2 €/km", pre-distance), addonKey, toBookingSelection (→ ids-only booking payload). Deliberately holds NO pricing math — see booking-quote.ts. Browse filter chips are kinds too: `FilterState.addOns` is a list of kinds, sent as the `additionalServiceKinds` mask (search) or `requiredAddOnKinds` (group requests).
   group-booking-requests.ts  # "Ask several providers at once" (+ "as soon as possible": `isAsap` + `activeUntil` on create/read, `startInMinutes` on accept): createGroupBookingRequest, getGroupBookingRequestsPage({ view: Mine|Inbox|Answered, isActive?, response? }), countGroupBookingRequests, getGroupBookingRequest, accept/decline/cancelGroupBookingRequest + the Audience/Status/Response/View enums. See **Group requests** below.
   addresses.ts      # createAddress → POST /api/addresses (standalone; needs non-empty `state`). Used for a group request's place (the backend records who created the row, and only the creator may use it by id). Service/user/provider addresses go inline in their own write.
@@ -577,24 +577,31 @@ Returns `{ latitude, longitude, address, loading, error }`
 
 ## Navigation (React Navigation v7)
 
-Root: Stack navigator guarded by `isLoggedIn`.
+Root: Stack navigator with two branches, chosen by `isLoggedIn`.
 
-**Public screens (unauthenticated):**
-- `Login`, `Register`, `VerifyEmail`, `ForgotPassword`
+**Signed out (a guest, app review G7):** `MainTabs` (Home, Search, Profile — the guest's sign-in page), `ServiceDetail`, `ProviderDetail`, `Login`, `Register`, `VerifyEmail`, `ForgotPassword`, `AcceptInvite`, `Legal`, `Help`. Anything else a link points at is held by `navigation/pendingDeepLink.ts` (`GUEST_PATH` lists what a guest opens directly, including every public Community path) and opened after sign-in.
 
-**Authenticated root: MainTabs (bottom tab navigator) + stack screens**
+**Signed in: MainTabs (bottom tab navigator) + stack screens**
 
 Bottom tabs (see `components/shared/TabBar.tsx`) — the **mobile design's** navigation:
-- `Home`, `Search`, `Profile` — always visible
+- `Home`, `Search` — every account with a user row (a managed business login has neither)
+- `Community` — only once a Community area is live (`navigation/communityFeatures.ts`); see the Community section
 - `PartnerHub` — only if `isPartner`
 - `AdminDashboard` — only if `isAdmin`
+- `Profile` — everyone
+
+**At most five tabs** (`MAX_TABS`, `tabBarItems`, B22): an account that would get six (an admin who is also a partner, once Community is live) loses its `optionalTab` items first, and the Profile menu lists them (`droppedTabItems`).
 
 On the **web design** (>=768px) that bar is replaced by `components/layout/SideNav.tsx`, which shows
-the same five plus three more groups — `manage` (My Bookings / My Pets / Messages / Notifications /
-Settings), `partner` (My Schedule / Requests / My Services / Promotions) and `admin` (New Requests /
-Partners / Reviews) — all destinations that on a phone are only reachable via Profile or Partner
-Hub. **Both bars read `navigation/navItems.ts`**, so they cannot list different routes or gate them
-differently by role. See the Responsive layout section.
+every primary item (not budgeted) plus the headed groups, in `SECONDARY_GROUP_ORDER`: `community`
+(Adoption / Health records / Forum, each once its area is live), `manage` (My Bookings / My Group
+Requests / My Pets / Messages / Notifications / Settings), `partner` (My Schedule / Requests / Group
+Requests / My Services / Promotions / Business profile / Time off) and `admin` (New Requests /
+Partners / Reviews / Bookings / Customers / Payments) — destinations that on a phone are reached
+through the Profile, Partner Hub, Community and Admin screens. **Both bars read
+`navigation/navItems.ts`**, so they cannot list different routes or gate them differently by role. A
+child screen keeps its parent item selected through `NAV_PARENTS` / `navSelectionRoute` (a
+listing's page selects Adoption). See the Responsive layout section.
 
 Stack screens (on top of tabs):
 ```
@@ -628,6 +635,40 @@ Implementation notes (`App.tsx`):
   - **The travel distance is the whole rule.** The named presets (`'fade'`, `'shift'`) cross-*fade* the scenes, and since the scenes are siblings neither can be drawn opaquely over the other — mid-switch both are partly transparent and each screen's card borders, shadows and section outlines ghost through the other. A full scene-width slide with no opacity change keeps the two scenes exactly adjacent, so they never overlap and nothing blends. Shorten the travel (`'shift'` moves 50px) and the ghosting is back.
   - **The travel is the window width, on both designs.** A scene is the whole window on a phone and the window minus the sidebar on the web, so this is exact on one and slightly generous on the other — deliberately, because the two errors are not equal: too short puts the scenes back on top of each other (the ghosting), while too long only delays the incoming screen, and `Easing.out` hides the sidebar's worth of overshoot in ~14ms of a 260ms slide. It used to subtract `SIDENAV_WIDTH.desktop`, which was exact until the sidebar became `fit-content` — it is sized by its labels now, so it varies by language, and subtracting a guess can subtract too little. Pinned by `__tests__/responsive/tabTransition.test.ts`, which asserts the travel is never shorter than the window.
   - No `animation` name is passed — naming one would supply that preset's interpolator as the default. `useReducedMotion` falls back to `animation: 'none'`.
+
+---
+
+## Community
+
+Adoption (with a Responsible Adoption Agreement), health records and a forum, planned in the backend repo's [`docs/community/`](../PetBookerBackend/docs/community/README.md). Its README says which PRs are built, and `foundations.md` §6 is the app's design: routes, URLs, i18n, the hub.
+
+**Everything ships dark behind `navigation/communityFeatures.ts`.**
+- **Switches:** `COMMUNITY_LIVE` has one switch per area (`adoption`, `health`, `forum`), all `false` until that area's go-live PR (FE-C3, FE-C4, FE-C5).
+- **What a switch hides:** while an area is off, its screens may exist and open by URL, but nothing links to them. With every area off, the Community tab and the sidebar group are absent.
+- **How to read one:** through `isCommunityLive(area)` (no area = any). Tests mock the module rather than flip it.
+- **The backend has its own switches:** `COMMUNITY_*_WRITES` decides what the API accepts (a closed area answers 422 `Community_Disabled`); this module decides what the app shows.
+
+**Navigation** (`navigation/navItems.ts`):
+- **Tab:** a `community` group and the `Community` tab (`community: 'hub'`, `optionalTab`), between Search and Partner.
+- **Area items:** each carries `community: '<area>'` and is filtered by `isLive`.
+- **Health records** is `guestSignIn`: a guest sees it, and a press remembers its path and opens Login (`pressNavItem(item, event, isGuest)`).
+- **Child screens:** they select their area through `NAV_PARENTS`.
+
+**Guests and actions** — `hooks/useCommunityAction.ts`, for the hub and every Community feature:
+- **A guest** signs in first and comes back to `resumePath` (e.g. `community/adoption/new`), so the form they asked for opens, not just the page.
+- **A managed business login** is told a personal account is needed (`community.personalAccountTitle`/`Body`).
+- **Anyone else** goes ahead.
+- **The plumbing:** `useRequireSignIn` takes the same optional `resumePath`, and `pendingDeepLink`'s `GUEST_PATH` already lists every public Community path.
+
+**The hub** (`screens/community-screen`):
+- **Cards:** one per live area, each a whole-card link (`CommunityAreaCard`), plus quick actions (`CommunityQuickActions`: List an animal, Start a topic, the agreement).
+- **Data:** no fetch of its own; each area adds its counts to its card when it goes live.
+- **With nothing live:** "not available yet".
+- **For a business login:** no Health records card.
+
+**Wording** (`__tests__/communityTerminology.test.ts`): Serbian says *udomljavanje*, Russian *пристройство*, never *usvajanje* / *усыновление* / *удочерение*; Serbian Community text is Latin script.
+
+**i18n sections:** `community`, `adoption`, `agreement`, `health`, `forum` (each area fills its own).
 
 ---
 

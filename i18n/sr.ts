@@ -60,8 +60,10 @@ const sr: TranslationDict = {
     partner: 'Partner',
     admin: 'Admin',
     profile: 'Profil',
+    community: 'Zajednica',
   },
   nav: {
+    community: 'Zajednica',
     manage: 'Upravljanje',
     partner: 'Partner',
     admin: 'Admin',
@@ -2261,6 +2263,34 @@ const sr: TranslationDict = {
       'Ostaje otvoren za druge pružaoce. Razlog nije obavezan i vidi ga samo vlasnik.',
     declinePlaceholder: 'Razlog (nije obavezno)',
     declineFailed: 'Odbijanje zahteva nije uspelo.',
+  },
+  community: {
+    title: 'Zajednica',
+    subtitle: 'Ljubitelji životinja pomažu jedni drugima',
+    adoptionBody:
+      'Udomite životinju ili joj pronađite novi dom. Besplatno, a svaki oglas je proveren.',
+    healthBody: 'Pregledi kod veterinara, vakcinacije i ono što vašim ljubimcima uskoro predstoji.',
+    healthGuestBody: 'Prijavite se i čuvajte istoriju lečenja svojih ljubimaca na jednom mestu.',
+    forumBody: 'Pitajte druge vlasnike, podelite iskustva i upoznajte ljude iz svog kraja.',
+    listAnimal: 'Postavite oglas',
+    startTopic: 'Započnite temu',
+    agreementLink: 'Ugovor o odgovornom udomljavanju',
+    unavailable: 'Zajednica još nije dostupna.',
+    personalAccountTitle: 'Potreban je lični nalog',
+    personalAccountBody:
+      'Objave u Zajednici dolaze od ljudi, a ne od firmi. Prijavite se ličnim nalogom da biste učestvovali.',
+  },
+  adoption: {
+    title: 'Udomljavanje',
+  },
+  agreement: {
+    title: 'Ugovor o odgovornom udomljavanju',
+  },
+  health: {
+    title: 'Zdravstveni karton',
+  },
+  forum: {
+    title: 'Forum',
   },
   shared: {
     noAddressMatch: 'Nijedna adresa se ne poklapa. Probajte ulicu i broj ili pomerite mapu.',

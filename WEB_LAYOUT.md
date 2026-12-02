@@ -233,6 +233,7 @@ can be right in one design and broken in the other, so each one is a test case.
 | B17 | Messages | Inbox list; tapping a row **pushes** the thread over it | Thread and inbox **side by side**, inbox on the **right** (the sidebar owns the left edge), most recent preselected, clicking a row swaps the thread in place (`MessagesSplitView`) |
 | B18 | Full-bleed routes | Every screen is full-bleed; there is no chrome to escape | `AppShell` unmounts the sidebar and top bar for `FULL_BLEED_ROUTES` (the partner celebration), which is the only way a screen gets the whole window |
 | B19 | Admin lists (New Requests, Partners, Reviews) | Card queue, paged from the server as you scroll, each tab in its own order — pending oldest first, decided newest first — with a `SortMenu` above the cards | The same paged list, drawn as one full-width row per item under a column header (`WebListRow`), the `SortMenu` beside the tabs |
+| B22 | Community tab budget | The bar shows at most `MAX_TABS` (5) tabs: an account that would get more (an admin who is also a partner, once Community is live) loses its `optionalTab` items (Community), which the Profile menu lists instead | The sidebar lists every primary item; nothing is dropped and the Profile page has no such tile |
 | B16 | Keyboard form submission | Return key advances fields (was: did nothing) | **Enter advances, and submits from the last field** — the convention a browser user assumes. Without it a form reads as broken. See `hooks/useFormChain.ts` |
 
 ---

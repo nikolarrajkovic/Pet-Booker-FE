@@ -58,6 +58,9 @@ export const linking: LinkingOptions<ReactNavigation.RootParamList> = {
         screens: {
           Home: '',
           Search: 'search',
+          // The Community hub. Its areas' pages live under it (`community/adoption`, …), added
+          // by each area's PRs.
+          Community: 'community',
           PartnerHub: 'partner',
           AdminDashboard: 'admin',
           Profile: 'profile',
