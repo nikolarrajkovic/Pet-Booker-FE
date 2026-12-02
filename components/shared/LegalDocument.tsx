@@ -6,7 +6,7 @@ import { useLocale } from '../../context/LocaleContext';
 import { formatLongDate } from '../../i18n/dates';
 import type { TranslationKey } from '../../i18n';
 import {
-  LEGAL_SECTION_COUNT,
+  LEGAL_SECTION_COUNTS,
   LEGAL_UPDATED,
   LEGAL_VERSION,
   type LegalDoc,
@@ -28,7 +28,7 @@ export default function LegalDocument({ doc, onOpenOther }: Props) {
   const { t } = useLocale();
 
   const other: LegalDoc = doc === 'terms' ? 'privacy' : 'terms';
-  const sections = Array.from({ length: LEGAL_SECTION_COUNT }, (_, i) => i + 1);
+  const sections = Array.from({ length: LEGAL_SECTION_COUNTS[doc] }, (_, i) => i + 1);
 
   return (
     <View>
