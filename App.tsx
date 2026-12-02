@@ -18,6 +18,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from './screens/home-screen/containers/HomeScreen';
 import SearchScreen from './screens/search-screen/containers/SearchScreen';
+import CommunityScreen from './screens/community-screen/containers/CommunityScreen';
 import ProfileScreen from './screens/profile-screen/containers/ProfileScreen';
 import ProviderDetailScreen from './screens/provider-detail-screen/containers/ProviderDetailScreen';
 import ServiceDetailScreen from './screens/service-detail-screen/containers/ServiceDetailScreen';
@@ -453,6 +454,7 @@ const SCREEN_TITLE_KEYS: Record<string, TranslationKey> = {
   // Tabs
   Home: 'tabs.home',
   Search: 'search.allServices',
+  Community: 'community.title',
   PartnerHub: 'partnerHub.title',
   AdminDashboard: 'admin.dashboardTitle',
   Profile: 'profile.title',
@@ -534,6 +536,9 @@ function MainTabs() {
       }}>
       <Tab.Screen name="Home" component={HomeScreen} />
       <Tab.Screen name="Search" component={SearchScreen} />
+      {/* Registered for every account (a URL may target it); the bar shows it only once a
+          Community area is live, and drops it first when an account has too many tabs. */}
+      <Tab.Screen name="Community" component={CommunityScreen} />
       <Tab.Screen name="PartnerHub" component={PartnerHubScreen} />
       <Tab.Screen name="AdminDashboard" component={AdminDashboardScreen} />
       <Tab.Screen name="Profile" component={ProfileScreen} />

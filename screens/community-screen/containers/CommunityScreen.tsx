@@ -1,0 +1,154 @@
+import React from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import ScreenLayout from '../../../components/shared/ScreenLayout';
+import ResponsiveGrid from '../../../components/shared/ResponsiveGrid';
+import { MessageState } from '../../../components/shared/ListState';
+import { useAuth } from '../../../context/AuthContext';
+import { useLocale } from '../../../context/LocaleContext';
+import { useResponsive } from '../../../hooks/useResponsive';
+import { usePageGutter } from '../../../hooks/usePageGutter';
+import { useTabBarSpacing } from '../../../hooks/useSafeAreaSpacing';
+import { useCommunityAction } from '../../../hooks/useCommunityAction';
+import { isCommunityLive } from '../../../navigation/communityFeatures';
+import { linkTo, screenHref } from '../../../navigation/links';
+import { CommunityAreaCard, CommunityQuickActions, type CommunityQuickAction } from '../components';
+
+/**
+ * The Community tab: one card per live area (adoption, health records, forum) and the shortcuts
+ * under them. Backend `docs/community/foundations.md` §6.4.
+ *
+ * It fetches nothing of its own: each area adds its counts to its card as it goes live (the
+ * adoption summary, the next health item, forum replies), and a card then opens where its count
+ * points. A failing count drops its line, never the card.
+ *
+ * Reachable with no area live only by typing `/community` (the tab and sidebar item are hidden
+ * then), which shows "not available yet".
+ */
+export default function CommunityScreen() {
+  const navigation = useNavigation<any>();
+  const { isLoggedIn, isProviderProfile } = useAuth();
+  const { t } = useLocale();
+  const { isWebLayout } = useResponsive();
+  const gutter = usePageGutter();
+  const tabBarSpacing = useTabBarSpacing();
+  const communityAction = useCommunityAction();
+
+  const adoptionLive = isCommunityLive('adoption');
+  // Health records are private to the pet's owner: a business login has no pets, so no card.
+  const healthLive = isCommunityLive('health') && !isProviderProfile;
+  const forumLive = isCommunityLive('forum');
+  const anyLive = isCommunityLive();
+
+  const quickActions: CommunityQuickAction[] = [];
+  if (adoptionLive) {
+    quickActions.push({
+      key: 'list-animal',
+      icon: 'add-circle-outline',
+      label: t('community.listAnimal'),
+      href: isLoggedIn ? screenHref('CreateAdoptionListing') : undefined,
+      onPress: () =>
+        communityAction(() => navigation.navigate('CreateAdoptionListing'), {
+          resumePath: 'community/adoption/new',
+        }),
+    });
+  }
+  if (forumLive) {
+    quickActions.push({
+      key: 'start-topic',
+      icon: 'create-outline',
+      label: t('community.startTopic'),
+      href: isLoggedIn ? screenHref('CreateForumTopic') : undefined,
+      onPress: () =>
+        communityAction(() => navigation.navigate('CreateForumTopic'), {
+          resumePath: 'community/forum/new',
+        }),
+    });
+  }
+  if (adoptionLive) {
+    quickActions.push({
+      key: 'agreement',
+      icon: 'document-text-outline',
+      label: t('community.agreementLink'),
+      ...linkTo(navigation, 'AdoptionAgreement'),
+    });
+  }
+
+  return (
+    <ScreenLayout
+      headerVariant="large"
+      // A tab on the phone and a sidebar destination on the web: top-level in both, so
+      // ScreenLayout suppresses the back affordance either way.
+      showBackButton
+      headerTitle={isWebLayout ? t('community.title') : undefined}
+      headerSubtitle={isWebLayout ? t('community.subtitle') : undefined}
+      headerChildren={
+        isWebLayout ? undefined : (
+          // `marginBottom: 32` clears the content sheet that ScreenLayout pulls up over the slab
+          // (see AdminDashboardScreen).
+          <View style={{ marginBottom: 32 }}>
+            <Text style={{ color: 'white', fontSize: 26, fontWeight: '700', letterSpacing: -0.5 }}>
+              {t('community.title')}
+            </Text>
+            <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 14, marginTop: 2 }}>
+              {t('community.subtitle')}
+            </Text>
+          </View>
+        )
+      }>
+      {anyLive ? (
+        <ScrollView
+          contentContainerStyle={{
+            paddingTop: 24,
+            paddingBottom: isWebLayout ? 40 : tabBarSpacing,
+            paddingHorizontal: gutter.value,
+          }}
+          showsVerticalScrollIndicator={false}>
+          <ResponsiveGrid columns={{ mobile: 1, tablet: 2, desktop: 3 }} gap={12} rowGap={0}>
+            {adoptionLive ? (
+              <CommunityAreaCard
+                icon="heart-outline"
+                title={t('adoption.title')}
+                body={t('community.adoptionBody')}
+                {...linkTo(navigation, 'AdoptionList')}
+              />
+            ) : null}
+            {healthLive ? (
+              isLoggedIn ? (
+                <CommunityAreaCard
+                  icon="medkit-outline"
+                  title={t('health.title')}
+                  body={t('community.healthBody')}
+                  {...linkTo(navigation, 'HealthRecords')}
+                />
+              ) : (
+                // Not a link for a guest: it asks them to sign in, then opens Health records.
+                <CommunityAreaCard
+                  icon="medkit-outline"
+                  title={t('health.title')}
+                  body={t('community.healthGuestBody')}
+                  onPress={() =>
+                    communityAction(() => navigation.navigate('HealthRecords'), {
+                      resumePath: 'community/health',
+                    })
+                  }
+                />
+              )
+            ) : null}
+            {forumLive ? (
+              <CommunityAreaCard
+                icon="chatbox-ellipses-outline"
+                title={t('forum.title')}
+                body={t('community.forumBody')}
+                {...linkTo(navigation, 'Forum')}
+              />
+            ) : null}
+          </ResponsiveGrid>
+          <CommunityQuickActions actions={quickActions} />
+        </ScrollView>
+      ) : (
+        <MessageState icon="earth-outline" message={t('community.unavailable')} />
+      )}
+    </ScreenLayout>
+  );
+}

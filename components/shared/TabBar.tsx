@@ -8,7 +8,7 @@ import { useResponsive } from '../../hooks/useResponsive';
 import { useBottomInset } from '../../hooks/useSafeAreaSpacing';
 import { useAuth } from '../../context/AuthContext';
 import { useLocale } from '../../context/LocaleContext';
-import { primaryNavItems } from '../../navigation/navItems';
+import { tabBarItems } from '../../navigation/navItems';
 
 /**
  * The phone design's bottom navigation.
@@ -65,7 +65,9 @@ export default function TabBar({
 
   if (!isMobile) return null;
 
-  const tabs = primaryNavItems({ isPartner, isAdmin, isProviderProfile, isGuest: !isLoggedIn });
+  // At most MAX_TABS: an account that would get more moves its optional tabs (Community) to the
+  // Profile menu (B22). The sidebar lists every primary item.
+  const tabs = tabBarItems({ isPartner, isAdmin, isProviderProfile, isGuest: !isLoggedIn });
 
   return (
     <View
@@ -107,7 +109,12 @@ export default function TabBar({
                   color={isSelected ? BRAND_GREEN : inactiveColor}
                 />
               </View>
+              {/* One line, shrinking a little before it would wrap: "Сообщество" at 12px is about
+                  70px in a 72px column at 360px with five tabs. */}
               <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.85}
                 className={`mt-1 text-xs ${isSelected ? 'font-semibold text-brand-600' : inactiveTextColor}`}>
                 {t(tab.labelKey)}
               </Text>

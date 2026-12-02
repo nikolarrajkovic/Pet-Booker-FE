@@ -24,8 +24,16 @@ const AUTH_PATHS = new Set([
 ]);
 const SCHEME = 'petbooker://';
 
-/** Pages a guest opens directly; a link to one is not held for after sign-in. */
-const GUEST_PATH = /^(search|profile|services\/\d+|providers\/\d+)$/;
+/**
+ * Pages a guest opens directly; a link to one is not held for after sign-in. Every public
+ * Community page is listed now, so the areas' PRs don't touch this; any other `community/...`
+ * path (a form, My adoptions, Health records) is held and opened after sign-in.
+ *
+ * `legal/<doc>` is here because only the bare `legal` was public: `/legal/terms` opened cold by a
+ * guest was held and bounced to the sign-in page.
+ */
+const GUEST_PATH =
+  /^(search|profile|services\/\d+|providers\/\d+|legal\/[a-z-]+|community|community\/adoption|community\/adoption\/agreement|community\/adoption\/\d+|community\/forum|community\/forum\/\d+)$/;
 
 /** True for a path a guest can open without signing in (Home is the root). */
 export function isGuestPath(path: string): boolean {

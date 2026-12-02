@@ -64,10 +64,12 @@ const en = {
     partner: 'Partner',
     admin: 'Admin',
     profile: 'Profile',
+    community: 'Community',
   },
   // Sidebar / top-bar strings for the web design. The phone design has no equivalent —
   // its navigation is five icons with no group headings and no account menu.
   nav: {
+    community: 'Community',
     manage: 'Manage',
     partner: 'Partner',
     admin: 'Admin',
@@ -2283,6 +2285,35 @@ const en = {
       'It stays open for other providers. A reason is optional and only the owner sees it.',
     declinePlaceholder: 'Reason (optional)',
     declineFailed: "Couldn't decline this request.",
+  },
+  // Community (backend docs/community/): the hub here; each area fills its own section.
+  community: {
+    title: 'Community',
+    subtitle: 'Pet people helping pet people',
+    adoptionBody:
+      'Give an animal a home, or find one a new home. Free, and every listing is checked.',
+    healthBody: "Your pets' vet visits, vaccinations and what is due next.",
+    healthGuestBody: "Sign in to keep your pets' vet history in one place.",
+    forumBody: 'Ask other owners, share what worked, and meet people near you.',
+    listAnimal: 'List an animal',
+    startTopic: 'Start a topic',
+    agreementLink: 'Responsible Adoption Agreement',
+    unavailable: "Community isn't available yet.",
+    personalAccountTitle: 'A personal account is needed',
+    personalAccountBody:
+      'Community posts come from people, not businesses. Sign in with your personal account to take part.',
+  },
+  adoption: {
+    title: 'Adoption',
+  },
+  agreement: {
+    title: 'Responsible Adoption Agreement',
+  },
+  health: {
+    title: 'Health records',
+  },
+  forum: {
+    title: 'Forum',
   },
   shared: {
     noAddressMatch: 'No address matches. Try the street and number, or move the map.',
