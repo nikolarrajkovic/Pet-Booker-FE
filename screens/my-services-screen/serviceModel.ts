@@ -10,6 +10,7 @@ import {
   ServiceProviderType,
 } from '../../services/service-providers';
 import { uploadFilesBulk } from '../../services/files';
+import { PetSpecies } from '../../services/pets';
 import { getApiBaseUrl } from '../../services/http';
 import {
   AdditionalServiceChargeType,
@@ -679,7 +680,7 @@ export function uiToServiceDto(form: ServiceFormInput, original?: ServiceDto): S
       ? (form.supportsLiveTracking ?? original?.details?.supportsLiveTracking ?? false)
       : false,
     // FLAGS, chosen on the form. The fallbacks only cover a caller that doesn't pass it.
-    acceptedSpecies: form.acceptedSpecies || original?.details?.acceptedSpecies || 63,
+    acceptedSpecies: form.acceptedSpecies || original?.details?.acceptedSpecies || PetSpecies.All,
     maxConcurrentBookings: form.maxPetCapacity ?? original?.details?.maxConcurrentBookings ?? 1,
     leadTimeHours:
       form.leadTimeHours !== undefined

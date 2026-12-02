@@ -9,6 +9,8 @@ export type PetFormValues = {
   id: string;
   name: string;
   petTypeNum?: number;
+  /** What an Other animal is; empty for any other species. */
+  speciesDetail?: string;
   sexNum?: number;
   breed: string;
   dateOfBirth?: string;
@@ -31,6 +33,7 @@ export function toPetFormValues(pet: PetResponse): PetFormValues {
     id: String(pet.id),
     name: pet.name ?? '',
     petTypeNum: pet.type,
+    speciesDetail: pet.speciesDetail ?? '',
     sexNum: pet.sex,
     breed: pet.breed ?? '',
     dateOfBirth: pet.dateOfBirth ?? undefined,

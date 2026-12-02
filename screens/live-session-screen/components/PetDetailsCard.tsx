@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { PetResponse } from '../../../services/pets';
+import { PetResponse, speciesLabel } from '../../../services/pets';
 import { resolveImageUrl } from '../../../services/service-providers';
 import { useLocale } from '../../../context/LocaleContext';
 
@@ -36,7 +36,7 @@ export default function PetDetailsCard({
 }: Props) {
   const { t, tEnum } = useLocale();
   const image = petPhoto(pet);
-  const species = tEnum('petSpeciesType', pet.type);
+  const species = speciesLabel(tEnum, pet.type, pet.speciesDetail);
   const sex = tEnum('sex', pet.sex);
   // Chips summarising the at-a-glance attributes.
   const chips = [

@@ -7,7 +7,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { useLocale } from '../../../context/LocaleContext';
 import ScreenLayout from '../../../components/shared/ScreenLayout';
 import { PetCard } from '../components';
-import { getPets, deletePet, PetResponse } from '../../../services/pets';
+import { getPets, deletePet, PetResponse, speciesLabel } from '../../../services/pets';
 import { toPetFormValues } from '../../add-pet-screen/petForm';
 import ActionPopup from '../../../components/shared/ActionPopup';
 import IllustratedEmptyState from '../../../components/shared/IllustratedEmptyState';
@@ -39,6 +39,7 @@ export default function MyPetsScreen() {
   const toPetCardShape = (p: PetResponse) => ({
     id: p.id,
     name: p.name,
+    species: speciesLabel(tEnum, p.type, p.speciesDetail),
     breed: p.breed,
     sex: p.sex === 1 || p.sex === 2 ? tEnum('sex', p.sex) : t('pets.unspecified'),
     age: p.ageYears ? `${p.ageYears} ${t('pets.yearsShort')}` : t('pets.unknown'),

@@ -71,6 +71,7 @@ export const ENUMS = {
     { value: 8, name: 'Turtle' },
     { value: 16, name: 'Fish' },
     { value: 32, name: 'Snake' },
+    { value: 64, name: 'Other' },
   ],
 };
 

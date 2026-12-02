@@ -103,7 +103,7 @@ describe('where a service is', () => {
 // Fish is not offered for now (app review G11): no pet, service or filter can pick it, while the
 // API keeps the value.
 describe('offered species', () => {
-  it('hides fish and offers every other species', () => {
+  it('hides fish and offers every other species, Other included', () => {
     expect(isOfferedSpecies(PetSpecies.Fish)).toBe(false);
     for (const s of [
       PetSpecies.Dog,
@@ -111,8 +111,31 @@ describe('offered species', () => {
       PetSpecies.Parrot,
       PetSpecies.Turtle,
       PetSpecies.Snake,
+      PetSpecies.Other,
     ]) {
       expect(isOfferedSpecies(s)).toBe(true);
     }
+  });
+});
+
+// "Other" (64) joined the species with the Community plan, and All became 127 (backend
+// docs/community/foundations.md §2.1): an all-species service takes an Other pet, a dogs-only one
+// doesn't.
+describe('the Other species', () => {
+  it('is taken by an all-species service and refused by a dogs-only one', () => {
+    expect(PetSpecies.All).toBe(127);
+    expect(speciesAccepted(PetSpecies.All, PetSpecies.Other)).toBe(true);
+    expect(speciesAccepted(PetSpecies.Dog, PetSpecies.Other)).toBe(false);
+  });
+
+  it('is taken by a service that kept the old "every named species" (63)', () => {
+    // 63 is the six named species without Other: a partner who unticked Other.
+    expect(speciesAccepted(63, PetSpecies.Other)).toBe(false);
+    expect(speciesAccepted(63, PetSpecies.Dog)).toBe(true);
+  });
+
+  it('defaults a new service to every species', () => {
+    const dto = uiToServiceDto({ ...form, acceptedSpecies: 0 });
+    expect(dto.details?.acceptedSpecies).toBe(PetSpecies.All);
   });
 });
