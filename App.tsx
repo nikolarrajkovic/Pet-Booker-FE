@@ -27,6 +27,9 @@ import ReviewBookingScreen from './screens/review-booking-screen/containers/Revi
 import BookingConfirmedScreen from './screens/booking-confirmed-screen/containers/BookingConfirmedScreen';
 import MyPetsScreen from './screens/my-pets-screen/containers/MyPetsScreen';
 import AddPetScreen from './screens/add-pet-screen/containers/AddPetScreen';
+import HealthRecordsScreen from './screens/health-records-screen/containers/HealthRecordsScreen';
+import PetHealthScreen from './screens/pet-health-screen/containers/PetHealthScreen';
+import PetHealthRecordDetailScreen from './screens/pet-health-record-screen/containers/PetHealthRecordDetailScreen';
 import SettingsScreen from './screens/settings-screen/containers/SettingsScreen';
 import BecomePartnerScreen from './screens/become-partner-screen/containers/BecomePartnerScreen';
 import PartnerApplicationScreen from './screens/partner-application-screen/containers/PartnerApplicationScreen';
@@ -320,6 +323,14 @@ function AppContent() {
                     options={{ animation: 'fade' }}
                   />
                   <Stack.Screen name="MyPets" component={MyPetsScreen} />
+                  {/* Health records (Community). Registered for every signed-in account; nothing
+                      links here until `COMMUNITY_LIVE.health` is on (FE-C4). */}
+                  <Stack.Screen name="HealthRecords" component={HealthRecordsScreen} />
+                  <Stack.Screen name="PetHealth" component={PetHealthScreen} />
+                  <Stack.Screen
+                    name="PetHealthRecordDetail"
+                    component={PetHealthRecordDetailScreen}
+                  />
                   <Stack.Screen
                     name="AddPet"
                     component={AddPetScreen}
@@ -466,6 +477,9 @@ const SCREEN_TITLE_KEYS: Record<string, TranslationKey> = {
   BookingDetails: 'bookingDetails.title',
   // Account
   MyPets: 'profile.pets',
+  HealthRecords: 'health.title',
+  PetHealth: 'health.title',
+  PetHealthRecordDetail: 'health.detailTitle',
   AddPet: 'addPet.titleAdd',
   EditPet: 'addPet.titleEdit',
   Account: 'account.title',

@@ -12,6 +12,8 @@ import { toPetFormValues } from '../../add-pet-screen/petForm';
 import ActionPopup from '../../../components/shared/ActionPopup';
 import IllustratedEmptyState from '../../../components/shared/IllustratedEmptyState';
 import { usePageGutter } from '../../../hooks/usePageGutter';
+import { isCommunityLive } from '../../../navigation/communityFeatures';
+import { linkTo } from '../../../navigation/links';
 
 function resolveUrl(path: string | null | undefined): string | null {
   if (!path) return null;
@@ -166,6 +168,11 @@ export default function MyPetsScreen() {
               }
               onDelete={() => handleDelete(pet)}
               isDeleting={deletingId === pet.id}
+              healthLink={
+                isCommunityLive('health')
+                  ? linkTo(navigation, 'PetHealth', { petId: Number(pet.id) })
+                  : undefined
+              }
             />
           ))
         )}
@@ -174,7 +181,14 @@ export default function MyPetsScreen() {
       <ActionPopup
         visible={!!pendingDeletePet}
         mode="error"
-        text={t('pets.deleteConfirm', { name: pendingDeletePet?.name ?? t('pets.thisPet') })}
+        // While health records are live, deleting a pet also deletes its records: say so. A dark
+        // build never mentions a feature nobody can see.
+        text={[
+          t('pets.deleteConfirm', { name: pendingDeletePet?.name ?? t('pets.thisPet') }),
+          isCommunityLive('health') ? t('pets.deleteHealthNote') : null,
+        ]
+          .filter(Boolean)
+          .join(' ')}
         buttonText={t('common.delete')}
         onConfirm={confirmDelete}
         onCancel={() => setPendingDeletePet(null)}

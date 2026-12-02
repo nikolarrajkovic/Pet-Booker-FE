@@ -117,6 +117,23 @@ export const linking: LinkingOptions<ReactNavigation.RootParamList> = {
         parse: { petId: Number },
         stringify: { petId: (id: number | string) => String(id), pet: () => 'undefined' },
       },
+      // Health records (Community, backend docs/community/health-records.md §6.1). Signed in only:
+      // a guest's cold load is held and opened after sign-in (not in GUEST_PATH).
+      HealthRecords: 'community/health',
+      PetHealth: {
+        path: 'pets/:petId/health',
+        parse: { petId: Number },
+        stringify: { petId: (id: number | string) => String(id) },
+      },
+      PetHealthRecordDetail: {
+        path: 'pets/:petId/health/:recordId',
+        parse: { petId: Number, recordId: Number },
+        stringify: {
+          petId: (id: number | string) => String(id),
+          recordId: (id: number | string) => String(id),
+          record: () => 'undefined',
+        },
+      },
       MyBookings: 'bookings',
       // Group requests ("ask several providers"). The create form's browse-filter hand-off is a
       // convenience, not an address: opened from a URL it simply starts unfiltered.

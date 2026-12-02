@@ -10,6 +10,11 @@ export type EnumEntry = {
   // ServiceProviderType entries only: the kinds of extra that type of service offers, an
   // AdditionalServiceKind mask — the rule the API's validators enforce (`offeredKindsMask`).
   additionalServiceKinds?: number;
+  // PetHealthRecordType entries only: the fields that kind of record requires and allows, by
+  // their wire names (`fieldsFor` in services/pet-health-records.ts). The API's validators
+  // enforce the same table, so the app keeps no copy of it.
+  requiredFields?: string[];
+  allowedFields?: string[];
 };
 
 export type EnumsData = {
@@ -26,7 +31,9 @@ export type EnumsData = {
   providerProfileStatus: EnumEntry[];
   pushPlatform: EnumEntry[];
   emailTemplateType: EnumEntry[];
-  // future enum groups added by the backend will be available here too
+  // future enum groups added by the backend will be available here too, e.g.
+  // `petHealthRecordType` (health records, Community; absent from an API older than BE-H1, so
+  // read it as possibly undefined)
   [key: string]: EnumEntry[];
 };
 

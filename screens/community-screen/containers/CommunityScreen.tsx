@@ -13,6 +13,8 @@ import { useCommunityAction } from '../../../hooks/useCommunityAction';
 import { isCommunityLive } from '../../../navigation/communityFeatures';
 import { linkTo, screenHref } from '../../../navigation/links';
 import { CommunityAreaCard, CommunityQuickActions, type CommunityQuickAction } from '../components';
+import { useHealthSummary } from '../../health-records-screen/useHealthSummary';
+import { dueWhen } from '../../../components/health/dueWhen';
 
 /**
  * The Community tab: one card per live area (adoption, health records, forum) and the shortcuts
@@ -28,7 +30,7 @@ import { CommunityAreaCard, CommunityQuickActions, type CommunityQuickAction } f
 export default function CommunityScreen() {
   const navigation = useNavigation<any>();
   const { isLoggedIn, isProviderProfile } = useAuth();
-  const { t } = useLocale();
+  const { t, tPlural } = useLocale();
   const { isWebLayout } = useResponsive();
   const gutter = usePageGutter();
   const tabBarSpacing = useTabBarSpacing();
@@ -39,6 +41,21 @@ export default function CommunityScreen() {
   const healthLive = isCommunityLive('health') && !isProviderProfile;
   const forumLive = isCommunityLive('forum');
   const anyLive = isCommunityLive();
+
+  // The health card's line: the next due item across the member's pets, from the same cached
+  // overview the health screens read. Fetched only while health is live and there is a member.
+  const health = useHealthSummary(healthLive && isLoggedIn);
+  const healthLines = health
+    ? [
+        health.next
+          ? t('health.hubNext', {
+              pet: health.next.petName,
+              subject: health.next.subject,
+              when: dueWhen(t, tPlural, health.next.nextDueOn, health.today),
+            })
+          : t('health.hubNothingDue'),
+      ]
+    : undefined;
 
   const quickActions: CommunityQuickAction[] = [];
   if (adoptionLive) {
@@ -119,6 +136,7 @@ export default function CommunityScreen() {
                   icon="medkit-outline"
                   title={t('health.title')}
                   body={t('community.healthBody')}
+                  lines={healthLines}
                   {...linkTo(navigation, 'HealthRecords')}
                 />
               ) : (
