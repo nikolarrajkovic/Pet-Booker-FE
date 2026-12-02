@@ -2059,27 +2059,30 @@ const sr: TranslationDict = {
     termsS8Title: '8. Odgovornost',
     termsS8Body:
       'PetBooker se trudi da platforma bude bezbedna i dostupna, ali ne može da garantuje da nikada neće biti prekida. U meri u kojoj zakon dozvoljava, PetBooker nije odgovoran za ponašanje vlasnika ili partnera. Ništa ovde ne ograničava vaša prava kao potrošača.',
-    termsS9Title: '9. Izmene i kontakt',
+    termsS9Title: '9. Zajednica',
     termsS9Body:
+      'Zdravstveni karton čine vaše beleške o ljubimcima i vidite ih samo vi. PetBooker ne proverava šta upišete, a zapis nije veterinarski savet: o zdravlju ljubimca pitajte veterinara. U zapis ne unosite tuđe lične podatke, na primer nečiji JMBG.',
+    termsS10Title: '10. Izmene i kontakt',
+    termsS10Body:
       'Ove uslove možemo menjati. O važnoj izmeni obavestićemo vas u aplikaciji pre nego što stupi na snagu. Za pitanja kontaktirajte PetBooker podršku preko Pomoć i podrška u Podešavanjima.',
     privacyS1Title: '1. Ko smo mi',
     privacyS1Body:
       'PetBooker je odgovoran za lične podatke opisane u ovoj politici, prikupljene kada koristite PetBooker aplikaciju i sajt.',
     privacyS2Title: '2. Šta prikupljamo',
     privacyS2Body:
-      'Podatke o nalogu (ime, imejl, telefon, datum rođenja), profile i fotografije ljubimaca, rezervacije, poruke, recenzije i plaćanja. Za partnere i poslovne podatke, adresu, lični dokument i sertifikate, koji služe za proveru.',
+      'Podatke o nalogu (ime, imejl, telefon, datum rođenja), profile i fotografije ljubimaca, rezervacije, poruke, recenzije i plaćanja. Za partnere i poslovne podatke, adresu, lični dokument i sertifikate, koji služe za proveru. Ako vodite zdravstveni karton, i ono što u njega upišete o ljubimcima: posete veterinaru, vakcinacije, terapije, težinu i beleške.',
     privacyS3Title: '3. Lokacija',
     privacyS3Body:
       'Sačuvanu adresu koristimo da vam prikažemo usluge u blizini. Tokom šetnje ili prevoza uživo telefon partnera deli lokaciju sa vama; te tačke lokacije brišu se 14 dana nakon završetka usluge.',
     privacyS4Title: '4. Kako ih koristimo',
     privacyS4Body:
-      'Za rezervacije i plaćanja, slanje obaveštenja koja izaberete u Podešavanjima, proveru partnera, bezbednost platforme (moderacija i sprečavanje prevara) i unapređenje aplikacije.',
+      'Za rezervacije i plaćanja, slanje obaveštenja koja izaberete u Podešavanjima, proveru partnera, bezbednost platforme (moderacija i sprečavanje prevara) i unapređenje aplikacije. Zdravstveni karton vaših ljubimaca koristimo samo da za vas čuvamo njihovu istoriju i da vas podsetimo šta dospeva: u aplikaciji, push obaveštenjem koje ne navodi terapiju i imejlom ako ste ga uključili.',
     privacyS5Title: '5. Ko vidi vaše podatke',
     privacyS5Body:
-      'Partner kog rezervišete vidi ono što mu je potrebno za uslugu: vaše ime, ljubimca i adresu za tu rezervaciju. Korisnici vide javni profil partnera. Lični dokument partnera vide samo partner i osoblje PetBooker-a. Naši provajderi za imejl, hosting i plaćanja obrađuju podatke za nas uz obavezu poverljivosti.',
+      'Partner kog rezervišete vidi ono što mu je potrebno za uslugu: vaše ime, ljubimca i adresu za tu rezervaciju. Korisnici vide javni profil partnera. Lični dokument partnera vide samo partner i osoblje PetBooker-a. Naši provajderi za imejl, hosting i plaćanja obrađuju podatke za nas uz obavezu poverljivosti. Zdravstveni karton vaših ljubimaca vidite samo vi. Osoblje PetBooker-a može da ga otvori samo radi podrške, i svako otvaranje se beleži. Partneri, drugi korisnici i javnost ga nikada ne vide.',
     privacyS6Title: '6. Koliko ih čuvamo',
     privacyS6Body:
-      'Dok je vaš nalog aktivan, a nakon toga samo ono što zakon nalaže, na primer evidenciju plaćanja. Obrisani nalog se anonimizuje.',
+      'Dok je vaš nalog aktivan, a nakon toga samo ono što zakon nalaže, na primer evidenciju plaćanja. Obrisani nalog se anonimizuje. Zapis iz zdravstvenog kartona koji obrišete briše se odmah i ne može se vratiti. Brisanjem ljubimca brišu se njegovi zapisi, a zatvaranjem naloga zapisi svih vaših ljubimaca. Rezervne kopije čuvamo ograničeno vreme, a zatim se brišu.',
     privacyS7Title: '7. Vaša prava',
     privacyS7Body:
       'Svoje podatke možete videti i ispraviti u aplikaciji, tražiti nam kopiju, prigovoriti načinu na koji ih koristimo i obrisati nalog u Podešavanjima u bilo kom trenutku.',

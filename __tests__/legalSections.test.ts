@@ -1,0 +1,52 @@
+import en from '../i18n/en';
+import sr from '../i18n/sr';
+import ru from '../i18n/ru';
+import {
+  LEGAL_SECTION_COUNTS,
+  LEGAL_UPDATED,
+  LEGAL_VERSION,
+  type LegalDoc,
+} from '../services/legal';
+
+/**
+ * The Terms of Service and Privacy Policy are numbered sections in i18n (`legal.{doc}S{n}Title` /
+ * `Body`), rendered by `LegalDocument` up to `LEGAL_SECTION_COUNTS[doc]`. A section missing in one
+ * language would show its key; a section past the count would never show at all. The Community
+ * amendments (FE-L1–L3) insert sections, so the numbering is pinned here.
+ */
+
+const DICTIONARIES = { en, sr, ru } as const;
+const DOCS: LegalDoc[] = ['terms', 'privacy'];
+
+describe.each(Object.entries(DICTIONARIES))('%s legal texts', (lang, dict) => {
+  const legal = dict.legal as Record<string, string>;
+
+  it.each(DOCS)('has every numbered %s section, and none past the count', (doc) => {
+    const count = LEGAL_SECTION_COUNTS[doc];
+    for (let n = 1; n <= count; n++) {
+      expect(legal[`${doc}S${n}Title`]).toMatch(new RegExp(`^${n}\\. \\S`));
+      expect(legal[`${doc}S${n}Body`]?.trim()).toBeTruthy();
+    }
+    expect(legal[`${doc}S${count + 1}Title`]).toBeUndefined();
+    expect(legal[`${doc}S${count + 1}Body`]).toBeUndefined();
+  });
+
+  it('describes the health records in the Terms and the Privacy Policy', () => {
+    // FE-L2: Terms 9 (Community) and Privacy 2, 4, 5 and 6 name the health records.
+    const healthWord = { en: /health record/i, sr: /zdravstven/i, ru: /медкарт/i }[lang]!;
+    for (const key of [
+      'termsS9Body',
+      'privacyS2Body',
+      'privacyS4Body',
+      'privacyS5Body',
+      'privacyS6Body',
+    ]) {
+      expect(legal[key]).toMatch(healthWord);
+    }
+  });
+});
+
+it('dates the version it is recorded as', () => {
+  // Sign-up stores LEGAL_VERSION on the account, so a text change needs a new version.
+  expect(LEGAL_VERSION.startsWith(LEGAL_UPDATED)).toBe(true);
+});

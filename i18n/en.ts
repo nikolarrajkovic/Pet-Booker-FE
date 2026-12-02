@@ -2081,27 +2081,30 @@ const en = {
     termsS8Title: '8. Liability',
     termsS8Body:
       'PetBooker works to keep the platform safe and available but cannot promise it will never be interrupted. As far as the law allows, PetBooker is not responsible for how owners or partners behave. Nothing here limits your rights as a consumer.',
-    termsS9Title: '9. Changes and contact',
+    termsS9Title: '9. Community',
     termsS9Body:
+      "Health records are your own notes about your pets, and only you can see them. PetBooker does not check what you write, and a record is not veterinary advice: ask your vet about your pet's health. Don't put other people's personal data in a record, such as someone's identity number (JMBG).",
+    termsS10Title: '10. Changes and contact',
+    termsS10Body:
       'We may update these terms. We will tell you in the app before an important change takes effect. If you have questions, contact PetBooker support from Help & Support in Settings.',
     privacyS1Title: '1. Who we are',
     privacyS1Body:
       'PetBooker is responsible for the personal data described in this policy, collected when you use the PetBooker app and website.',
     privacyS2Title: '2. What we collect',
     privacyS2Body:
-      "Your account details (name, email, phone, date of birth), your pets' profiles and photos, bookings, messages, reviews and payments. For partners also the business details, address, a government ID and certificates, used to verify them.",
+      "Your account details (name, email, phone, date of birth), your pets' profiles and photos, bookings, messages, reviews and payments. For partners also the business details, address, a government ID and certificates, used to verify them. If you keep health records, also what you write in them about your pets: vet visits, vaccinations, treatments, weights and notes.",
     privacyS3Title: '3. Location',
     privacyS3Body:
       "We use your saved address to show services near you. During a live walk or transport the partner's phone shares its location with you; those location points are deleted 14 days after the service ends.",
     privacyS4Title: '4. How we use it',
     privacyS4Body:
-      'To run bookings and payments, send the notifications you choose in Settings, verify partners, keep the platform safe (moderation and fraud prevention) and improve the app.',
+      "To run bookings and payments, send the notifications you choose in Settings, verify partners, keep the platform safe (moderation and fraud prevention) and improve the app. Your pets' health records are used only to keep their history for you and to remind you of what is due: in the app, by a push notification that doesn't name the treatment, and by email if you turned email on.",
     privacyS5Title: '5. Who sees your data',
     privacyS5Body:
-      "The partner you book sees what they need for the service: your name, your pet and the address for that booking. Customers see a partner's public profile. A partner's government ID is seen only by the partner and PetBooker staff. Our email, hosting and payment providers process data for us under confidentiality.",
+      "The partner you book sees what they need for the service: your name, your pet and the address for that booking. Customers see a partner's public profile. A partner's government ID is seen only by the partner and PetBooker staff. Our email, hosting and payment providers process data for us under confidentiality. Your pets' health records are seen only by you. PetBooker staff can open them only to help with support, and every opening is logged. Partners, other users and the public never see them.",
     privacyS6Title: '6. How long we keep it',
     privacyS6Body:
-      'For as long as your account is open, and after that only what the law requires us to keep, such as payment records. A deleted account is anonymised.',
+      'For as long as your account is open, and after that only what the law requires us to keep, such as payment records. A deleted account is anonymised. A health record you delete is erased at once and cannot be restored. Deleting a pet erases its records, and closing your account erases the records of all your pets. Backup copies are kept for a limited time, then deleted.',
     privacyS7Title: '7. Your rights',
     privacyS7Body:
       'You can see and correct your data in the app, ask us for a copy, object to how we use it, and delete your account in Settings at any time.',

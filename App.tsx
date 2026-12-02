@@ -283,7 +283,12 @@ function AppContent() {
           documentTitle={{
             formatter: (options, route) => {
               const name = route?.name ?? '';
-              const key = SCREEN_TITLE_KEYS[name];
+              // One Legal route shows both documents; the Privacy Policy's tab said "Terms".
+              const key =
+                name === 'Legal' &&
+                (route?.params as { doc?: string } | undefined)?.doc === 'privacy'
+                  ? 'legal.privacyTitle'
+                  : SCREEN_TITLE_KEYS[name];
               const title = key ? t(key) : (options?.title ?? '');
               return title ? `${title} · ${APP_NAME}` : APP_NAME;
             },
