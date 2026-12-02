@@ -4,7 +4,7 @@ import {
   type WorkingHours,
 } from '../screens/my-services-screen/serviceModel';
 import { serviceByline, serviceDeposit, type ServiceDto } from '../services/services';
-import { petAge, petCareNotes, petFacts } from '../services/pets';
+import { PetSpecies, petAge, petCareNotes, petFacts } from '../services/pets';
 
 /**
  * The service settings the API always had and the editor never set (app review 2026-11-13,
@@ -199,6 +199,12 @@ describe("the booked pet, for the side that doesn't know it", () => {
       'pets.ageMonths:3',
     ]);
     expect(petFacts(t, tEnum, null, now)).toEqual([]);
+  });
+
+  it("names an Other pet in the owner's words", () => {
+    expect(
+      petFacts(t, tEnum, { type: PetSpecies.Other, speciesDetail: ' Rabbit ', sex: 2 }, now)
+    ).toEqual(['Rabbit', 'sex#2']);
   });
 
   it("carries the owner's care notes, only the ones written", () => {

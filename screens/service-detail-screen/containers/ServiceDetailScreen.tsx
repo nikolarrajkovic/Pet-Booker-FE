@@ -79,7 +79,7 @@ const servicePrice = (s: ServiceDto) => s.price ?? s.pricing?.basePrice ?? 0;
 const isAllDay = (start: string, end: string) =>
   start.startsWith('00:00') && (end.startsWith('24:00') || end.startsWith('23:59'));
 
-// Map an acceptedSpecies FLAGS value into species.* translation keys (63 = All → []).
+// Map an acceptedSpecies FLAGS value into species.* translation keys (127 = All → []).
 const speciesKeys = (flags?: number): string[] => {
   if (flags == null || flags === PetSpecies.All) return [];
   const out: string[] = [];
@@ -88,6 +88,7 @@ const speciesKeys = (flags?: number): string[] => {
   if (flags & PetSpecies.Parrot) out.push('species.parrots');
   if (flags & PetSpecies.Turtle) out.push('species.turtles');
   if (flags & PetSpecies.Snake) out.push('species.snakes');
+  if (flags & PetSpecies.Other) out.push('species.others');
   return out;
 };
 

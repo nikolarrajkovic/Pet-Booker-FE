@@ -550,6 +550,11 @@ const sr: TranslationDict = {
     turtles: 'Kornjače',
     fish: 'Ribe',
     snakes: 'Zmije',
+    others: 'Ostale životinje',
+    detailLabel: 'Koja je to životinja?',
+    detailPlaceholder: 'npr. zec, zamorac, hrčak',
+    errDetail: 'Napišite koja je to životinja.',
+    errDetailLong: 'Vrsta životinje može imati najviše 100 znakova.',
   },
   addons: {
     included: 'Uključeno',
@@ -2347,7 +2352,8 @@ const sr: TranslationDict = {
       8: 'Kornjača',
       16: 'Riba',
       32: 'Zmija',
-      63: 'Sve',
+      64: 'Ostalo',
+      127: 'Sve',
     },
     sex: {
       0: 'Nepoznato',

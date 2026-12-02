@@ -5,6 +5,7 @@ import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useLocale } from '../../../context/LocaleContext';
 import { resolveImageUrl } from '../../../services/service-providers';
 import { addressLabel } from '../../../services/geocoding';
+import { speciesLabel } from '../../../services/pets';
 import {
   GroupBookingResponse,
   type GroupBookingRequestDto,
@@ -57,7 +58,7 @@ export default function GroupRequestCard({
             {r.petSpecies ? (
               <Text className={`text-sm font-normal ${subtextColor}`}>
                 {' · '}
-                {tEnum('petSpeciesType', r.petSpecies)}
+                {speciesLabel(tEnum, r.petSpecies, r.petSpeciesDetail)}
                 {r.petBreed ? `, ${r.petBreed}` : ''}
               </Text>
             ) : null}

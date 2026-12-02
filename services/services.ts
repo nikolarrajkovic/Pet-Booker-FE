@@ -240,7 +240,7 @@ export type ServiceDto = {
   additionalServices?: AdditionalServiceDto[] | null;
   details?: {
     supportsLiveTracking: boolean;
-    // Which pets this service takes — PetSpeciesType FLAGS (63 = All). Declared per service on
+    // Which pets this service takes — PetSpeciesType FLAGS (127 = All). Declared per service on
     // the service form (a partner may price dog and cat boarding apart). The API refuses 0 (None)
     // and refuses a booking for a pet the service doesn't take.
     acceptedSpecies?: number;

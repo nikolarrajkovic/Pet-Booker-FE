@@ -41,7 +41,7 @@ import {
   serviceCurrency,
   serviceAsksDeposit,
 } from '../../../services/services';
-import { getPets, PetResponse, speciesAccepted } from '../../../services/pets';
+import { getPets, PetResponse, speciesAccepted, speciesLabel } from '../../../services/pets';
 import { resolveImageUrl, AddressDto } from '../../../services/service-providers';
 import {
   MAX_BATCH_APPOINTMENTS,
@@ -346,7 +346,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
     (p: PetResponse) => ({
       id: Number(p.id),
       name: p.name,
-      breed: p.breed || tEnum('petSpeciesType', p.type),
+      breed: p.breed || speciesLabel(tEnum, p.type, p.speciesDetail),
       image: p.photoUrl ? resolveImageUrl(p.photoUrl) : resolveImageUrl(p.photos?.[0]?.src),
       type: p.type ?? null,
     }),

@@ -199,18 +199,19 @@ if (!response.ok) {
 - **Never call directly from screens** — always use `useEnums()` from EnumsContext.
 - `EnumsData` keys: `paymentType`, `serviceProviderType`, `discountType`, `bookingStatusType`, `paymentStatus`, `sex`, `paymentMethodStatus`, `bookingState`, `providerProfileStatus`, `pushPlatform`, `emailTemplateType`, `petSpeciesType`
 - Each key is `EnumEntry[] = { value: number, name: string }[]`
-- **`petSpeciesType` is a FLAGS enum**: 0=None, 1=Dog, 2=Cat, 4=Parrot, 8=Turtle, 16=Fish, 32=Snake, 63=All. Other new enums (`ApprovalStatus`, `NotificationType`, `PricingUnit`, `PetWeightBracket`, `DayOfWeek`) exist in swagger but are NOT exposed via `/enums`.
+- **`petSpeciesType` is a FLAGS enum**: 0=None, 1=Dog, 2=Cat, 4=Parrot, 8=Turtle, 16=Fish, 32=Snake, 64=Other, 127=All (All was 63 until Other existed; a stored 63 now means "the six named ones, not Other"). Other new enums (`ApprovalStatus`, `NotificationType`, `PricingUnit`, `PetWeightBracket`, `DayOfWeek`) exist in swagger but are NOT exposed via `/enums`.
 
 ### `services/pets.ts`
 - `getPets(ownerUserId)` → GET `/api/pets?OwnerUserId={id}` (auth) → `PetResponse[]`. **The filter is force-scoped server-side** (2026-08-06): a non-admin's `OwnerUserId` is replaced with their own id, so this always returns the caller's own pets. A provider reads a *booked* pet by id (allowed for the owner, an admin, or a provider with a booking for that pet — 404 otherwise), never by listing.
   - Handles paginated wrappers: plain array, `{ items }`, `{ data }`, `{ results }`
 - `createPet(input)` → auto-uploads photos via `uploadFilesBulk()` first, then POST `/api/pets`
-  - Sex mapping: "male" → 1, "female" → 2 (else 0). **Pet type is the `petSpeciesType` FLAGS enum**: Dog=1, Cat=2, Parrot=4, Turtle=8, Fish=16, Snake=32 — use the exported `PetSpecies` const, never sequential 1–6 (the old 1–6 mapping is wrong for everything past Cat).
+  - Sex mapping: "male" → 1, "female" → 2 (else 0). **Pet type is the `petSpeciesType` FLAGS enum**: Dog=1, Cat=2, Parrot=4, Turtle=8, Fish=16, Snake=32, Other=64 — use the exported `PetSpecies` const, never sequential 1–6 (the old 1–6 mapping is wrong for everything past Cat). A pet is exactly one kind: the API refuses None, All and combinations.
+  - **Other needs `speciesDetail`** (what the animal is, ≤ `SPECIES_DETAIL_MAX_LENGTH` = 100; the Community plan, backend `docs/community/foundations.md` §2). Create and update send it only for Other (`speciesDetailForWrite`); the form asks for it in `components/shared/SpeciesPicker` (Add/Edit Pet, and later the adoption listing form, which passes its `notice`).
   - Weight/height unit conversion (kg↔lbs, cm↔in) via geolocation
 - `updatePet(input)` → PUT `/api/pets/{petId}`. Takes `UpdatePetInput` (= `CreatePetInput` + `petId` + optional `originalPhotos`). Separates already-uploaded photos (http/https URIs) from new local photos, uploads only the new ones, and preserves existing photo metadata.
 - `deletePet(petId)` → DELETE `/api/pets/{petId}`
-- `petTypeLabel(type)` → friendly label for a `PetSpecies` flag value.
-- Type `PetResponse`: `{ id, ownerUserId, name, type, breed, sex, dateOfBirth, ageYears, weightKg, heightCm, dietaryNotes, favoriteFood, additionalNotes, photoUrl, isActive, createdAt?, updatedAt?, ownerUser?, photos[] }`. GET also populates the read-only `ownerUser` include (`{ id, userName, email }`). Photo entries have no `contentType` (removed from the API's `PhotoDto`).
+- **`speciesLabel(tEnum, type, speciesDetail)`** → what kind of animal a pet is, for display: the owner's words for an Other pet, the translated species otherwise. Every pet label goes through it (My Pets, booking pet pickers, live session, group requests, `petFacts`), so an Other pet never shows as just "Other".
+- Type `PetResponse`: `{ id, ownerUserId, name, type, speciesDetail?, breed, sex, dateOfBirth, ageYears, weightKg, heightCm, dietaryNotes, favoriteFood, additionalNotes, photoUrl, isActive, createdAt?, updatedAt?, ownerUser?, photos[] }`. GET also populates the read-only `ownerUser` include (`{ id, userName, email }`). Photo entries have no `contentType` (removed from the API's `PhotoDto`).
 
 ### `services/files.ts`
 - `uploadFile(uri, fileName?, mimeType?)` → POST `/files/upload` (auth, multipart) → `UploadedFile`

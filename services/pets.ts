@@ -12,9 +12,12 @@ function toCm(value: string, unit: string): number {
   return unit === 'in' ? Math.round(n * 2.54 * 100) / 100 : n;
 }
 
-// PetSpeciesType is a FLAGS enum (verified /enums): 0=None, 1=Dog, 2=Cat,
-// 4=Parrot, 8=Turtle, 16=Fish, 32=Snake, 63=All. A pet carries a single flag;
-// service.details.acceptedSpecies combines them bitwise.
+// PetSpeciesType is a FLAGS enum (verified /enums): 0=None, 1=Dog, 2=Cat, 4=Parrot, 8=Turtle,
+// 16=Fish, 32=Snake, 64=Other, 127=All. A pet carries exactly one flag (the API refuses None, All
+// and combinations); service.details.acceptedSpecies combines them bitwise. `Other` is any animal
+// the named ones don't cover (a rabbit, a guinea pig): what it is lives in the pet's
+// `speciesDetail`, required for Other (backend docs/community/foundations.md §2). All was 63 until
+// Other existed; a stored 63 now means "the six named ones, not Other".
 export const PetSpecies = {
   Dog: 1,
   Cat: 2,
@@ -22,8 +25,12 @@ export const PetSpecies = {
   Turtle: 8,
   Fish: 16,
   Snake: 32,
-  All: 63,
+  Other: 64,
+  All: 127,
 } as const;
+
+/** The most characters a pet's `speciesDetail` may have (the API's `Pet.SpeciesDetailMaxLength`). */
+export const SPECIES_DETAIL_MAX_LENGTH = 100;
 
 /**
  * Species the app does not offer for now: hidden from Add Pet, from a service's "pets this
@@ -49,24 +56,29 @@ export function speciesAccepted(
   return (accepted & petType) !== 0;
 }
 
-// Friendly label for a PetSpeciesType flag value
-export function petTypeLabel(type: number): string {
-  switch (type) {
-    case PetSpecies.Dog:
-      return 'Dog';
-    case PetSpecies.Cat:
-      return 'Cat';
-    case PetSpecies.Parrot:
-      return 'Parrot';
-    case PetSpecies.Turtle:
-      return 'Turtle';
-    case PetSpecies.Fish:
-      return 'Fish';
-    case PetSpecies.Snake:
-      return 'Snake';
-    default:
-      return '';
-  }
+type SpeciesTEnum = (enumName: any, value: number | null | undefined, fallback?: string) => string;
+
+/**
+ * What kind of animal a pet is, as a reader should see it: the owner's own words for an Other pet
+ * ("Dwarf rabbit"), the translated species otherwise, empty when unknown. Free text is shown as
+ * written, never translated.
+ */
+export function speciesLabel(
+  tEnum: SpeciesTEnum,
+  species: number | null | undefined,
+  speciesDetail?: string | null
+): string {
+  if (!species) return '';
+  if (species === PetSpecies.Other && speciesDetail?.trim()) return speciesDetail.trim();
+  return tEnum('petSpeciesType', species, '');
+}
+
+/** The `speciesDetail` a write sends: the trimmed text for an Other pet, null for any other. */
+export function speciesDetailForWrite(
+  species: number,
+  speciesDetail: string | undefined
+): string | null {
+  return species === PetSpecies.Other ? (speciesDetail ?? '').trim() : null;
 }
 
 // Friendly label for a pet's `sex` value (createPet maps male→1, female→2).
@@ -111,6 +123,7 @@ export function petFacts(
   pet:
     | {
         type?: number | null;
+        speciesDetail?: string | null;
         breed?: string | null;
         sex?: number | null;
         dateOfBirth?: string | null;
@@ -123,7 +136,7 @@ export function petFacts(
   if (!pet) return [];
   const age = petAge(pet.dateOfBirth, now);
   return [
-    pet.type ? tEnum('petSpeciesType', pet.type, '') : '',
+    speciesLabel(tEnum, pet.type, pet.speciesDetail),
     pet.breed?.trim() ?? '',
     pet.sex === 1 || pet.sex === 2 ? tEnum('sex', pet.sex, '') : '',
     age == null
@@ -159,8 +172,11 @@ export type PetResponse = {
   id: string;
   ownerUserId: number;
   name: string;
-  // PetSpeciesType flag (see PetSpecies): 1=Dog, 2=Cat, 4=Parrot, 8=Turtle, 16=Fish, 32=Snake
+  // PetSpeciesType flag (see PetSpecies): 1=Dog, 2=Cat, 4=Parrot, 8=Turtle, 16=Fish, 32=Snake,
+  // 64=Other. Null when the stored type was not one kind (cleared by the API's PetSpeciesOther).
   type: number;
+  /** What an Other pet is, in the owner's words; null for every other type. */
+  speciesDetail?: string | null;
   breed: string;
   sex: number;
   dateOfBirth: string | null;
@@ -213,6 +229,8 @@ export type CreatePetInput = {
   petName: string;
   // PetSpeciesType flag (see PetSpecies)
   petType: number;
+  /** What an Other pet is; sent only for Other (see speciesDetailForWrite). */
+  speciesDetail?: string;
   breed: string;
   sex: number;
   birthDate: Date | null;
@@ -255,6 +273,7 @@ export async function createPet(input: CreatePetInput): Promise<void> {
     ownerUserId: input.ownerUserId,
     name: input.petName,
     type: input.petType,
+    speciesDetail: speciesDetailForWrite(input.petType, input.speciesDetail),
     breed: input.breed,
     sex: input.sex,
     dateOfBirth: input.birthDate ? formatDateOnly(input.birthDate) : null,
@@ -336,6 +355,7 @@ export async function updatePet(input: UpdatePetInput): Promise<void> {
     ownerUserId: input.ownerUserId,
     name: input.petName,
     type: input.petType,
+    speciesDetail: speciesDetailForWrite(input.petType, input.speciesDetail),
     breed: input.breed,
     sex: input.sex,
     dateOfBirth: input.birthDate ? formatDateOnly(input.birthDate) : null,

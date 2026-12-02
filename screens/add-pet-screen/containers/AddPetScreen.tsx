@@ -18,9 +18,16 @@ import { useLocale } from '../../../context/LocaleContext';
 import ScreenLayout from '../../../components/shared/ScreenLayout';
 import FormCard from '../../../components/shared/FormCard';
 import FormIssues from '../../../components/shared/FormIssues';
-import { PetPhotoUploader, PetTypeSelector, SexSelector } from '../components';
+import { PetPhotoUploader, SexSelector } from '../components';
 import DatePicker from '../../../components/shared/DatePicker';
-import { createPet, getPet, updatePet } from '../../../services/pets';
+import SpeciesPicker from '../../../components/shared/SpeciesPicker';
+import {
+  createPet,
+  getPet,
+  updatePet,
+  PetSpecies,
+  SPECIES_DETAIL_MAX_LENGTH,
+} from '../../../services/pets';
 import { LoadingState, MessageState } from '../../../components/shared/ListState';
 import { toPetFormValues, type PetFormValues } from '../petForm';
 import { getErrorMessage } from '../../../services/http';
@@ -191,6 +198,10 @@ function PetForm({
   });
   const [petName, setPetName] = useState(existingPet?.name || '');
   const [petType, setPetType] = useState<number | null>(existingPet?.petTypeNum ?? null);
+  // What an Other animal is ("Dwarf rabbit"); kept while another species is picked, so switching
+  // away and back does not lose it, and sent only for Other.
+  const [speciesDetail, setSpeciesDetail] = useState(existingPet?.speciesDetail || '');
+  const isOther = petType === PetSpecies.Other;
   const [breed, setBreed] = useState(existingPet?.breed || '');
   const [sex, setSex] = useState<number | null>(existingPet?.sexNum ?? null);
   const [birthDate, setBirthDate] = useState<Date | null>(
@@ -212,11 +223,20 @@ function PetForm({
   // the form used to demand all four, so an owner who did not know their rescue's exact birth
   // date or its height in centimetres could not add a pet at all. A pet is a prerequisite for
   // booking, so that blocked the whole funnel over data the platform never needed.
+  // An Other animal also needs to say what it is (the API refuses Other without it).
+  const speciesDetailError = !isOther
+    ? undefined
+    : !speciesDetail.trim()
+      ? t('species.errDetail')
+      : speciesDetail.trim().length > SPECIES_DETAIL_MAX_LENGTH
+        ? t('species.errDetailLong')
+        : undefined;
   const errors = hasAttemptedSave
     ? {
         photos: petPhotos.length === 0 ? t('addPet.errPhotos') : undefined,
         petName: !petName.trim() ? t('addPet.errName') : undefined,
         petType: petType === null ? t('addPet.errType') : undefined,
+        speciesDetail: speciesDetailError,
         breed: !breed.trim() ? t('addPet.errBreed') : undefined,
       }
     : ({} as Record<string, string | undefined>);
@@ -257,6 +277,7 @@ function PetForm({
       petPhotos.length === 0 ? t('addPet.errPhotos') : null,
       !petName.trim() ? t('addPet.errName') : null,
       petType === null ? t('addPet.errType') : null,
+      speciesDetailError ?? null,
       !breed.trim() ? t('addPet.errBreed') : null,
     ].filter((m): m is string => !!m);
     if (missing.length > 0) {
@@ -278,6 +299,7 @@ function PetForm({
         ownerUserId: currentUser?.id ?? 0,
         petName,
         petType: petType!,
+        speciesDetail,
         breed,
         sex: sex!,
         birthDate,
@@ -319,8 +341,12 @@ function PetForm({
   // Enter walks the text fields and saves from the last one. Pet type, sex, birth date and the
   // photo picker are not text fields, so they sit outside the chain — Enter skips over them, and
   // the validation in `handleSave` is what catches any the user left unset.
+  // The species detail joins the chain only while it is on screen (Other picked): a chained field
+  // that isn't mounted would swallow Enter from Breed.
   const form = useFormChain(
-    ['petName', 'breed', 'weight', 'height', 'dietaryNotes', 'favoriteFood'],
+    isOther
+      ? ['petName', 'breed', 'speciesDetail', 'weight', 'height', 'dietaryNotes', 'favoriteFood']
+      : ['petName', 'breed', 'weight', 'height', 'dietaryNotes', 'favoriteFood'],
     handleSave
   );
 
@@ -386,13 +412,14 @@ function PetForm({
             ) : null}
           </View>
 
-          <PetTypeSelector
-            selectedType={petType}
-            onSelectType={setPetType}
-            isDarkMode={isDarkMode}
-            textColor={textColor}
-            inputBg={inputBg}
+          <SpeciesPicker
+            value={petType}
+            onChange={setPetType}
+            detail={speciesDetail}
+            onChangeDetail={setSpeciesDetail}
             error={errors.petType}
+            detailError={errors.speciesDetail}
+            detailInputProps={form.field('speciesDetail')}
           />
 
           <SexSelector
@@ -562,6 +589,7 @@ function PetForm({
                 ['photos', t('addPet.petPhoto')],
                 ['petName', t('addPet.petName')],
                 ['petType', t('addPet.type')],
+                ['speciesDetail', t('species.detailLabel')],
                 ['breed', t('addPet.breed')],
               ] as const
             )

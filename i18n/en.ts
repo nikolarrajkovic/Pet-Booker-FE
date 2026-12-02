@@ -563,6 +563,11 @@ const en = {
     turtles: 'Turtles',
     fish: 'Fish',
     snakes: 'Snakes',
+    others: 'Other animals',
+    detailLabel: 'What kind of animal?',
+    detailPlaceholder: 'e.g. rabbit, guinea pig, hamster',
+    errDetail: 'Say what kind of animal it is.',
+    errDetailLong: 'The kind of animal must be 100 characters or fewer.',
   },
   // An extra's NAME and DESCRIPTION are provider-authored free text and are shown as
   // stored, like any other backend copy — the fixed Pickup/Drop-off/Special-Needs catalog
@@ -2369,7 +2374,8 @@ const en = {
       8: 'Turtle',
       16: 'Fish',
       32: 'Snake',
-      63: 'All',
+      64: 'Other',
+      127: 'All',
     },
     sex: {
       0: 'Unknown',

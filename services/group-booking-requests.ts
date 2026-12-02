@@ -82,6 +82,8 @@ export type GroupBookingRequestDto = {
   petId: number;
   petName?: string | null;
   petSpecies?: number | null;
+  /** What an Other pet is, in the owner's words (null for any other species). */
+  petSpeciesDetail?: string | null;
   petBreed?: string | null;
   petPhotoUrl?: string | null;
   serviceType: number;

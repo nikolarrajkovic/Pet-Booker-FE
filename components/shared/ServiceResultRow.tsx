@@ -59,6 +59,7 @@ const SPECIES_FLAGS = [
   PetSpecies.Turtle,
   PetSpecies.Fish,
   PetSpecies.Snake,
+  PetSpecies.Other,
 ].filter(isOfferedSpecies);
 
 /**

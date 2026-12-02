@@ -8,6 +8,8 @@ import { BRAND_GREEN } from '../../../hooks/useThemeColors';
 interface Pet {
   id: string;
   name: string;
+  /** The kind of animal, as shown: the owner's words for an Other pet. */
+  species: string;
   breed: string;
   sex: string;
   age: string;
@@ -57,7 +59,7 @@ export default function PetCard({
       <View className="flex-1">
         <Text className={`text-lg font-bold ${textColor}`}>{pet.name}</Text>
         <Text className={`text-sm ${subtextColor} mt-1`}>
-          {pet.breed} • {pet.sex}
+          {[pet.species, pet.breed, pet.sex].filter(Boolean).join(' • ')}
         </Text>
         <View className="mt-2 flex-row flex-wrap">
           <Text className={`text-xs ${subtextColor} mr-4`}>

@@ -114,7 +114,7 @@ export default function SearchFilters({
   const { money } = useCurrency();
 
   // Every category is sourced from /enums or the data — nothing is hardcoded. Pet species drop
-  // None (0) and All (63): neither is a selectable filter.
+  // None (0) and All (127): neither is a selectable filter.
   const serviceTypeOptions = enums?.serviceProviderType ?? [];
   const petTypeOptions = (enums?.petSpeciesType ?? []).filter(
     (e) => e.value > 0 && e.value !== PetSpecies.All && isOfferedSpecies(e.value)
