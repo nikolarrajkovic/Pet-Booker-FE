@@ -224,7 +224,8 @@ const RESOURCE_FANOUT: Record<string, string[]> = {
   'service-discounts': ['services', 'home'],
   'service-pricing-options': ['services'],
   'service-schedules': ['services'],
-  pets: ['bookings'],
+  // A pet renamed, re-photographed or deleted changes the health home and its headers.
+  pets: ['bookings', 'pet-health-records'],
   addresses: ['users', 'service-providers', 'bookings'],
   'user-notification-settings': ['users'],
   payments: ['bookings', 'stats'],

@@ -671,6 +671,16 @@ Adoption (with a Responsible Adoption Agreement), health records and a forum, pl
 
 **i18n sections:** `community`, `adoption`, `agreement`, `health`, `forum` (each area fills its own).
 
+### Health records
+
+Private per-pet vet history (backend `docs/community/health-records.md`). Owner decision D25 (2026-12-02): one reminder a week before a due date (no overdue nudge), deleting a record erases it at once, no Pet ID card yet, no "due within" filter or "oldest" sort.
+
+- **`services/pet-health-records.ts`** — `getPetHealthOverview` (every pet with counts, last record and next due item; behind the home, a pet's header and the hub), `getPetHealthRecordsPage` (`PetId`, `Type`, `OpenDue`, `Sort` = `Newest` | `DueSoonest`), `getPetHealthRecord`, `fieldsFor` (which fields a kind takes, read from `/enums` `petHealthRecordType[].requiredFields/allowedFields`; null while missing), `daysUntil`. Every path is the cache resource `pet-health-records`, and a pet write fans out to it.
+- **The due state is the API's `dueState`** (`PetHealthDueState`: None, Upcoming, DueSoon, Overdue, Done), shown by `components/health/DueBadge` in words and an icon. The app never works it out; the overview's `today` only words "in {n} days" (`components/health/dueWhen`).
+- **Screens:** `HealthRecords` (`/community/health`, a card per pet), `PetHealth` (`/pets/:petId/health`, all records by month or the open due items, a type filter), `PetHealthRecordDetail` (`/pets/:petId/health/:recordId`, read-only until FE-H2). All signed in only (not in `GUEST_PATH`), and a business login sees "need a personal account". `useHealthOverview` reads the overview through the cache; `useHealthSummary` turns it into the hub card's line.
+- **Entry points** show only while `isCommunityLive('health')`: the hub card and sidebar item, and a "Health records" footer on each My Pets card (the delete confirm then also says the records go with the pet).
+- **Labels:** `recordSubject` (title, else product, else weight, else the kind) and `recordFacts` (the filled-in fields, labelled per kind). Kinds are `enums.petHealthRecordType` in the i18n files.
+
 ---
 
 ## Screens Reference
