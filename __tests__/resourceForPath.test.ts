@@ -16,6 +16,14 @@ describe('resourceForPath', () => {
     expect(resourceForPath('/auth/change-password')).toBe('users');
   });
 
+  it('maps the adoption routes, the summary and the admin decisions', () => {
+    expect(resourceForPath('/api/adoption-listings')).toBe('adoption-listings');
+    expect(resourceForPath('/api/adoption-listings/5/withdraw')).toBe('adoption-listings');
+    expect(resourceForPath('/api/adoption-listings/summary')).toBe('adoption-listings');
+    expect(resourceForPath('/admin/adoption-listings/5/decline')).toBe('adoption-listings');
+    expect(resourceForPath('/api/adoption-requests/9/accept')).toBe('adoption-requests');
+  });
+
   it('treats a price quote as a read: it changes nothing', () => {
     expect(resourceForPath('/api/bookings/quote')).toBeNull();
     expect(resourceForPath('/api/bookings/quote?x=1')).toBeNull();

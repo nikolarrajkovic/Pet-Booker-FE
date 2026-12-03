@@ -114,6 +114,12 @@ function safeJsonParse(text: string): unknown {
  * ask", and the honest-looking guess is always the wrong one. A login form that reports a CORS
  * outage as "invalid credentials" sends the user off to reset a password that was fine.
  */
+/**
+ * One failed rule of a 422 (`details[]` in the error body): which field (`propertyName`, e.g.
+ * `Request.Description`), the rule's code and its message in the request's language.
+ */
+export type ApiErrorDetail = { field?: string; code?: string; message: string };
+
 export class ApiError extends Error {
   readonly status: number;
   /**
@@ -127,13 +133,37 @@ export class ApiError extends Error {
    * a rule a screen must react to carries its own (e.g. `ServiceProvider_NameTaken`).
    */
   readonly codes: string[];
+  /**
+   * The failed rules of a 422, each with its field, so a form can put a message under the field it
+   * names (`fieldOf`). Empty for every other error.
+   */
+  readonly details: ApiErrorDetail[];
 
-  constructor(message: string, status: number, code?: string, codes: string[] = []) {
+  constructor(
+    message: string,
+    status: number,
+    code?: string,
+    codes: string[] = [],
+    details: ApiErrorDetail[] = []
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.code = code ?? undefined;
     this.codes = codes;
+    this.details = details;
+  }
+
+  /**
+   * The form field a rule's `propertyName` names: its last segment, first letter lowered
+   * (`Request.Description` → `description`, `Photos[2].FileUploadId` → `fileUploadId`).
+   */
+  static fieldOf(detail: ApiErrorDetail): string | undefined {
+    const last = detail.field
+      ?.split('.')
+      .pop()
+      ?.replace(/\[\d+\]$/, '');
+    return last ? last.charAt(0).toLowerCase() + last.slice(1) : undefined;
   }
 
   /** True when the server named `code`, either as the error's code or as one rule's. */
@@ -530,6 +560,7 @@ export async function apiRequest(path: string, options: ApiRequestOptions): Prom
     const message = await parseApiError(response, fallback, context);
     let code: string | undefined;
     let codes: string[] = [];
+    let details: ApiErrorDetail[] = [];
     try {
       const parsed = (await codeSource.json()) as { code?: unknown; details?: unknown };
       if (typeof parsed?.code === 'string') code = parsed.code;
@@ -539,11 +570,18 @@ export async function apiRequest(path: string, options: ApiRequestOptions): Prom
             d && typeof d === 'object' ? (d as { errorCode?: unknown }).errorCode : null
           )
           .filter((c): c is string => typeof c === 'string');
+        details = parsed.details
+          .filter((d): d is Record<string, unknown> => !!d && typeof d === 'object')
+          .map((d) => ({
+            field: typeof d.propertyName === 'string' ? d.propertyName : undefined,
+            code: typeof d.errorCode === 'string' ? d.errorCode : undefined,
+            message: typeof d.errorMessage === 'string' ? d.errorMessage : '',
+          }));
       }
     } catch {
       // Not JSON — no code.
     }
-    throw new ApiError(message, response.status, code, codes);
+    throw new ApiError(message, response.status, code, codes, details);
   }
 
   // A write landed, so whatever the cache holds for that resource is now behind the server.

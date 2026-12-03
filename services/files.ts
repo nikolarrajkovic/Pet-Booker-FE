@@ -1,5 +1,5 @@
 import { Platform } from 'react-native';
-import { apiAuthFetch, getApiBaseUrl, parseApiError } from './http';
+import { ApiError, apiAuthFetch, getApiBaseUrl, parseApiError } from './http';
 
 /**
  * Maps a MIME type to a file extension.
@@ -122,14 +122,91 @@ export async function uploadFilesBulk(
   });
 
   if (!response.ok) {
-    throw new Error(
+    // An ApiError carries the status, so a caller can tell the edge's 413 (an HTML body, nothing
+    // readable in it) from a refusal the API explained.
+    throw new ApiError(
       await parseApiError(
         response,
         `Bulk file upload failed (${response.status}).`,
         'uploadFilesBulk'
-      )
+      ),
+      response.status
     );
   }
 
   return response.json() as Promise<UploadedFile[]>;
+}
+
+export type UploadSource = {
+  uri: string;
+  fileName?: string;
+  mimeType?: string;
+  sizeBytes?: number;
+};
+
+/**
+ * A file's size in bytes: the picker's `sizeBytes`, else the decoded length of a data URI (the
+ * web's picked files); null when neither is known (a native file URI without a size).
+ */
+export function uploadSizeOf(file: UploadSource): number | null {
+  if (file.sizeBytes != null && file.sizeBytes >= 0) return file.sizeBytes;
+  const comma = file.uri.startsWith('data:') ? file.uri.indexOf(',') : -1;
+  if (comma < 0) return null;
+  const base64 = file.uri.slice(comma + 1).replace(/=+$/, '');
+  return Math.ceil((base64.length * 3) / 4);
+}
+
+/**
+ * Groups files, in input order, into batches whose summed size stays at or under `maxBytes`. A
+ * file of unknown size, or one larger than `maxBytes`, goes in a batch of its own. Returns the
+ * input indexes of each batch.
+ */
+export function uploadBatches(files: UploadSource[], maxBytes: number): number[][] {
+  const batches: number[][] = [];
+  let current: number[] = [];
+  let currentBytes = 0;
+  files.forEach((file, index) => {
+    const size = uploadSizeOf(file);
+    if (size == null || size > maxBytes) {
+      if (current.length > 0) batches.push(current);
+      batches.push([index]);
+      current = [];
+      currentBytes = 0;
+      return;
+    }
+    if (current.length > 0 && currentBytes + size > maxBytes) {
+      batches.push(current);
+      current = [];
+      currentBytes = 0;
+    }
+    current.push(index);
+    currentBytes += size;
+  });
+  if (current.length > 0) batches.push(current);
+  return batches;
+}
+
+/**
+ * Uploads files through `/files/upload/bulk` in batches of at most `maxBytes` each, one batch after
+ * another, so no request passes the API edge's 12 MB limit. Results come back in input order.
+ * Listings use it (10 photos of a phone camera are well over 12 MB together).
+ */
+export async function uploadFilesInBatches(
+  files: UploadSource[],
+  maxBytes = 10 * 1024 * 1024
+): Promise<UploadedFile[]> {
+  const results: UploadedFile[] = new Array(files.length);
+  for (const batch of uploadBatches(files, maxBytes)) {
+    const uploaded = await uploadFilesBulk(
+      batch.map((i) => ({
+        uri: files[i].uri,
+        fileName: files[i].fileName,
+        mimeType: files[i].mimeType,
+      }))
+    );
+    batch.forEach((fileIndex, i) => {
+      results[fileIndex] = uploaded[i];
+    });
+  }
+  return results;
 }

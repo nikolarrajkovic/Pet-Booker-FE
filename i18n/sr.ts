@@ -2292,6 +2292,28 @@ const sr: TranslationDict = {
   },
   adoption: {
     title: 'Udomljavanje',
+    requestedChip: 'Zahtev poslat',
+    readyFrom: 'U novi dom od {date}',
+    readyFromLine: 'Može da ode u novi dom od {date}',
+    requestedLine: 'Poslali ste zahtev za udomljavanje ({name}) · {status}.',
+    blockReserved:
+      '{name}: rezervisano za drugog udomitelja. Zahtevi se ponovo otvaraju ako to udomljavanje ne uspe.',
+    blockAdopted: '{name}: udomljavanje je završeno.',
+    blockNotAccepting: '{name}: zahtevi se trenutno ne primaju.',
+    blockDeclinedBefore: 'Vaš zahtev za udomljavanje ({name}) je već odbijen.',
+    blockUnderage: 'Za udomljavanje morate imati najmanje 18 godina.',
+    blockOpenRequestLimit:
+      'Imate najveći dozvoljeni broj otvorenih zahteva za udomljavanje. Povucite jedan da biste poslali novi.',
+    blockProviderProfile:
+      'Za udomljavanje je potreban lični nalog. Poslovni nalozi ne mogu da objavljuju oglase ni da šalju zahteve.',
+    ageYearsOne: '{n} godina',
+    ageYearsFew: '{n} godine',
+    ageYears: '{n} godina',
+    ageMonthsOne: '{n} mesec',
+    ageMonthsFew: '{n} meseca',
+    ageMonths: '{n} meseci',
+    ageUnderMonth: 'manje od mesec dana',
+    ageAbout: 'otprilike {age}',
   },
   agreement: {
     title: 'Ugovor o odgovornom udomljavanju',
@@ -2480,6 +2502,55 @@ const sr: TranslationDict = {
     applyFilters: 'Primeni filtere',
   },
   enums: {
+    adoptionListingStatus: {
+      0: 'Traži dom',
+      1: 'Rezervisan',
+      2: 'Udomljen',
+      3: 'Povučen',
+    },
+    adoptionRequestStatus: {
+      0: 'Na čekanju',
+      1: 'Prihvaćen',
+      2: 'Odbijen',
+      3: 'Povučen',
+      4: 'Zatvoren',
+      5: 'Završen',
+    },
+    adoptionAgeBand: {
+      0: 'Mladunče',
+      1: 'Mlad',
+      2: 'Odrastao',
+      3: 'Stariji',
+    },
+    adoptionSize: {
+      0: 'Mali (do 10 kg)',
+      1: 'Srednji (10–25 kg)',
+      2: 'Veliki (25–45 kg)',
+      3: 'Vrlo veliki (preko 45 kg)',
+    },
+    adoptionSituation: {
+      0: 'Kod vlasnika',
+      1: 'Na privremenom smeštaju',
+      2: 'Pronađen na ulici',
+      3: 'U prihvatilištu ili udruženju',
+    },
+    adoptionHousingType: {
+      0: 'Stan',
+      1: 'Kuća',
+      2: 'Drugo',
+    },
+    adoptionYardType: {
+      0: 'Bez dvorišta',
+      1: 'Neograđeno dvorište',
+      2: 'Ograđeno dvorište',
+    },
+    adoptionModerationFlag: {
+      1: 'Pominje prodaju',
+      2: 'Kontakt podaci',
+      4: 'Egzotična vrsta',
+      8: 'Više otkazanih rezervacija',
+      16: 'Nije čipovan',
+    },
     additionalServiceKind: {
       1: 'Preuzimanje',
       2: 'Vraćanje kući',
@@ -2532,6 +2603,7 @@ const sr: TranslationDict = {
       0: 'Nepoznato',
       1: 'Mužjak',
       2: 'Ženka',
+      3: 'Nepoznat',
     },
     bookingState: {
       0: 'Čeka potvrdu',

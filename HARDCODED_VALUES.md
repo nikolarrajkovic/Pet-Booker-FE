@@ -30,6 +30,15 @@ Only `'offer'` promotions (backed by a `ServiceDiscount`) are ever created. The 
 views and clicks branches in `PromotionCard` and `EditPromotionScreen` are reachable by nothing now
 that the mock fallback is gone. Safe to delete with the `TYPE_META` entries they use.
 
+### 🟠 Adoption limits mirrored by hand
+`services/adoption-listings.ts` — the `ADOPTION_*` constants (backend `docs/community/adoption-frontend.md` §2.1). Each is a pre-check only: the server decides, and a drift means its own message appears on submit instead of before it.
+- `ADOPTION_MAX_PHOTOS = 10`, `ADOPTION_MAX_PHOTO_BYTES = 10 MB`: photos per listing and per file.
+- `ADOPTION_UPLOAD_BATCH_BYTES = 10 MB`: one upload request, under the API edge's 12 MB limit (`docker/Caddyfile`).
+- `ADOPTION_MAX_OPEN_LISTINGS = 5`, `ADOPTION_MAX_OPEN_REQUESTS = 5`: the default caps, used only until the summary has loaded (it carries the caller's own, `maxOpenListings` / `maxOpenRequests`).
+- `ADOPTION_MIN_HANDOVER_DAYS = 56`, `ADOPTION_FOUND_HOLD_DAYS = 15`: dogs and cats leave from 8 weeks; a found animal's reclaim period.
+- `ADOPTION_CONFIRM_DUE_DAYS = 30`, `ADOPTION_STALE_DAYS = 45`: "still available?" and leaving the public list (BE-7).
+- `ADOPTION_REQUEST_NUDGE_DAYS = 7`: app only, when a waiting request reads "no answer yet".
+
 ### 🟠 Token lifetimes mirrored by hand
 `services/token-storage.ts` — `ACCESS_TOKEN_TTL_MS = 30 min`, `REFRESH_TOKEN_TTL_MS = 7 days`.
 These must match AuthApi's token lifetimes; the login response does not carry an expiry to read.

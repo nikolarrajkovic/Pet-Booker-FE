@@ -230,6 +230,12 @@ const RESOURCE_FANOUT: Record<string, string[]> = {
   'user-notification-settings': ['users'],
   payments: ['bookings', 'stats'],
   chat: ['chat'],
+  // Accepting, releasing or completing a request moves its listing (Reserved / Available /
+  // Adopted), the per-caller fields and the summary counts; a new request changes the listing's
+  // myRequest.
+  'adoption-requests': ['adoption-listings'],
+  // Withdrawing or taking down a listing closes its open requests.
+  'adoption-listings': ['adoption-requests'],
 };
 
 /**

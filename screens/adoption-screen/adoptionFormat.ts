@@ -1,0 +1,356 @@
+import type { EnumName, TranslationKey } from '../../i18n';
+import { formatShortDate } from '../../i18n/dates';
+import { formatDateOnly, parseDateOnly } from '../../services/date-only';
+import { PetSpecies, speciesLabel } from '../../services/pets';
+import { ApprovalStatus } from '../../services/service-providers';
+import {
+  ADOPTION_CONFIRM_DUE_DAYS,
+  ADOPTION_STALE_DAYS,
+  AdoptionListingStatus,
+  type AdoptionListingDto,
+} from '../../services/adoption-listings';
+import { AdoptionRequestStatus } from '../../services/adoption-requests';
+
+/**
+ * Display rules for adoption listings and requests, pure and shared by every adoption screen
+ * (backend `docs/community/adoption-frontend.md` §2.4, §4.1, §4.3). The functions that word
+ * something take the locale helpers first (`useLocale()` passes as is).
+ *
+ * Dates: `today` is the business date as "YYYY-MM-DD"; date-only fields are "YYYY-MM-DD" too, so
+ * they compare as text. Instants (`lastConfirmedAt`) are read on this device's calendar.
+ */
+
+export type AdoptionLocale = {
+  t: (key: TranslationKey, params?: Record<string, string | number>) => string;
+  tPlural: (
+    n: number,
+    keys: { one: TranslationKey; few: TranslationKey; many: TranslationKey },
+    params?: Record<string, string | number>
+  ) => string;
+  tEnum: (enumName: EnumName, value: number | null | undefined, fallback?: string) => string;
+};
+
+const AGE_YEARS = {
+  one: 'adoption.ageYearsOne',
+  few: 'adoption.ageYearsFew',
+  many: 'adoption.ageYears',
+} as const;
+const AGE_MONTHS = {
+  one: 'adoption.ageMonthsOne',
+  few: 'adoption.ageMonthsFew',
+  many: 'adoption.ageMonths',
+} as const;
+
+/** Whole days from `from` to `to` (both "YYYY-MM-DD"); null when either is unreadable. */
+function daysBetween(from: string, to: string): number | null {
+  const a = parseDateOnly(from);
+  const b = parseDateOnly(to);
+  if (!a || !b) return null;
+  return Math.round((b.getTime() - a.getTime()) / 86_400_000);
+}
+
+/** Whole months from a birth date to today (a month counts once its day is reached). */
+function monthsOld(birthDate: string, today: string): number | null {
+  const born = parseDateOnly(birthDate);
+  const now = parseDateOnly(today);
+  if (!born || !now) return null;
+  let months = (now.getFullYear() - born.getFullYear()) * 12 + (now.getMonth() - born.getMonth());
+  if (now.getDate() < born.getDate()) months -= 1;
+  return Math.max(0, months);
+}
+
+/**
+ * How old an animal is, in words: "under a month", "5 months", "2 years"; an estimated birth date
+ * reads "about 2 years". Under a year it counts months, from a year whole years.
+ */
+export function ageLabel(
+  locale: AdoptionLocale,
+  birthDate: string,
+  isEstimated: boolean,
+  today: string
+): string {
+  const months = monthsOld(birthDate, today);
+  if (months == null) return '';
+  const age =
+    months < 1
+      ? locale.t('adoption.ageUnderMonth')
+      : months < 12
+        ? locale.tPlural(months, AGE_MONTHS)
+        : locale.tPlural(Math.floor(months / 12), AGE_YEARS);
+  return isEstimated && months >= 1 ? locale.t('adoption.ageAbout', { age }) : age;
+}
+
+const isDogOrCat = (species: number) => species === PetSpecies.Dog || species === PetSpecies.Cat;
+
+/**
+ * The short facts of a listing, in reading order: the kind of animal (an Other animal's own
+ * words), breed, sex, age, the age band (dogs and cats only), size, colour. Empty ones are left out.
+ */
+export function listingFacts(
+  locale: AdoptionLocale,
+  dto: Pick<
+    AdoptionListingDto,
+    | 'species'
+    | 'speciesDetail'
+    | 'breed'
+    | 'sex'
+    | 'birthDate'
+    | 'isBirthDateEstimated'
+    | 'ageBand'
+    | 'size'
+    | 'color'
+  >,
+  today: string
+): string[] {
+  const facts = [
+    speciesLabel(locale.tEnum, dto.species, dto.speciesDetail),
+    dto.breed?.trim() ?? '',
+    dto.sex ? locale.tEnum('sex', dto.sex, '') : '',
+    ageLabel(locale, dto.birthDate, dto.isBirthDateEstimated, today),
+    isDogOrCat(dto.species) && dto.ageBand != null
+      ? locale.tEnum('adoptionAgeBand', dto.ageBand, '')
+      : '',
+    dto.size != null ? locale.tEnum('adoptionSize', dto.size, '') : '',
+    dto.color?.trim() ?? '',
+  ];
+  return facts.filter((fact) => fact.length > 0);
+}
+
+export type BadgeTone = 'amber' | 'blue' | 'brand' | 'grey' | 'green' | 'red';
+export type AdoptionBadge = { key: string; tone: BadgeTone; label: string };
+
+/** The later of the ready date and a found animal's hold date, or null: when it may leave. */
+export function readyDate(
+  dto: Pick<AdoptionListingDto, 'availableFrom' | 'foundHoldUntil'>
+): string | null {
+  const dates = [dto.availableFrom, dto.foundHoldUntil]
+    .map((d) => d?.slice(0, 10))
+    .filter((d): d is string => !!d);
+  if (dates.length === 0) return null;
+  return dates.sort().at(-1)!;
+}
+
+const showDate = (value: string) => {
+  const date = parseDateOnly(value);
+  return date ? formatShortDate(date) : value;
+};
+
+/**
+ * The badges a public card shows: Reserved (amber), Adopted (blue), Requested (brand, while the
+ * viewer's request is open) and "Ready from {date}" (grey, while the ready date is ahead).
+ */
+export function listingBadges(
+  locale: AdoptionLocale,
+  dto: Pick<AdoptionListingDto, 'status' | 'myRequest' | 'availableFrom'>,
+  today: string
+): AdoptionBadge[] {
+  const badges: AdoptionBadge[] = [];
+  if (
+    dto.status === AdoptionListingStatus.Reserved ||
+    dto.status === AdoptionListingStatus.Adopted
+  ) {
+    badges.push({
+      key: 'status',
+      tone: dto.status === AdoptionListingStatus.Reserved ? 'amber' : 'blue',
+      label: locale.tEnum('adoptionListingStatus', dto.status, ''),
+    });
+  }
+  const mine = dto.myRequest?.status;
+  if (mine === AdoptionRequestStatus.Pending || mine === AdoptionRequestStatus.Accepted) {
+    badges.push({ key: 'requested', tone: 'brand', label: locale.t('adoption.requestedChip') });
+  }
+  const ready = dto.availableFrom?.slice(0, 10);
+  if (ready && ready > today) {
+    badges.push({
+      key: 'readyFrom',
+      tone: 'grey',
+      label: locale.t('adoption.readyFrom', { date: showDate(ready) }),
+    });
+  }
+  return badges;
+}
+
+/** The tone of a request's status badge (its label is `tEnum('adoptionRequestStatus', status)`). */
+export function requestBadge(status: number): BadgeTone {
+  switch (status) {
+    case AdoptionRequestStatus.Pending:
+      return 'amber';
+    case AdoptionRequestStatus.Accepted:
+      return 'green';
+    case AdoptionRequestStatus.Declined:
+      return 'red';
+    case AdoptionRequestStatus.Completed:
+      return 'blue';
+    default:
+      return 'grey';
+  }
+}
+
+const EMAIL = /[^\s@<>()]+@[^\s@<>()]+\.[a-z]{2,}/i;
+
+/** A `tel:` or `mailto:` link for a revealed contact; null for anything else ("Viber after 6pm"). */
+export function contactLink(value: string | null | undefined): string | null {
+  const text = value?.trim() ?? '';
+  if (!text) return null;
+  if (/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(text)) return `mailto:${text}`;
+  const digits = text.replace(/[^\d]/g, '');
+  if (/^\+?[\d\s\-()/.]+$/.test(text) && digits.length >= 7 && digits.length <= 15) {
+    return `tel:${text.startsWith('+') ? '+' : ''}${digits}`;
+  }
+  return null;
+}
+
+/** 8+ digits allowing spaces, dashes, dots, slashes and brackets between them. */
+const PHONE = /\+?\d(?:[\s\-./()]{0,2}\d){7,}/g;
+/** Two years side by side ("2019-2021") are not a phone number. */
+const YEAR_RANGE = /^(?:19|20)\d{2}\s*[-/–]\s*(?:19|20)\d{2}$/;
+const URL_LIKE =
+  /(?:https?:\/\/|www\.)\S+|\b[a-z0-9-]+\.(?:com|rs|net|org|info|io|me|eu|co|ru|ba|hr)\b(?:\/\S*)?/i;
+const MESSENGER =
+  /\b(?:viber|vajber|whats\s?app|telegram|instagram|insta|facebook|signal)\b|(?:вайбер|ватсап|вотсап|телеграм|инстаграм)/i;
+const HANDLE = /(?:^|\s)@[a-z0-9_.]{2,}/i;
+
+/**
+ * Whether a free text carries a way to reach someone outside the app: an e-mail, a phone number
+ * (8+ digits), a link, a messenger's name or an @handle. A soft check before a request is sent; the
+ * server has the final word (`Adoption_ContactInMessage`). Ordinary words ("dinamičan") and a year
+ * pass.
+ */
+export function containsContactDetails(text: string | null | undefined): boolean {
+  const value = text ?? '';
+  if (!value.trim()) return false;
+  if (EMAIL.test(value) || URL_LIKE.test(value) || MESSENGER.test(value) || HANDLE.test(value)) {
+    return true;
+  }
+  for (const match of value.matchAll(PHONE)) {
+    if (!YEAR_RANGE.test(match[0].trim())) return true;
+  }
+  return false;
+}
+
+/** Who is looking at a listing, for its call to action (from auth, the user record and the summary). */
+export type AdoptionViewer = {
+  signedIn: boolean;
+  /** A managed business login (no user row). */
+  isBusiness: boolean;
+  /** A stored date of birth under 18. */
+  isUnderage: boolean;
+  /** From the summary; null until it has loaded (no pre-check then). */
+  sentOpenTowardCap: number | null;
+  maxOpenRequests: number | null;
+  today: string;
+};
+
+/**
+ * A listing page's call to action (frontend design §4.3, first match wins). The reasons are
+ * `adoption.*` keys whose `{name}` is `dto.name ?? dto.title`, `{giver}` the lister's display name
+ * and `{status}` the viewer's request status label.
+ */
+export type RequestCta =
+  /** "Request adoption": a guest signs in first. `readyFrom` adds "Ready to go … from {date}". */
+  | { kind: 'request'; requiresSignIn: boolean; readyFrom: string | null }
+  /** "View your request", with `adoption.requestedLine`. */
+  | { kind: 'viewRequest'; requestId: number; requestStatus: number; reason: TranslationKey }
+  /** The lister sees the owner panel instead. */
+  | { kind: 'owner' }
+  /** No button, only the reason. */
+  | { kind: 'hidden'; reason: TranslationKey }
+  /** A disabled button with the reason under it. */
+  | { kind: 'disabled'; reason: TranslationKey };
+
+export function requestCtaOf(
+  dto: Pick<
+    AdoptionListingDto,
+    'isMine' | 'myRequest' | 'status' | 'acceptsRequests' | 'availableFrom'
+  >,
+  viewer: AdoptionViewer
+): RequestCta {
+  const ready = dto.availableFrom?.slice(0, 10);
+  const readyFrom = ready && ready > viewer.today ? ready : null;
+
+  if (!viewer.signedIn) return { kind: 'request', requiresSignIn: true, readyFrom };
+  if (viewer.isBusiness) return { kind: 'hidden', reason: 'adoption.blockProviderProfile' };
+  if (dto.isMine) return { kind: 'owner' };
+
+  const mine = dto.myRequest;
+  if (
+    mine &&
+    (mine.status === AdoptionRequestStatus.Pending ||
+      mine.status === AdoptionRequestStatus.Accepted)
+  ) {
+    return {
+      kind: 'viewRequest',
+      requestId: mine.id,
+      requestStatus: mine.status,
+      reason: 'adoption.requestedLine',
+    };
+  }
+  if (mine?.status === AdoptionRequestStatus.Declined) {
+    return { kind: 'disabled', reason: 'adoption.blockDeclinedBefore' };
+  }
+  if (dto.status === AdoptionListingStatus.Reserved) {
+    return { kind: 'disabled', reason: 'adoption.blockReserved' };
+  }
+  if (dto.status === AdoptionListingStatus.Adopted) {
+    return { kind: 'hidden', reason: 'adoption.blockAdopted' };
+  }
+  if (!dto.acceptsRequests) return { kind: 'disabled', reason: 'adoption.blockNotAccepting' };
+  if (viewer.isUnderage) return { kind: 'disabled', reason: 'adoption.blockUnderage' };
+  if (
+    viewer.maxOpenRequests != null &&
+    viewer.sentOpenTowardCap != null &&
+    viewer.sentOpenTowardCap >= viewer.maxOpenRequests
+  ) {
+    return { kind: 'disabled', reason: 'adoption.blockOpenRequestLimit' };
+  }
+  return { kind: 'request', requiresSignIn: false, readyFrom };
+}
+
+type FreshnessFields = Pick<
+  AdoptionListingDto,
+  'isMine' | 'approvalStatus' | 'status' | 'takenDown' | 'lastConfirmedAt'
+>;
+
+/** Days since the lister last confirmed an Available, approved listing; null when it doesn't apply. */
+function daysUnconfirmed(dto: FreshnessFields, today: string): number | null {
+  if (
+    dto.approvalStatus !== ApprovalStatus.Approved ||
+    dto.status !== AdoptionListingStatus.Available ||
+    dto.takenDown ||
+    !dto.lastConfirmedAt
+  ) {
+    return null;
+  }
+  const confirmed = new Date(dto.lastConfirmedAt);
+  if (Number.isNaN(confirmed.getTime())) return null;
+  return daysBetween(formatDateOnly(confirmed), today);
+}
+
+/** "Still available?" is due: the lister's listing hasn't been confirmed for 30 days (BE-7). */
+export function confirmDue(dto: FreshnessFields, today: string): boolean {
+  const days = daysUnconfirmed(dto, today);
+  return dto.isMine && days != null && days >= ADOPTION_CONFIRM_DUE_DAYS;
+}
+
+/**
+ * Unconfirmed for 45 days: the listing has left the public list until its lister confirms it
+ * (BE-7). Only the lister and admins can tell (they alone read `lastConfirmedAt`).
+ */
+export function isStale(dto: FreshnessFields, today: string): boolean {
+  const days = daysUnconfirmed(dto, today);
+  return days != null && days >= ADOPTION_STALE_DAYS;
+}
+
+/**
+ * Whether the listing is public, so its photos load as plain images for anyone: Approved, not
+ * taken down, not Withdrawn and not stale. Otherwise only its lister and admins can load them
+ * (`PrivateImage`), and anyone else gets a placeholder.
+ */
+export function listingIsPublic(dto: FreshnessFields, today: string): boolean {
+  return (
+    dto.approvalStatus === ApprovalStatus.Approved &&
+    !dto.takenDown &&
+    dto.status !== AdoptionListingStatus.Withdrawn &&
+    !isStale(dto, today)
+  );
+}
