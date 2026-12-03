@@ -177,6 +177,17 @@ describe('routeForNotification — one destination per type', () => {
     }
   });
 
+  it("opens the health record that is due, with the pet's timeline and the health home behind it", () => {
+    expect(
+      routeForNotification(stored('HealthRecordDueSoon', { petId: 4, petHealthRecordId: 8 }))
+    ).toEqual([
+      { name: 'HealthRecords' },
+      { name: 'PetHealth', params: { petId: 4 } },
+      { name: 'PetHealthRecordDetail', params: { petId: 4, recordId: 8 } },
+    ]);
+    expect(routeOf(routeForNotification(stored('HealthRecordDueSoon')))).toEqual(['HealthRecords']);
+  });
+
   it('never strands a notification, however little the payload says', () => {
     for (const name of names) {
       const route = routeForNotification(stored(name));
@@ -194,7 +205,15 @@ describe('routeForNotification — one destination per type', () => {
 
 describe('the two transports agree', () => {
   it('routes a push exactly where the stored notification goes, for every type', () => {
-    const ids = { bookingId: 3, conversationId: 4, serviceId: 8, reviewId: 5, certificateId: 2 };
+    const ids = {
+      bookingId: 3,
+      conversationId: 4,
+      serviceId: 8,
+      reviewId: 5,
+      certificateId: 2,
+      petId: 6,
+      petHealthRecordId: 9,
+    };
     for (const name of names) {
       expect(routeForPayload(pushNotificationPayload(pushed(name, ids)))).toEqual(
         routeForPayload(notificationPayload(stored(name, ids)))
