@@ -19,6 +19,9 @@ jest.mock('../navigation/communityFeatures', () => ({
 jest.mock('../context/AuthContext', () => ({
   useAuth: () => ({ isProviderProfile: false, isLoggedIn: true, currentUser: { id: 7 } }),
 }));
+jest.mock('../context/ToastContext', () => ({
+  useToast: () => ({ showError: jest.fn(), showSuccess: jest.fn(), showToast: jest.fn() }),
+}));
 
 jest.mock('../context/LocaleContext', () => {
   const { translate } = jest.requireActual('../i18n');

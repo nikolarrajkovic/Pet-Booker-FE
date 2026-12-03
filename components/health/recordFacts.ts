@@ -26,13 +26,15 @@ export function titleLabelKey(type: number): TranslationKey {
   }
 }
 
-function productLabelKey(type: number): TranslationKey {
+/** What a record's `productName` means for its kind ("Vaccine", "Medicine", "Product"). */
+export function productLabelKey(type: number): TranslationKey {
   if (type === T.Vaccination) return 'health.productVaccination';
   if (type === T.Medication) return 'health.productMedication';
   return 'health.product';
 }
 
-function diagnosisLabelKey(type: number): TranslationKey {
+/** What a record's `diagnosis` means for its kind ("Findings", "Result", "Reaction", …). */
+export function diagnosisLabelKey(type: number): TranslationKey {
   switch (type) {
     case T.Surgery:
       return 'health.diagnosisSurgery';
@@ -46,6 +48,11 @@ function diagnosisLabelKey(type: number): TranslationKey {
     default:
       return 'health.diagnosisOther';
   }
+}
+
+/** What a record's `endsOn` means: the last dose of a medicine, else the day it cleared up. */
+export function endsOnLabelKey(type: number): TranslationKey {
+  return type === T.Medication ? 'health.endsOnMedication' : 'health.endsOnResolved';
 }
 
 const dateText = (value?: string | null) => {
@@ -93,7 +100,7 @@ export function recordFacts(
     { key: 'treatment', labelKey: 'health.treatment', value: record.treatment?.trim() ?? '' },
     {
       key: 'endsOn',
-      labelKey: record.type === T.Medication ? 'health.endsOnMedication' : 'health.endsOnResolved',
+      labelKey: endsOnLabelKey(record.type),
       value: dateText(record.endsOn),
     },
     { key: 'clinic', labelKey: 'health.clinic', value: record.clinic?.trim() ?? '' },

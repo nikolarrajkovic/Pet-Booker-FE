@@ -155,6 +155,24 @@ describeBothLayouts('HealthRecordsScreen', ({ renderScreen }) => {
     expect(mockNavigate).toHaveBeenCalledWith('PetHealth', { petId: 4 });
   });
 
+  it('adds a record for a pet from under its card', async () => {
+    renderScreen(<HealthRecordsScreen />);
+
+    fireEvent.press(await screen.findByText('Add a record for Bela'));
+
+    expect(mockNavigate).toHaveBeenCalledWith('AddPetHealthRecord', { petId: 4 });
+  });
+
+  it('goes straight to the form when there is only one pet', async () => {
+    mockGetOverview.mockImplementation(async () => ({ ...OVERVIEW, pets: [OVERVIEW.pets[0]] }));
+    renderScreen(<HealthRecordsScreen />);
+    await screen.findByText('Bela');
+
+    fireEvent.press(screen.getByRole('button', { name: 'Add record' }));
+
+    expect(mockNavigate).toHaveBeenCalledWith('AddPetHealthRecord', { petId: 4 });
+  });
+
   it('links the privacy note to the Privacy Policy', async () => {
     renderScreen(<HealthRecordsScreen />);
 
@@ -191,6 +209,15 @@ describeBothLayouts('PetHealthScreen', ({ renderScreen, isWeb }) => {
     expect(mockGetPage).toHaveBeenCalledWith(
       expect.objectContaining({ petId: 4, sort: 'Newest', openDue: undefined, page: 1 })
     );
+  });
+
+  it('adds a record for this pet', async () => {
+    renderScreen(<PetHealthScreen />);
+    await screen.findByText('Limping');
+
+    fireEvent.press(screen.getByRole('button', { name: 'Add record' }));
+
+    expect(mockNavigate).toHaveBeenCalledWith('AddPetHealthRecord', { petId: 4 });
   });
 
   it('asks for open due items, soonest first, on the Due tab', async () => {
