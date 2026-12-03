@@ -133,6 +133,13 @@ export const NotificationType = {
   PetDroppedOff: 51,
   /** Support settled a booking (called off, completed, a no-show), with its reason. Both sides. */
   BookingChangedBySupport: 52,
+  /**
+   * Community (53–73 are the Community plan's numbers). A due item on a pet's health record is a
+   * week away; to the pet's owner, once per due date. Names the pet and the date only, never the
+   * treatment. Its payload carries `petId` and `petHealthRecordId`. The plan's overdue notice (70)
+   * was cut (D25), so the backend has no such type.
+   */
+  HealthRecordDueSoon: 63,
 } as const;
 
 /**
@@ -305,6 +312,9 @@ export type NotificationPayload = {
   reviewId: number | null;
   certificateId: number | null;
   serviceProviderId: number | null;
+  /** Health records (Community): the pet and the record a reminder is about. */
+  petId: number | null;
+  petHealthRecordId: number | null;
 };
 
 /** Reads one id out of a payload bag, accepting the numeric strings a push may deliver. */
@@ -328,6 +338,8 @@ function toPayload(
     reviewId: payloadId(data, 'reviewId'),
     certificateId: payloadId(data, 'certificateId'),
     serviceProviderId: payloadId(data, 'serviceProviderId'),
+    petId: payloadId(data, 'petId'),
+    petHealthRecordId: payloadId(data, 'petHealthRecordId'),
   };
 }
 

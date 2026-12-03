@@ -105,6 +105,11 @@ export function resourcesForNotification(notification: { type?: unknown }): stri
       resources.add('group-booking-requests');
       break;
 
+    // A health item came due: the record's due state, the pet's timeline and the hub line.
+    case NotificationType.HealthRecordDueSoon:
+      resources.add('pet-health-records');
+      break;
+
     // A type this build has not heard of — the inbox alone. Guessing wider would refresh screens
     // for an event we cannot describe.
     default:

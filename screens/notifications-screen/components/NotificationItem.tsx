@@ -106,6 +106,8 @@ const VISUAL_BY_NAME: Record<
   PetDroppedOff: { icon: 'home-outline', accent: 'brand' },
   // Support settled the booking.
   BookingChangedBySupport: { icon: 'shield-checkmark-outline', accent: 'info' },
+  // Community: something on a pet's health record is due in a week.
+  HealthRecordDueSoon: { icon: 'medkit-outline', accent: 'warning' },
 };
 
 const VISUAL_BY_TYPE = new Map<number, Visual>(

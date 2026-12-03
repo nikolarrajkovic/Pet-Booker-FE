@@ -151,6 +151,20 @@ export function routeForPayload(
     case NotificationType.GroupBookingRequestExpired:
       return [{ name: 'MyGroupRequests' }];
 
+    // A health item due in a week: the record, with the pet's timeline and the health home
+    // behind it (where "Log the next one" is). Without ids, the health home.
+    case NotificationType.HealthRecordDueSoon:
+      return p.petId && p.petHealthRecordId
+        ? [
+            { name: 'HealthRecords' },
+            { name: 'PetHealth', params: { petId: p.petId } },
+            {
+              name: 'PetHealthRecordDetail',
+              params: { petId: p.petId, recordId: p.petHealthRecordId },
+            },
+          ]
+        : [{ name: 'HealthRecords' }];
+
     // ── Either side ───────────────────────────────────────────────────────────────────────
     case NotificationType.NewChatMessage:
       return chatRoute(p.conversationId);
