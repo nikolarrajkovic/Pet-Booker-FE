@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { useLocale } from '../../context/LocaleContext';
 import { formatLongDate } from '../../i18n/dates';
+import { SUPPORT_EMAIL } from '../../services/support';
 import type { TranslationKey } from '../../i18n';
 import {
   LEGAL_SECTION_COUNTS,
@@ -28,6 +29,9 @@ export default function LegalDocument({ doc, onOpenOther }: Props) {
   const { t } = useLocale();
 
   const other: LegalDoc = doc === 'terms' ? 'privacy' : 'terms';
+  // Every section may name the support address ({email}); with none configured it names the way
+  // to support in the app instead.
+  const params = { email: SUPPORT_EMAIL ?? t('legal.supportChannel') };
   const sections = Array.from({ length: LEGAL_SECTION_COUNTS[doc] }, (_, i) => i + 1);
 
   return (
@@ -51,7 +55,7 @@ export default function LegalDocument({ doc, onOpenOther }: Props) {
             {t(`legal.${doc}S${n}Title` as TranslationKey)}
           </Text>
           <Text className={`text-sm leading-6 ${subtextColor}`}>
-            {t(`legal.${doc}S${n}Body` as TranslationKey)}
+            {t(`legal.${doc}S${n}Body` as TranslationKey, params)}
           </Text>
         </View>
       ))}

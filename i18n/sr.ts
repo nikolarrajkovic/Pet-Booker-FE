@@ -2035,6 +2035,7 @@ const sr: TranslationDict = {
     partnerAgreeRequired: 'Da biste poslali prijavu, prihvatite Uslove korišćenja.',
     inviteNotice: 'Postavljanjem lozinke prihvatate ',
     fullTerms: 'Pročitajte kompletne uslove',
+    supportChannel: 'Pomoć i podrška u Podešavanjima',
     termsS1Title: '1. O PetBooker-u',
     termsS1Body:
       'PetBooker je platforma koja povezuje vlasnike ljubimaca sa nezavisnim partnerima za negu ljubimaca: šetačima, čuvarima, pansionima, groomerima, hotelima za ljubimce i prevoznicima. PetBooker obezbeđuje platformu, obrađuje plaćanja i pruža podršku; samu uslugu dogovarate vi i partner.',
@@ -2058,40 +2059,43 @@ const sr: TranslationDict = {
       'Recenzije moraju biti iskrene i odnositi se na vaše lično iskustvo. PetBooker moderira recenzije i može ukloniti sadržaj koji je uvredljiv, netačan ili nezakonit. Fotografije koje otpremite ostaju vaše, a PetBooker ih može prikazivati u aplikaciji.',
     termsS8Title: '8. Odgovornost',
     termsS8Body:
-      'PetBooker se trudi da platforma bude bezbedna i dostupna, ali ne može da garantuje da nikada neće biti prekida. U meri u kojoj zakon dozvoljava, PetBooker nije odgovoran za ponašanje vlasnika ili partnera. Ništa ovde ne ograničava vaša prava kao potrošača.',
+      'PetBooker se trudi da platforma bude bezbedna i dostupna, ali ne može da garantuje da nikada neće biti prekida. U meri u kojoj zakon dozvoljava, PetBooker nije odgovoran za ponašanje članova, vlasnika ili partnera. Ništa ovde ne ograničava vaša prava kao potrošača.',
     termsS9Title: '9. Zajednica',
     termsS9Body:
-      'Zdravstveni karton čine vaše beleške o ljubimcima i vidite ih samo vi. PetBooker ne proverava šta upišete, a zapis nije veterinarski savet: o zdravlju ljubimca pitajte veterinara. U zapis ne unosite tuđe lične podatke, na primer nečiji JMBG.',
-    termsS10Title: '10. Izmene i kontakt',
+      'Zajednica je deo PetBooker-a u kom članovi objavljuju oglase za udomljavanje, vode zdravstveni karton ljubimaca i dele objave. Pravila zajednice su deo ovih uslova. Odgovorni ste za ono što objavite i potvrđujete da to smete da podelite. Dok su vaši oglasi, fotografije i objave objavljeni, dozvoljavate PetBooker-u da ih prikazuje svima, i ljudima bez naloga i posetiocima na vebu. PetBooker moderira Zajednicu: može da odbije, sakrije ili ukloni sadržaj i da pauzira ili zatvori nalog koji krši ove uslove ili pravila. Sadržaj možete prijaviti, a druge članove blokirati. Svako, i bez naloga, može da prijavi nezakonit sadržaj PetBooker podršci ({email}). Zdravstveni karton čine vaše beleške o ljubimcima i vidite ih samo vi. PetBooker ne proverava šta upišete, a zapis nije veterinarski savet: o zdravlju ljubimca pitajte veterinara. U zapis ne unosite tuđe lične podatke, na primer nečiji JMBG.',
+    termsS10Title: '10. Udomljavanje',
     termsS10Body:
-      'Ove uslove možemo menjati. O važnoj izmeni obavestićemo vas u aplikaciji pre nego što stupi na snagu. Za pitanja kontaktirajte PetBooker podršku preko Pomoć i podrška u Podešavanjima.',
+      'Udomljavanje na PetBooker-u je uvek besplatno: ne sme se tražiti ni plaćati cena, naknada, depozit ni obavezna donacija (u Srbiji pse i mačke smeju da prodaju samo registrovane odgajivačnice). Davaoci i udomitelji moraju imati najmanje 18 godina. Poštujte propise o dobrobiti životinja: mikročip, registraciju i dobru negu. Oglasi su dozvoljeni samo za kućne ljubimce. PetBooker objavljuje oglase, pregleda svaki pre nego što postane javan i prosleđuje kontakt svake strane drugoj kada se zahtev prihvati. PetBooker nije strana ni u jednom udomljavanju i ne proverava životinje, ljude ni dokumente. Ugovor o odgovornom udomljavanju je preporučeni obrazac, a ne pravni savet.',
+    termsS11Title: '11. Izmene i kontakt',
+    termsS11Body:
+      'Ove uslove možemo menjati. O važnoj izmeni obavestićemo vas u aplikaciji pre nego što stupi na snagu. Za pitanja kontaktirajte PetBooker podršku ({email}).',
     privacyS1Title: '1. Ko smo mi',
     privacyS1Body:
       'PetBooker je odgovoran za lične podatke opisane u ovoj politici, prikupljene kada koristite PetBooker aplikaciju i sajt.',
     privacyS2Title: '2. Šta prikupljamo',
     privacyS2Body:
-      'Podatke o nalogu (ime, imejl, telefon, datum rođenja), profile i fotografije ljubimaca, rezervacije, poruke, recenzije i plaćanja. Za partnere i poslovne podatke, adresu, lični dokument i sertifikate, koji služe za proveru. Ako vodite zdravstveni karton, i ono što u njega upišete o ljubimcima: posete veterinaru, vakcinacije, terapije, težinu i beleške.',
+      'Podatke o nalogu (ime, imejl, telefon, datum rođenja), profile i fotografije ljubimaca, rezervacije, poruke, recenzije i plaćanja. Za partnere i poslovne podatke, adresu, lični dokument i sertifikate, koji služe za proveru. Ako vodite zdravstveni karton, i ono što u njega upišete o ljubimcima: posete veterinaru, vakcinacije, terapije, težinu i beleške. Ako koristite udomljavanje, i vaše oglase i njihove fotografije, vaše zahteve za udomljavanje (poruku, odgovore o domu i grad) i kontakt koji odlučite da podelite. U Zajednici i prijave koje pošaljete, članove koje blokirate i kada ste prihvatili pravila zajednice.',
     privacyS3Title: '3. Lokacija',
     privacyS3Body:
       'Sačuvanu adresu koristimo da vam prikažemo usluge u blizini. Tokom šetnje ili prevoza uživo telefon partnera deli lokaciju sa vama; te tačke lokacije brišu se 14 dana nakon završetka usluge.',
     privacyS4Title: '4. Kako ih koristimo',
     privacyS4Body:
-      'Za rezervacije i plaćanja, slanje obaveštenja koja izaberete u Podešavanjima, proveru partnera, bezbednost platforme (moderacija i sprečavanje prevara) i unapređenje aplikacije. Zdravstveni karton vaših ljubimaca koristimo samo da za vas čuvamo njihovu istoriju i da vas podsetimo šta dospeva: u aplikaciji, push obaveštenjem koje ne navodi terapiju i imejlom ako ste ga uključili.',
+      'Za rezervacije i plaćanja, slanje obaveštenja koja izaberete u Podešavanjima, proveru partnera, bezbednost platforme (moderacija i sprečavanje prevara) i unapređenje aplikacije. Zdravstveni karton vaših ljubimaca koristimo samo da za vas čuvamo njihovu istoriju i da vas podsetimo šta dospeva: u aplikaciji, push obaveštenjem koje ne navodi terapiju i imejlom ako ste ga uključili. Za Zajednicu: da bismo omogućili udomljavanje i moderirali ga, uključujući automatske provere znakova prodaje, kontakt podataka i uvredljivih reči, i da bismo zaštitili članove. To radimo da bismo vam pružili uslugu koju ste tražili, zbog legitimnog interesa za moderaciju i bezbednost i da bismo odgovorili na zakonite zahteve nadležnih organa.',
     privacyS5Title: '5. Ko vidi vaše podatke',
     privacyS5Body:
-      'Partner kog rezervišete vidi ono što mu je potrebno za uslugu: vaše ime, ljubimca i adresu za tu rezervaciju. Korisnici vide javni profil partnera. Lični dokument partnera vide samo partner i osoblje PetBooker-a. Naši provajderi za imejl, hosting i plaćanja obrađuju podatke za nas uz obavezu poverljivosti. Zdravstveni karton vaših ljubimaca vidite samo vi. Osoblje PetBooker-a može da ga otvori samo radi podrške, i svako otvaranje se beleži. Partneri, drugi korisnici i javnost ga nikada ne vide.',
+      'Partner kog rezervišete vidi ono što mu je potrebno za uslugu: vaše ime, ljubimca i adresu za tu rezervaciju. Korisnici vide javni profil partnera. Lični dokument partnera vide samo partner i osoblje PetBooker-a. Naši provajderi za imejl, hosting i plaćanja obrađuju podatke za nas uz obavezu poverljivosti. Zdravstveni karton vaših ljubimaca vidite samo vi. Osoblje PetBooker-a može da ga otvori samo radi podrške, i svako otvaranje se beleži. Partneri, drugi korisnici i javnost ga nikada ne vide. Oglasi za udomljavanje i njihove fotografije su javni dok su objavljeni, i za ljude bez naloga. Kada pošaljete zahtev za udomljavanje, davalac vidi vašu poruku, odgovore, grad i koliko ste životinja udomili preko PetBooker-a u poslednjih godinu dana; vaš kontakt vidi tek kada prihvati zahtev, a tada vi vidite njegov. Prijavu vide moderatori PetBooker-a, nikada prijavljeni član. Koga ste blokirali vidite samo vi.',
     privacyS6Title: '6. Koliko ih čuvamo',
     privacyS6Body:
-      'Dok je vaš nalog aktivan, a nakon toga samo ono što zakon nalaže, na primer evidenciju plaćanja. Obrisani nalog se anonimizuje. Zapis iz zdravstvenog kartona koji obrišete briše se odmah i ne može se vratiti. Brisanjem ljubimca brišu se njegovi zapisi, a zatvaranjem naloga zapisi svih vaših ljubimaca. Rezervne kopije čuvamo ograničeno vreme, a zatim se brišu.',
+      'Dok je vaš nalog aktivan, a nakon toga samo ono što zakon nalaže, na primer evidenciju plaćanja. Obrisani nalog se anonimizuje. Zapis iz zdravstvenog kartona koji obrišete briše se odmah i ne može se vratiti. Brisanjem ljubimca brišu se njegovi zapisi, a zatvaranjem naloga zapisi svih vaših ljubimaca. Oglas za udomljavanje čuvamo dok ga ne obrišete ili ne zatvorite nalog; oglas za udomljenu životinju ostaje vidljiv udomitelju. Tekst zahteva za udomljavanje skriva se od davaoca 30 dana nakon što se zahtev završi bez udomljavanja, a briše 12 meseci nakon završetka, ili odmah kada pošiljalac zatvori nalog. Podeljeni kontakti brišu se kada bilo koja strana zatvori nalog. Prijave i odluke moderacije čuvamo 2 godine, a zatim brišemo njihove detalje. Vaše blokade i prihvatanje pravila brišu se kada zatvorite nalog. Rezervne kopije čuvamo ograničeno vreme, a zatim se brišu.',
     privacyS7Title: '7. Vaša prava',
     privacyS7Body:
-      'Svoje podatke možete videti i ispraviti u aplikaciji, tražiti nam kopiju, prigovoriti načinu na koji ih koristimo i obrisati nalog u Podešavanjima u bilo kom trenutku.',
+      'Svoje podatke možete videti i ispraviti u aplikaciji, tražiti nam kopiju, prigovoriti načinu na koji ih koristimo i obrisati nalog u Podešavanjima u bilo kom trenutku. Kopija vaših podataka obuhvata i podatke iz Zajednice.',
     privacyS8Title: '8. Kolačići i skladištenje',
     privacyS8Body:
       'Veb aplikacija čuva vašu sesiju prijave i podešavanja (jezik, tema) u pregledaču. Ne koristimo reklamne kolačiće.',
     privacyS9Title: '9. Kontakt',
     privacyS9Body:
-      'Za pitanja ili zahteve u vezi sa vašim podacima kontaktirajte PetBooker podršku preko Pomoć i podrška u Podešavanjima.',
+      'Za pitanja ili zahteve u vezi sa vašim podacima kontaktirajte PetBooker podršku ({email}).',
   },
   help: {
     title: 'Pomoć i podrška',
