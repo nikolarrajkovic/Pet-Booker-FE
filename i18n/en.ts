@@ -2057,6 +2057,7 @@ const en = {
     partnerAgreeRequired: 'Please agree to the Terms of Service to send your application.',
     inviteNotice: 'By setting a password you agree to the ',
     fullTerms: 'Read the full terms',
+    supportChannel: 'Help & Support in Settings',
     termsS1Title: '1. About PetBooker',
     termsS1Body:
       'PetBooker is a marketplace that connects pet owners with independent pet care partners: walkers, sitters, boarders, groomers, pet hotels and transporters. PetBooker provides the platform, handles payments and offers support; the service itself is agreed between you and the partner.',
@@ -2080,40 +2081,43 @@ const en = {
       'Reviews must be honest and about your own experience. PetBooker moderates reviews and may remove content that is abusive, false or unlawful. You keep ownership of the photos you upload and let PetBooker show them in the app.',
     termsS8Title: '8. Liability',
     termsS8Body:
-      'PetBooker works to keep the platform safe and available but cannot promise it will never be interrupted. As far as the law allows, PetBooker is not responsible for how owners or partners behave. Nothing here limits your rights as a consumer.',
+      'PetBooker works to keep the platform safe and available but cannot promise it will never be interrupted. As far as the law allows, PetBooker is not responsible for how members, owners or partners behave. Nothing here limits your rights as a consumer.',
     termsS9Title: '9. Community',
     termsS9Body:
-      "Health records are your own notes about your pets, and only you can see them. PetBooker does not check what you write, and a record is not veterinary advice: ask your vet about your pet's health. Don't put other people's personal data in a record, such as someone's identity number (JMBG).",
-    termsS10Title: '10. Changes and contact',
+      "The Community is where members list animals for adoption, keep health records for their pets and share posts. The community guidelines are part of these terms. You are responsible for what you post, and you confirm you may share it. While your listings, photos and posts are up, you let PetBooker show them to anyone, including people without an account and visitors on the web. PetBooker moderates the Community: it may refuse, hide or remove content, and pause or close accounts that break these terms or the guidelines. You can report content and block other members. Anyone, also without an account, can report unlawful content to PetBooker support ({email}). Health records are your own notes about your pets, and only you can see them. PetBooker does not check what you write, and a record is not veterinary advice: ask your vet about your pet's health. Don't put other people's personal data in a record, such as someone's identity number (JMBG).",
+    termsS10Title: '10. Adoption',
     termsS10Body:
-      'We may update these terms. We will tell you in the app before an important change takes effect. If you have questions, contact PetBooker support from Help & Support in Settings.',
+      "Adoption on PetBooker is always free: no price, fee, deposit or required donation may be asked for or paid (in Serbia, only registered kennels may sell dogs and cats). Givers and adopters must be 18 or older. Follow the animal welfare law: the microchip, the registration and good care. Only companion animals may be listed. PetBooker hosts the listings, reviews each one before it goes public and passes each side's contact to the other once a request is accepted. PetBooker is not a party to any adoption and does not check any animal, person or document. The Responsible Adoption Agreement is a recommended template, not legal advice.",
+    termsS11Title: '11. Changes and contact',
+    termsS11Body:
+      'We may update these terms. We will tell you in the app before an important change takes effect. If you have questions, contact PetBooker support ({email}).',
     privacyS1Title: '1. Who we are',
     privacyS1Body:
       'PetBooker is responsible for the personal data described in this policy, collected when you use the PetBooker app and website.',
     privacyS2Title: '2. What we collect',
     privacyS2Body:
-      "Your account details (name, email, phone, date of birth), your pets' profiles and photos, bookings, messages, reviews and payments. For partners also the business details, address, a government ID and certificates, used to verify them. If you keep health records, also what you write in them about your pets: vet visits, vaccinations, treatments, weights and notes.",
+      "Your account details (name, email, phone, date of birth), your pets' profiles and photos, bookings, messages, reviews and payments. For partners also the business details, address, a government ID and certificates, used to verify them. If you keep health records, also what you write in them about your pets: vet visits, vaccinations, treatments, weights and notes. If you use adoption, also your listings and their photos, your adoption requests (your message, your answers about your home and your city) and the contact you choose to share. In the Community also the reports you send, the members you block and when you accepted the community guidelines.",
     privacyS3Title: '3. Location',
     privacyS3Body:
       "We use your saved address to show services near you. During a live walk or transport the partner's phone shares its location with you; those location points are deleted 14 days after the service ends.",
     privacyS4Title: '4. How we use it',
     privacyS4Body:
-      "To run bookings and payments, send the notifications you choose in Settings, verify partners, keep the platform safe (moderation and fraud prevention) and improve the app. Your pets' health records are used only to keep their history for you and to remind you of what is due: in the app, by a push notification that doesn't name the treatment, and by email if you turned email on.",
+      "To run bookings and payments, send the notifications you choose in Settings, verify partners, keep the platform safe (moderation and fraud prevention) and improve the app. Your pets' health records are used only to keep their history for you and to remind you of what is due: in the app, by a push notification that doesn't name the treatment, and by email if you turned email on. For the Community: to run adoption and moderate it, including automatic checks for sale terms, contact details and abusive words, and to keep members safe. We do this to give you the service you asked for, because of our legitimate interest in moderation and safety, and to answer lawful requests from the authorities.",
     privacyS5Title: '5. Who sees your data',
     privacyS5Body:
-      "The partner you book sees what they need for the service: your name, your pet and the address for that booking. Customers see a partner's public profile. A partner's government ID is seen only by the partner and PetBooker staff. Our email, hosting and payment providers process data for us under confidentiality. Your pets' health records are seen only by you. PetBooker staff can open them only to help with support, and every opening is logged. Partners, other users and the public never see them.",
+      "The partner you book sees what they need for the service: your name, your pet and the address for that booking. Customers see a partner's public profile. A partner's government ID is seen only by the partner and PetBooker staff. Our email, hosting and payment providers process data for us under confidentiality. Your pets' health records are seen only by you. PetBooker staff can open them only to help with support, and every opening is logged. Partners, other users and the public never see them. Adoption listings and their photos are public while they are up, also to people without an account. When you ask to adopt, the lister sees your message, your answers, your city and how many animals you adopted through PetBooker in the past year; they see your contact only once they accept, and you then see theirs. A report is seen by PetBooker's moderators, never by the member reported. Only you see whom you blocked.",
     privacyS6Title: '6. How long we keep it',
     privacyS6Body:
-      'For as long as your account is open, and after that only what the law requires us to keep, such as payment records. A deleted account is anonymised. A health record you delete is erased at once and cannot be restored. Deleting a pet erases its records, and closing your account erases the records of all your pets. Backup copies are kept for a limited time, then deleted.',
+      'For as long as your account is open, and after that only what the law requires us to keep, such as payment records. A deleted account is anonymised. A health record you delete is erased at once and cannot be restored. Deleting a pet erases its records, and closing your account erases the records of all your pets. An adoption listing is kept until you delete it or close your account; an adopted one stays visible to its adopter. The text of an adoption request is hidden from the lister 30 days after it ends without an adoption and erased 12 months after it ends, or at once when the person who sent it closes their account. Shared contacts are cleared when either side closes their account. Reports and moderation decisions are kept for 2 years, then their details are erased. Your blocks and your acceptance of the guidelines are deleted when you close your account. Backup copies are kept for a limited time, then deleted.',
     privacyS7Title: '7. Your rights',
     privacyS7Body:
-      'You can see and correct your data in the app, ask us for a copy, object to how we use it, and delete your account in Settings at any time.',
+      'You can see and correct your data in the app, ask us for a copy, object to how we use it, and delete your account in Settings at any time. A copy of your data includes your Community data.',
     privacyS8Title: '8. Cookies and storage',
     privacyS8Body:
       'The web app keeps your sign-in session and preferences (language, theme) in your browser. We do not use advertising cookies.',
     privacyS9Title: '9. Contact',
     privacyS9Body:
-      'For questions or requests about your data, contact PetBooker support from Help & Support in Settings.',
+      'For questions or requests about your data, contact PetBooker support ({email}).',
   },
   help: {
     title: 'Help & Support',

@@ -44,6 +44,25 @@ describe.each(Object.entries(DICTIONARIES))('%s legal texts', (lang, dict) => {
       expect(legal[key]).toMatch(healthWord);
     }
   });
+
+  it('covers adoption and the Community in the Terms and the Privacy Policy', () => {
+    // FE-L1: Terms 10 (Adoption), and Privacy 2, 4, 5 and 6 name adoption.
+    const adoptionWord = { en: /adopt/i, sr: /udomlj/i, ru: /пристро/i }[lang]!;
+    for (const key of [
+      'termsS10Body',
+      'privacyS2Body',
+      'privacyS4Body',
+      'privacyS5Body',
+      'privacyS6Body',
+    ]) {
+      expect(legal[key]).toMatch(adoptionWord);
+    }
+    // The Community section and both contact sections name the support address.
+    for (const key of ['termsS9Body', 'termsS11Body', 'privacyS9Body']) {
+      expect(legal[key]).toContain('{email}');
+    }
+    expect(legal.supportChannel?.trim()).toBeTruthy();
+  });
 });
 
 it('dates the version it is recorded as', () => {

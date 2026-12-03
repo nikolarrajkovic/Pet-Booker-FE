@@ -201,3 +201,5 @@ Point an A record at the VM, then change three values and rebuild:
 | `eas.json` | `EXPO_PUBLIC_API_BASE_URL` for the preview/production profiles |
 
 Plus the referrer restriction on the Maps key. Nothing else moves.
+
+**Before adoption or the forum goes live**, the support address becomes required in every build: set `EXPO_PUBLIC_SUPPORT_EMAIL` in `.env.web` here, change its line in `docker-compose.web.yml` to `"${EXPO_PUBLIC_SUPPORT_EMAIL:?set EXPO_PUBLIC_SUPPORT_EMAIL in .env.web}"`, and add it to the `env` block of every `eas.json` profile (and to `.env.local` for `eas update`, which reads the environment it runs in). The Terms name it for notices about unlawful content. `__tests__/communityGoLiveGates.test.ts` refuses the go-live switch until all of that is done. Until then it is optional, and the texts point to Help & Support instead.
