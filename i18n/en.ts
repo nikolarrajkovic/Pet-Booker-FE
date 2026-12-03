@@ -2315,6 +2315,28 @@ const en = {
   },
   adoption: {
     title: 'Adoption',
+    requestedChip: 'Requested',
+    readyFrom: 'Ready from {date}',
+    readyFromLine: 'Ready to go to a new home from {date}',
+    requestedLine: "You've asked to adopt {name} · {status}.",
+    blockReserved:
+      "{name} is reserved for another adopter. Requests reopen if that adoption doesn't go ahead.",
+    blockAdopted: '{name} has found a home.',
+    blockNotAccepting: "{name} isn't taking requests right now.",
+    blockDeclinedBefore: '{giver} has already declined your request for {name}.',
+    blockUnderage: 'You must be 18 or older to adopt.',
+    blockOpenRequestLimit:
+      'You have as many open adoption requests as allowed. Withdraw one to send another.',
+    blockProviderProfile:
+      "Adoption needs a personal account. Business logins can't list or request animals.",
+    ageYearsOne: '{n} year',
+    ageYearsFew: '{n} years',
+    ageYears: '{n} years',
+    ageMonthsOne: '{n} month',
+    ageMonthsFew: '{n} months',
+    ageMonths: '{n} months',
+    ageUnderMonth: 'under a month',
+    ageAbout: 'about {age}',
   },
   agreement: {
     title: 'Responsible Adoption Agreement',
@@ -2503,6 +2525,55 @@ const en = {
     applyFilters: 'Apply Filters',
   },
   enums: {
+    adoptionListingStatus: {
+      0: 'Available',
+      1: 'Reserved',
+      2: 'Adopted',
+      3: 'Withdrawn',
+    },
+    adoptionRequestStatus: {
+      0: 'Pending',
+      1: 'Accepted',
+      2: 'Declined',
+      3: 'Withdrawn',
+      4: 'Closed',
+      5: 'Completed',
+    },
+    adoptionAgeBand: {
+      0: 'Baby',
+      1: 'Young',
+      2: 'Adult',
+      3: 'Senior',
+    },
+    adoptionSize: {
+      0: 'Small (up to 10 kg)',
+      1: 'Medium (10–25 kg)',
+      2: 'Large (25–45 kg)',
+      3: 'Extra large (over 45 kg)',
+    },
+    adoptionSituation: {
+      0: 'With its owner',
+      1: 'In foster care',
+      2: 'Found on the street',
+      3: 'In a shelter or association',
+    },
+    adoptionHousingType: {
+      0: 'Flat',
+      1: 'House',
+      2: 'Other',
+    },
+    adoptionYardType: {
+      0: 'No yard',
+      1: 'Unfenced yard',
+      2: 'Fenced yard',
+    },
+    adoptionModerationFlag: {
+      1: 'Sale terms',
+      2: 'Contact details',
+      4: 'Exotic species',
+      8: 'Repeated releases',
+      16: 'Not microchipped',
+    },
     additionalServiceKind: {
       1: 'Pickup',
       2: 'Drop-off',
@@ -2555,6 +2626,7 @@ const en = {
       0: 'Unknown',
       1: 'Male',
       2: 'Female',
+      3: 'Unknown',
     },
     bookingState: {
       0: 'Awaiting confirmation',
