@@ -134,6 +134,21 @@ export const linking: LinkingOptions<ReactNavigation.RootParamList> = {
           record: () => 'undefined',
         },
       },
+      // The record form (FE-H2). `new` is a static segment, so it wins over `:recordId` above.
+      AddPetHealthRecord: {
+        path: 'pets/:petId/health/new',
+        parse: { petId: Number, type: Number, followUpOf: Number },
+        stringify: { petId: (id: number | string) => String(id) },
+      },
+      EditPetHealthRecord: {
+        path: 'pets/:petId/health/:recordId/edit',
+        parse: { petId: Number, recordId: Number },
+        stringify: {
+          petId: (id: number | string) => String(id),
+          recordId: (id: number | string) => String(id),
+          record: () => 'undefined',
+        },
+      },
       MyBookings: 'bookings',
       // Group requests ("ask several providers"). The create form's browse-filter hand-off is a
       // convenience, not an address: opened from a URL it simply starts unfiltered.

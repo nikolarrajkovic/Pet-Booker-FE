@@ -231,6 +231,28 @@ confirmed booking starting within 30 minutes.
 | 7.5 | Mark all read                                     | Badge clears                                                              |
 | 7.6 | NotificationSettings → toggle each switch, reload | All persist                                                               |
 
+## 7b. Health records (Community)
+
+Needs `COMMUNITY_LIVE.health` on to see the entry points (the hub card, the sidebar, the My Pets
+footer); while it is off, open the addresses directly. A personal account with two pets, one of
+them with a vaccination whose next due date is within a week.
+
+| #      | Step                                                                     | Expected                                                                                                                                    |
+| ------ | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 7b.1   | `/community/health` → Add record (header)                                | Two pets: "Which pet?" lists them. One pet: straight to its form. Each card has "Add a record for {name}" under it                         |
+| 7b.2   | New record → Vaccination                                                 | Folds to "Type: Vaccination · Change"; asks Protects against, Vaccine \*, Batch number, Valid until, Clinic, Vet, Next due, Notes           |
+| 7b.3   | Save with Vaccine empty                                                  | "Add the product or vaccine name." under the field and above Save; nothing sent                                                             |
+| 7b.4   | Fill Vaccine, press "In 1 year", save                                    | "Record saved"; back on the timeline; the record shows Upcoming with the date a year after the record's date                              |
+| 7b.5   | Fill a vaccination, then Change → Weight, enter `12,5`, save             | Saved as 12.5 kg; no vaccine details sent (the API refuses a detail a kind doesn't take); My Pets shows the new weight if it's the newest |
+| 7b.6   | Set Valid until on an empty Next due                                     | Next due fills with the same date                                                                                                           |
+| 7b.7   | Next due within a week of today                                          | Hint: "This is due within a week, so there's no early reminder." (otherwise "We'll remind you a week before.")                           |
+| 7b.8   | Open the due vaccination → Log the next one                              | Form opens as Vaccination with its vaccine, clinic and vet; Completes shows that item; after saving, the old record reads Done            |
+| 7b.9   | A due record → Remove the due date → confirm                             | "Due date removed"; the record stays with no due badge; every other detail unchanged                                                       |
+| 7b.10  | A record → Edit → change a detail → save                                 | Back on the record with the change; the URL was `/pets/:petId/health/:recordId/edit`                                                       |
+| 7b.11  | A record → Delete → confirm                                              | Warned "It's erased at once and can't be restored."; back on the timeline, the record gone                                                  |
+| 7b.12  | Reload `/pets/:petId/health/new?type=2&followUpOf=:id`                   | The follow-up form again, from the address alone                                                                                            |
+| 7b.13  | A managed business login opens `/pets/1/health/new`                      | "Health records need a personal account."                                                                                                   |
+
 ## 8. Cross-cutting
 
 ### Currency

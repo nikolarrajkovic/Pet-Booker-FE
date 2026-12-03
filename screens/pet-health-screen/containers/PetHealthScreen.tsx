@@ -27,6 +27,7 @@ import {
 import { formatRecordDate } from '../../../components/health/recordFacts';
 import { useHealthOverview } from '../../health-records-screen/useHealthOverview';
 import HealthRecordRow from '../components/HealthRecordRow';
+import AddRecordButton from '../../../components/health/AddRecordButton';
 
 type Tab = 'all' | 'due';
 
@@ -69,8 +70,8 @@ function byMonth(
 
 /**
  * One pet's health records: every record by month, newest first, or the open due items, soonest
- * first; filterable by kind (backend `docs/community/health-records.md` §6.5). Read-only until the
- * record form lands (FE-H2).
+ * first; filterable by kind (backend `docs/community/health-records.md` §6.5). "Add record" opens
+ * the record form for this pet, already set to the kind the list is filtered by.
  */
 export default function PetHealthScreen() {
   const navigation = useNavigation<any>();
@@ -122,6 +123,14 @@ export default function PetHealthScreen() {
         ? t('health.filteredEmpty')
         : t('health.timelineEmpty');
 
+  // A list filtered to one kind starts the new record as that kind.
+  const addRecord = () =>
+    navigation.navigate('AddPetHealthRecord', {
+      petId,
+      ...(tab === 'all' && type !== undefined ? { type } : {}),
+    });
+  const canAdd = !isProviderProfile && !missing && !!pet;
+
   const refreshButton = isWebLayout ? (
     <TouchableOpacity
       accessibilityRole="button"
@@ -143,7 +152,13 @@ export default function PetHealthScreen() {
       onBackPress={() => leaveTo('HealthRecords')}
       headerTitle={pet?.petName ?? t('health.title')}
       headerSubtitle={pet ? t('health.title') : undefined}
-      webHeaderRight={refreshButton}>
+      rightAction={canAdd ? <AddRecordButton variant="header" onPress={addRecord} /> : undefined}
+      webHeaderRight={
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {refreshButton}
+          {canAdd ? <AddRecordButton variant="page" onPress={addRecord} /> : null}
+        </View>
+      }>
       {isProviderProfile ? (
         <MessageState icon="lock-closed-outline" message={t('health.businessLogin')} />
       ) : missing ? (
@@ -225,7 +240,12 @@ export default function PetHealthScreen() {
               error={list.error ?? overview.error}
               isEmpty={list.items.length === 0}
               emptyIcon={tab === 'due' ? 'alarm-outline' : 'document-text-outline'}
-              emptyMessage={emptyMessage}>
+              emptyMessage={emptyMessage}
+              emptyAction={
+                tab === 'all' && type === undefined && canAdd
+                  ? { label: t('health.addFirstRecord'), onPress: addRecord }
+                  : undefined
+              }>
               {tab === 'all'
                 ? months.map((month) => (
                     <View key={month.key}>

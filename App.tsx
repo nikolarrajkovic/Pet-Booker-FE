@@ -30,6 +30,7 @@ import AddPetScreen from './screens/add-pet-screen/containers/AddPetScreen';
 import HealthRecordsScreen from './screens/health-records-screen/containers/HealthRecordsScreen';
 import PetHealthScreen from './screens/pet-health-screen/containers/PetHealthScreen';
 import PetHealthRecordDetailScreen from './screens/pet-health-record-screen/containers/PetHealthRecordDetailScreen';
+import PetHealthRecordFormScreen from './screens/pet-health-record-form-screen/containers/PetHealthRecordFormScreen';
 import SettingsScreen from './screens/settings-screen/containers/SettingsScreen';
 import BecomePartnerScreen from './screens/become-partner-screen/containers/BecomePartnerScreen';
 import PartnerApplicationScreen from './screens/partner-application-screen/containers/PartnerApplicationScreen';
@@ -331,6 +332,17 @@ function AppContent() {
                     name="PetHealthRecordDetail"
                     component={PetHealthRecordDetailScreen}
                   />
+                  {/* One form, two addresses: a new record and an edit (FE-H2). */}
+                  <Stack.Screen
+                    name="AddPetHealthRecord"
+                    component={PetHealthRecordFormScreen}
+                    options={{ animation: 'slide_from_bottom' }}
+                  />
+                  <Stack.Screen
+                    name="EditPetHealthRecord"
+                    component={PetHealthRecordFormScreen}
+                    options={{ animation: 'slide_from_bottom' }}
+                  />
                   <Stack.Screen
                     name="AddPet"
                     component={AddPetScreen}
@@ -480,6 +492,8 @@ const SCREEN_TITLE_KEYS: Record<string, TranslationKey> = {
   HealthRecords: 'health.title',
   PetHealth: 'health.title',
   PetHealthRecordDetail: 'health.detailTitle',
+  AddPetHealthRecord: 'health.formTitleAdd',
+  EditPetHealthRecord: 'health.formTitleEdit',
   AddPet: 'addPet.titleAdd',
   EditPet: 'addPet.titleEdit',
   Account: 'account.title',

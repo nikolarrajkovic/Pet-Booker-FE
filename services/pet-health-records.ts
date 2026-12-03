@@ -1,10 +1,12 @@
-import { apiJson, apiPage, type PagedResult } from './http';
+import { apiJson, apiPage, apiVoid, type PagedResult } from './http';
+import { invalidate } from './cache';
 import type { EnumEntry } from './enums';
 
 /**
  * Private health records for the owner's pets (Community, backend `docs/community/health-records.md`).
  * Read side (FE-H1): the overview behind the health home and the hub, a pet's records page by page,
- * one record. The write side (create, update, delete, follow-ups) comes with FE-H2.
+ * one record. Write side (FE-H2): create, update, delete; a follow-up is a create that names the
+ * due item it completes (`followUpOfRecordId`).
  *
  * Owner decisions (D25, 2026-12-02) that shape this file: no "due within" filter and no "oldest"
  * sort, so a list is either newest first or soonest due first.
@@ -192,4 +194,177 @@ export function daysUntil(dateOnly: string, today: string): number {
     return Date.UTC(y, m - 1, d);
   };
   return Math.round((at(dateOnly) - at(today)) / 86_400_000);
+}
+
+/** Longest text the API keeps per field (the constants on the backend's `PetHealthRecord`). */
+export const HEALTH_TEXT_MAX = {
+  title: 200,
+  productName: 200,
+  batchNumber: 100,
+  dosage: 200,
+  frequency: 200,
+  clinic: 200,
+  vetName: 200,
+  diagnosis: 2000,
+  treatment: 2000,
+  notes: 2000,
+} as const;
+
+/** How far ahead a due date may be set, in years after the record's date. */
+export const MAX_DUE_YEARS_AHEAD = 5;
+
+/** What the record form holds: dates as "YYYY-MM-DD", the weight as typed. */
+export type PetHealthRecordInput = {
+  petId: number;
+  type: number | null;
+  occurredOn: string | null;
+  title: string;
+  productName: string;
+  batchNumber: string;
+  validUntil: string | null;
+  dosage: string;
+  frequency: string;
+  diagnosis: string;
+  treatment: string;
+  weightKg: string;
+  endsOn: string | null;
+  nextDueOn: string | null;
+  clinic: string;
+  vetName: string;
+  notes: string;
+  followUpOfRecordId: number | null;
+};
+
+/** The body the API takes on create and update (`PetHealthRecordDto`). */
+export type PetHealthRecordBody = {
+  id?: number;
+  petId: number;
+  type: number | null;
+  occurredOn: string | null;
+  title: string | null;
+  productName: string | null;
+  batchNumber: string | null;
+  validUntil: string | null;
+  dosage: string | null;
+  frequency: string | null;
+  diagnosis: string | null;
+  treatment: string | null;
+  weightKg: number | null;
+  endsOn: string | null;
+  nextDueOn: string | null;
+  clinic: string | null;
+  vetName: string | null;
+  notes: string | null;
+  followUpOfRecordId: number | null;
+};
+
+const text = (value: string | null | undefined) => value?.trim() || null;
+
+/** "12,5" or "12.5" → 12.5; anything that isn't a number → null. */
+export function parseWeight(value: string | null | undefined): number | null {
+  const normalized = (value ?? '').trim().replace(',', '.');
+  if (!normalized) return null;
+  const n = Number(normalized);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
+ * The form's values as the API takes them. A field the record's kind doesn't take is sent as null:
+ * the API refuses a detail that doesn't apply rather than dropping it, so switching the type in the
+ * form must not carry the old type's details along. `fields` null (enums not loaded) sends all.
+ */
+export function toRecordBody(
+  input: PetHealthRecordInput,
+  fields: { allowed: Set<HealthRecordField> } | null
+): PetHealthRecordBody {
+  const keep = <T>(field: HealthRecordField, value: T): T | null =>
+    !fields || fields.allowed.has(field) ? value : null;
+  return {
+    petId: input.petId,
+    type: input.type,
+    occurredOn: input.occurredOn,
+    title: keep('title', text(input.title)),
+    productName: keep('productName', text(input.productName)),
+    batchNumber: keep('batchNumber', text(input.batchNumber)),
+    validUntil: keep('validUntil', input.validUntil),
+    dosage: keep('dosage', text(input.dosage)),
+    frequency: keep('frequency', text(input.frequency)),
+    diagnosis: keep('diagnosis', text(input.diagnosis)),
+    treatment: keep('treatment', text(input.treatment)),
+    weightKg: keep('weightKg', parseWeight(input.weightKg)),
+    endsOn: keep('endsOn', input.endsOn),
+    nextDueOn: keep('nextDueOn', input.nextDueOn),
+    clinic: text(input.clinic),
+    vetName: text(input.vetName),
+    notes: text(input.notes),
+    followUpOfRecordId: input.followUpOfRecordId,
+  };
+}
+
+/** A stored record as form values (edit, and the body of "remove the due date"). */
+export function toRecordInput(record: PetHealthRecordDto): PetHealthRecordInput {
+  return {
+    petId: record.petId,
+    type: record.type,
+    occurredOn: record.occurredOn?.slice(0, 10) ?? null,
+    title: record.title ?? '',
+    productName: record.productName ?? '',
+    batchNumber: record.batchNumber ?? '',
+    validUntil: record.validUntil?.slice(0, 10) ?? null,
+    dosage: record.dosage ?? '',
+    frequency: record.frequency ?? '',
+    diagnosis: record.diagnosis ?? '',
+    treatment: record.treatment ?? '',
+    weightKg: record.weightKg != null ? String(record.weightKg) : '',
+    endsOn: record.endsOn?.slice(0, 10) ?? null,
+    nextDueOn: record.nextDueOn?.slice(0, 10) ?? null,
+    clinic: record.clinic ?? '',
+    vetName: record.vetName ?? '',
+    notes: record.notes ?? '',
+    followUpOfRecordId: record.followUpOfRecordId ?? null,
+  };
+}
+
+// A Weight record sets the pet's weight on the server, so the pet's own screens refresh too.
+const afterWrite = (type: number | null) => {
+  if (type === PetHealthRecordType.Weight) invalidate('pets');
+};
+
+export async function createPetHealthRecord(
+  body: PetHealthRecordBody
+): Promise<PetHealthRecordDto> {
+  const saved = await apiJson<PetHealthRecordDto>(PATH, {
+    method: 'POST',
+    body,
+    fallback: 'Failed to save the health record.',
+    context: 'createPetHealthRecord',
+  });
+  afterWrite(body.type);
+  return saved;
+}
+
+export async function updatePetHealthRecord(
+  id: number,
+  body: PetHealthRecordBody
+): Promise<PetHealthRecordDto> {
+  const saved = await apiJson<PetHealthRecordDto>(`${PATH}/${id}`, {
+    method: 'PUT',
+    body: { ...body, id },
+    fallback: 'Failed to save the health record.',
+    context: 'updatePetHealthRecord',
+  });
+  afterWrite(body.type);
+  return saved;
+}
+
+/**
+ * Deletes a record for good: the API erases it at once (D25), with no way back. Deleting a weighing
+ * leaves the pet's weight as it is (the server's rule), so only the health lists refresh.
+ */
+export async function deletePetHealthRecord(id: number): Promise<void> {
+  await apiVoid(`${PATH}/${id}`, {
+    method: 'DELETE',
+    fallback: 'Failed to delete the health record.',
+    context: 'deletePetHealthRecord',
+  });
 }
