@@ -228,6 +228,18 @@ export const linking: LinkingOptions<ReactNavigation.RootParamList> = {
       // The adoption agreement (Community), readable signed in or out; `?lang=sr|en|ru` keeps the
       // language. A static path, so it never reads as a listing id under community/adoption.
       AdoptionAgreement: 'community/adoption/agreement',
+      // Adoption (Community), readable signed out. The static paths (agreement, and later new,
+      // mine, requests) win over :listingId; the listing rides along as a head start and stays
+      // out of the address.
+      AdoptionList: 'community/adoption',
+      AdoptionListingDetail: {
+        path: 'community/adoption/:listingId',
+        parse: { listingId: Number },
+        stringify: {
+          listingId: (id: number | string) => String(id),
+          listing: () => 'undefined',
+        },
+      },
       Help: 'help',
       PaymentMethods: 'account/payment-methods',
     },
