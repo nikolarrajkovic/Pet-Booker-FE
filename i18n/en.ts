@@ -7,6 +7,10 @@
 // Interpolate with `{placeholder}` tokens filled from the params arg of `t()`.
 const en = {
   common: {
+    fileOpenErrorTitle: 'Unable to open file',
+    fileOpenErrorMsg: 'The file could not be opened.',
+    fileSizeKb: '{n} KB',
+    fileSizeMb: '{n} MB',
     save: 'Save',
     cancel: 'Cancel',
     confirm: 'Confirm',
@@ -1828,8 +1832,6 @@ const en = {
     view: 'View',
     reveal: 'Reveal',
     notProvided: 'Not provided',
-    fileOpenErrorTitle: 'Unable to open file',
-    fileOpenErrorMsg: 'The file could not be opened.',
     applicationNotFound: 'Application not found.',
     partnersLoadFailed: 'Could not load partners. Please try again.',
     unknownProvider: 'Unknown Provider',
@@ -2344,6 +2346,95 @@ const en = {
   },
   agreement: {
     title: 'Responsible Adoption Agreement',
+    shortTitle: 'Adoption agreement',
+    subtitle: 'A free template we recommend for every adoption',
+    listBody:
+      'We recommend it for every adoption, here or anywhere else. Free, in Serbian, English and Russian.',
+    listingBody:
+      "We recommend signing it together at the handover: it records the animal's health and what each of you promises.",
+    readAndDownload: 'Read and download',
+    whatItCovers: 'What it covers',
+    otherLanguages: 'Other languages',
+    consentPrefix: 'I know PetBooker recommends signing the ',
+    consentLink: 'Responsible Adoption Agreement',
+    consentSuffix: ' and I am willing to sign it at the handover.',
+    consentError: 'Confirm that you are willing to sign the agreement at the handover.',
+    tooltip: 'Recommended for every adoption. PetBooker is not a party to it.',
+    handoverTitle: 'Before the handover',
+    handoverBody:
+      'We recommend printing two copies of the Responsible Adoption Agreement, filling them in together and both signing them at the handover. Each of you keeps one; its annex lists what is handed over.',
+    handoverDocs: 'Bring the pet passport and any vet records.',
+    handoverTrial:
+      'Agreed on a trial period? The giver marks the adoption in the app only when it ends.',
+    completedTitle: 'After the adoption',
+    completedAdopterBody: 'Congratulations on your new pet! Remember:',
+    completedGiverBody:
+      'Thank you for finding this animal a home. Give the new owner what the vet needs to register the change of owner.',
+    completedKeepCopy: 'If you signed the agreement, keep your copy somewhere safe.',
+    downloadTitle: 'Download',
+    languageLabel: 'Language of the agreement',
+    downloadPdf: 'Download PDF',
+    downloadDocx: 'Download DOCX',
+    pdfCaption: 'To print and sign',
+    docxCaption: 'To fill in on a computer first',
+    withSize: '{caption} · {size}',
+    downloadA11y: 'Download the agreement as {format}, {language}',
+    downloadHint: 'Opens in your browser',
+    version: 'Version of {date}',
+    versionDraft: 'Draft of {date}',
+    draftNotice: 'Draft for testing: a lawyer is still reviewing this template.',
+    unavailable: 'The template is being finalised and will be available here soon.',
+    loadFailed: "We couldn't check whether the template is available.",
+    retry: 'Try again',
+    disclaimer:
+      'PetBooker is not a party to the agreement and does not check what is written in it. The template is a recommendation, not legal advice.',
+    contactLine: 'Questions about this template, or a problem to report: {email}',
+    lead: 'We recommend filling in and signing a Responsible Adoption Agreement for every adoption, whether it happens on PetBooker, at a shelter or between friends. It records who the animal is, its health, and what the giver and the adopter promise each other, so it protects the animal and both of you.',
+    s1Title: 'What it is',
+    s1Body:
+      'A short written agreement between the person who gives an animal (the giver) and the person who adopts it (the adopter). Adoption is free: nobody pays for the animal, and PetBooker takes no fee. The adopter becomes the owner at the handover, or at the end of a trial period if you agree on one.',
+    s2Title: 'Why we recommend it for every adoption',
+    s2Body:
+      "Even between people who trust each other, a written agreement helps. It shows who the owner is. It keeps on paper what was said about the animal's health and behaviour. It makes the adopter's promises clear: care, vet visits, sterilisation, no chain. And if the adopter can no longer keep the animal, it says the animal goes back to the giver rather than to a stranger. That is why we recommend it for every adoption, including ones that never touch PetBooker.",
+    s3Title: 'What it covers',
+    s3Body: 'In brief:',
+    covers1:
+      'Who the giver and the adopter are: name, address and phone. An ID card number only if you both want it.',
+    covers2: 'The animal: species, breed, sex, age, colour, microchip and passport number.',
+    covers3: 'Its health and behaviour, and the documents handed over, listed in an annex.',
+    covers4:
+      'Daily care and vet care: food, water, shelter, a yearly rabies vaccination and parasite control.',
+    covers5: 'Sterilisation by an agreed date, if it has not been done yet.',
+    covers6: 'Registering the change of owner with an authorised vet (we suggest within 14 days).',
+    covers7:
+      "What is never allowed: keeping a dog permanently on a chain, selling or abandoning the animal, or passing it on without the giver's consent.",
+    covers8: 'If the adopter can no longer keep the animal, it goes back to the giver.',
+    covers9:
+      "Telling the giver about a move, a loss or the animal's death. Photo updates and visits only as you agree.",
+    covers10:
+      'An optional trial period, who is liable for damage, and how disagreements are settled.',
+    s4Title: 'How to use it',
+    s4Body: 'Bring the printed copies when you meet for the handover.',
+    how1: 'Download it in a language you both understand. The PDF is for printing; the DOCX can be edited and filled in on a computer first.',
+    how2: 'Print two copies.',
+    how3: "Fill them in together: the animal's details, the dates and anything else you agree on. Cross out what does not apply.",
+    how4: 'Both of you sign both copies and write the place and date.',
+    how5: 'Each of you keeps one copy. A photo of yours is a good backup.',
+    how6: 'Found each other on PetBooker and agreed on a trial period? The giver marks the adoption in the app when the trial ends, not at the handover.',
+    s5Title: 'After the handover',
+    s5Body:
+      'These duties come from Serbian law and apply to every new owner, with or without an agreement:',
+    after1:
+      'Dogs and cats: have an authorised vet register the change of owner in the Central database and in the pet passport. The law sets no deadline; we recommend doing it within 14 days.',
+    after2: 'Dogs and cats older than 3 months: a rabies vaccination every year.',
+    after3: 'If the animal goes missing, report the loss within 3 days.',
+    after4: 'If a dog or cat dies, tell the vet who keeps its registration within 7 days.',
+    s6Title: 'Which language to sign',
+    s6Body:
+      'Sign the version you both understand. The English and Russian versions are translations of the Serbian one. If you sign a translation together with a Serbian copy, the Serbian text prevails where they differ. A court or another authority in Serbia may ask for a certified translation of an agreement that is not in Serbian.',
+    s7Title: "PetBooker's role",
+    s7Body:
+      'PetBooker is not a party to the agreement and takes no part in making or enforcing it. We do not check what the parties write in it. The template is a recommended example that you can adapt; it is not legal advice. For a specific legal question, please consult a lawyer. Adoption on PetBooker is always free: never pay a deposit or any fee for an animal. If you suspect an animal is being abused, report it to the veterinary inspection or the police, and never take an animal back by force.',
   },
   health: {
     title: 'Health records',

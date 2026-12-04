@@ -263,6 +263,19 @@ them with a vaccination whose next due date is within a week.
 | 7c.4  | Switch to Serbian, then Russian, at 360 px                               | Same numbering; Serbian in Latin script, "udomljavanje" (never "usvajanje"), Russian "пристройство"                          |
 | 7c.5  | Release check, once the address exists: an OTA update (`eas update`)     | Help & Support on the updated build shows the address (`eas update` reads `.env.local`, not `eas.json`)                        |
 
+## 7d. The adoption agreement (Community)
+
+Opens by URL while adoption is dark. Until a lawyer-approved version ships (BE-AG3), the API publishes nothing.
+
+| #     | Step                                                                   | Expected                                                                                                                      |
+| ----- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 7d.1  | Signed out, open `/community/adoption/agreement`                       | The text in seven sections; "The template is being finalised and will be available here soon."; **no download button**     |
+| 7d.2  | Reload with `?lang=ru`                                                 | Same page (the language only picks the downloads while unpublished); the URL keeps `?lang=ru`                                |
+| 7d.3  | Stop the API, reload                                                   | The text, no buttons, "We couldn't check…" and Try again; start the API, Try again → the state of 7d.1                       |
+| 7d.4  | Back on a cold load                                                    | The Community tab                                                                                                             |
+| 7d.5  | Once a version is published: each language × PDF and DOCX             | Downloads with the version in the footer; web: hover shows the file's address, Ctrl-click opens a new tab (B21)               |
+| 7d.6  | 360, 390, 1280, 1920 px, both themes, sr and ru                         | Chips wrap, buttons stack on a phone and sit side by side on the web, nothing clipped                                         |
+
 ## 8. Cross-cutting
 
 ### Currency

@@ -8,7 +8,6 @@ import {
   Modal,
   ActivityIndicator,
   Pressable,
-  Linking,
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { linkTo } from '../../../navigation/links';
@@ -17,13 +16,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useLocale } from '../../../context/LocaleContext';
 import { formatMoney } from '../../../services/currency';
+import { formatFileSize, openDocument } from '../../../services/open-document';
 import type { Partner, PartnerStatus } from '../components';
 import { getServices, serviceFromPrice } from '../../../services/services';
 import { BookingSortBy, getBookingsPage, type BookingDto } from '../../../services/bookings';
 import { useResponsive } from '../../../hooks/useResponsive';
 import BackLink from '../../../components/shared/BackLink';
 import { useEscapeToClose } from '../../../hooks/useEscapeToClose';
-import { showAlert } from '../../../services/alert';
 import {
   getServiceProvider,
   extractProviderDocuments,
@@ -77,24 +76,6 @@ const STATUS_CFG: Record<
 };
 
 const RECENT_BOOKINGS = 5;
-
-function formatBytes(n: number): string {
-  if (!n) return '';
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
-  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-async function openDownload(
-  url: string,
-  t: (key: any, params?: Record<string, string | number>) => string
-) {
-  try {
-    await Linking.openURL(url);
-  } catch {
-    showAlert(t('admin.fileOpenErrorTitle'), t('admin.fileOpenErrorMsg'));
-  }
-}
 
 export default function PartnerDetailsScreen() {
   const gutter = usePageGutter();
@@ -804,14 +785,16 @@ export default function PartnerDetailsScreen() {
                                 {c.fileName}
                               </Text>
                               <Text style={{ color: subTextColor, fontSize: 11 }}>
-                                {[formatBytes(c.sizeBytes), c.mimeType].filter(Boolean).join(' • ')}
+                                {[formatFileSize(c.sizeBytes, t), c.mimeType]
+                                  .filter(Boolean)
+                                  .join(' • ')}
                               </Text>
                             </View>
                             <TouchableOpacity
                               accessibilityLabel={t('common.openDocument')}
                               accessibilityRole="button"
                               activeOpacity={0.8}
-                              onPress={() => openDownload(c.fileSrc, t)}
+                              onPress={() => openDocument(c.fileSrc, t)}
                               style={{ padding: 8 }}>
                               <Ionicons name="open-outline" size={20} color={BRAND_GREEN} />
                             </TouchableOpacity>

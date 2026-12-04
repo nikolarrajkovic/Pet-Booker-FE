@@ -3,6 +3,10 @@ import type { TranslationDict } from './index';
 
 const sr: TranslationDict = {
   common: {
+    fileOpenErrorTitle: 'Fajl se ne može otvoriti',
+    fileOpenErrorMsg: 'Otvaranje fajla nije uspelo.',
+    fileSizeKb: '{n} KB',
+    fileSizeMb: '{n} MB',
     save: 'Sačuvaj',
     cancel: 'Otkaži',
     confirm: 'Potvrdi',
@@ -1805,8 +1809,6 @@ const sr: TranslationDict = {
     view: 'Pogledaj',
     reveal: 'Prikaži',
     notProvided: 'Nije dostavljeno',
-    fileOpenErrorTitle: 'Fajl se ne može otvoriti',
-    fileOpenErrorMsg: 'Otvaranje fajla nije uspelo.',
     applicationNotFound: 'Prijava nije pronađena.',
     partnersLoadFailed: 'Učitavanje partnera nije uspelo. Pokušajte ponovo.',
     unknownProvider: 'Nepoznat pružalac',
@@ -2321,6 +2323,95 @@ const sr: TranslationDict = {
   },
   agreement: {
     title: 'Ugovor o odgovornom udomljavanju',
+    shortTitle: 'Ugovor o udomljavanju',
+    subtitle: 'Besplatan obrazac koji preporučujemo za svako udomljavanje',
+    listBody:
+      'Preporučujemo ga za svako udomljavanje, ovde ili bilo gde drugde. Besplatan je, na srpskom, engleskom i ruskom.',
+    listingBody:
+      'Preporučujemo da ga zajedno potpišete pri predaji: u njemu se beleži zdravlje životinje i šta je ko obećao.',
+    readAndDownload: 'Pročitajte i preuzmite',
+    whatItCovers: 'Šta obuhvata',
+    otherLanguages: 'Drugi jezici',
+    consentPrefix: 'Znam da PetBooker preporučuje potpisivanje ',
+    consentLink: 'Ugovora o odgovornom udomljavanju',
+    consentSuffix: ' i spreman/na sam da ga potpišem pri predaji.',
+    consentError: 'Potvrdite da ste spremni da potpišete ugovor pri predaji.',
+    tooltip: 'Preporučeno za svako udomljavanje. PetBooker nije ugovorna strana.',
+    handoverTitle: 'Pre predaje',
+    handoverBody:
+      'Preporučujemo da odštampate dva primerka Ugovora o odgovornom udomljavanju, popunite ih zajedno i oboje ih potpišete pri predaji. Svako zadržava po jedan; u prilogu se navodi šta se predaje.',
+    handoverDocs: 'Ponesite pasoš ljubimca i veterinarsku dokumentaciju.',
+    handoverTrial:
+      'Dogovorili ste probni period? Davalac označava udomljavanje u aplikaciji tek kada on istekne.',
+    completedTitle: 'Posle udomljavanja',
+    completedAdopterBody: 'Čestitamo na novom ljubimcu! Ne zaboravite:',
+    completedGiverBody:
+      'Hvala što ste ovoj životinji pronašli dom. Dajte novom vlasniku sve što je veterinaru potrebno za upis promene vlasnika.',
+    completedKeepCopy: 'Ako ste potpisali ugovor, sačuvajte svoj primerak na sigurnom mestu.',
+    downloadTitle: 'Preuzimanje',
+    languageLabel: 'Jezik ugovora',
+    downloadPdf: 'Preuzmi PDF',
+    downloadDocx: 'Preuzmi DOCX',
+    pdfCaption: 'Za štampu i potpis',
+    docxCaption: 'Za popunjavanje na računaru',
+    withSize: '{caption} · {size}',
+    downloadA11y: 'Preuzmite ugovor kao {format}, {language}',
+    downloadHint: 'Otvara se u pregledaču',
+    version: 'Verzija od {date}',
+    versionDraft: 'Radna verzija od {date}',
+    draftNotice: 'Radna verzija za testiranje: advokat još pregleda ovaj obrazac.',
+    unavailable: 'Obrazac je u završnoj pripremi i uskoro će biti dostupan ovde.',
+    loadFailed: 'Nismo uspeli da proverimo da li je obrazac dostupan.',
+    retry: 'Pokušajte ponovo',
+    disclaimer:
+      'PetBooker nije ugovorna strana i ne proverava ono što se u ugovor upiše. Obrazac je preporuka, a ne pravni savet.',
+    contactLine: 'Pitanja o ovom obrascu ili problem koji želite da prijavite: {email}',
+    lead: 'Preporučujemo da se pri svakom udomljavanju, preko PetBooker-a, iz prihvatilišta ili od poznanika, popuni i potpiše Ugovor o odgovornom udomljavanju. Ugovor beleži ko je životinja, kakvo joj je zdravlje i šta su davalac i udomitelj jedno drugom obećali, pa štiti i životinju i obe strane.',
+    s1Title: 'Šta je ovaj ugovor',
+    s1Body:
+      'Kratak pisani ugovor između osobe koja daje životinju (davalac) i osobe koja je udomljava (udomitelj). Udomljavanje je besplatno: za životinju se ništa ne plaća, a PetBooker ne naplaćuje proviziju. Udomitelj postaje vlasnik danom predaje ili istekom probnog perioda, ako ga dogovorite.',
+    s2Title: 'Zašto ga preporučujemo za svako udomljavanje',
+    s2Body:
+      'I među ljudima koji jedni drugima veruju, pisani ugovor pomaže. On pokazuje ko je vlasnik. Na papiru ostaje ono što je rečeno o zdravlju i ponašanju životinje. Obaveze udomitelja postaju jasne: briga, odlasci kod veterinara, sterilizacija, bez lanca. A ako udomitelj više ne može da brine o životinji, ugovor kaže da se ona vraća davaocu, a ne nepoznatoj osobi. Zato ga preporučujemo za svako udomljavanje, pa i za ono koje nema veze sa PetBooker-om.',
+    s3Title: 'Šta ugovor obuhvata',
+    s3Body: 'Ukratko:',
+    covers1:
+      'Ko su davalac i udomitelj: ime, adresa i telefon. Broj lične karte samo ako to oboje želite.',
+    covers2: 'Životinja: vrsta, rasa, pol, starost, boja, broj mikročipa i pasoša.',
+    covers3: 'Njeno zdravlje i ponašanje i predata dokumentacija, navedena u prilogu.',
+    covers4:
+      'Svakodnevna i veterinarska briga: hrana, voda, smeštaj, godišnja vakcinacija protiv besnila i zaštita od parazita.',
+    covers5: 'Sterilizacija do dogovorenog roka, ako još nije urađena.',
+    covers6: 'Upis promene vlasnika kod ovlašćenog veterinara (predlažemo u roku od 14 dana).',
+    covers7:
+      'Šta nije dozvoljeno: stalno držanje psa na lancu, prodaja ili napuštanje životinje i davanje drugome bez saglasnosti davaoca.',
+    covers8: 'Ako udomitelj više ne može da zadrži životinju, ona se vraća davaocu.',
+    covers9:
+      'Obaveštavanje davaoca o selidbi, nestanku ili uginuću životinje. Fotografije i posete samo kako se dogovorite.',
+    covers10: 'Opcioni probni period, odgovornost za štetu i način rešavanja sporova.',
+    s4Title: 'Kako se koristi',
+    s4Body: 'Odštampane primerke ponesite na predaju.',
+    how1: 'Preuzmite ga na jeziku koji oboje razumete. PDF je za štampu, a DOCX možete prvo izmeniti i popuniti na računaru.',
+    how2: 'Odštampajte dva primerka.',
+    how3: 'Popunite ih zajedno: podatke o životinji, rokove i sve ostalo što dogovorite. Precrtajte ono što se ne odnosi na vas.',
+    how4: 'Oboje potpišite oba primerka i upišite mesto i datum.',
+    how5: 'Svako zadržava po jedan primerak. Fotografija vašeg primerka je dobra rezervna kopija.',
+    how6: 'Pronašli ste se preko PetBooker-a i dogovorili probni period? Davalac označava udomljavanje u aplikaciji kada probni period istekne, a ne pri predaji.',
+    s5Title: 'Posle predaje',
+    s5Body:
+      'Ove obaveze propisuje zakon i važe za svakog novog vlasnika, sa ugovorom ili bez njega:',
+    after1:
+      'Psi i mačke: ovlašćeni veterinar upisuje promenu vlasnika u Centralnu bazu i u pasoš ljubimca. Zakon ne propisuje rok, a mi preporučujemo da to uradite u roku od 14 dana.',
+    after2: 'Psi i mačke stariji od 3 meseca: vakcinacija protiv besnila svake godine.',
+    after3: 'Ako se životinja izgubi, prijavite nestanak u roku od 3 dana.',
+    after4:
+      'Ako pas ili mačka ugine, u roku od 7 dana obavestite veterinara kod kog je registrovan.',
+    s6Title: 'Na kom jeziku potpisati',
+    s6Body:
+      'Potpišite verziju koju oboje razumete. Engleska i ruska verzija su prevodi srpske. Ako uz prevod potpišete i primerak na srpskom, u slučaju razlike važi srpski tekst. Sud ili drugi organ u Srbiji može tražiti overen prevod ugovora koji nije na srpskom.',
+    s7Title: 'Uloga PetBooker-a',
+    s7Body:
+      'PetBooker nije ugovorna strana i ne učestvuje u zaključenju ni u izvršenju ovog ugovora. Ne proveravamo podatke koje strane u njega upisuju. Obrazac je preporučeni primer koji možete prilagoditi i nije pravni savet; za konkretna pravna pitanja obratite se advokatu. Udomljavanje na PetBooker-u je uvek besplatno: nikada ne plaćajte kaparu ni bilo kakvu naknadu za životinju. Ako sumnjate da se životinja zlostavlja, prijavite to veterinarskoj inspekciji ili policiji i nikada ne oduzimajte životinju na svoju ruku.',
   },
   health: {
     title: 'Zdravstveni karton',

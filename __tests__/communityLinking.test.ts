@@ -28,3 +28,24 @@ describe.each(PAIRS)('$path', ({ path, state }) => {
     expect(getPathFromState(state as any, config)).toBe(path);
   });
 });
+
+describe('the adoption agreement', () => {
+  const stack = (params?: object) => ({
+    index: 1,
+    routes: [{ name: 'MainTabs' }, { name: 'AdoptionAgreement', params }],
+  });
+
+  it('opens from its static path, never as a listing id', () => {
+    const parsed = getStateFromPath('community/adoption/agreement', config) as any;
+    expect(parsed.routes[parsed.routes.length - 1].name).toBe('AdoptionAgreement');
+  });
+
+  it('keeps the language in the address, both ways', () => {
+    const parsed = getStateFromPath('community/adoption/agreement?lang=ru', config) as any;
+    expect(parsed.routes[parsed.routes.length - 1].params).toEqual({ lang: 'ru' });
+    expect(getPathFromState(stack({ lang: 'ru' }) as any, config)).toBe(
+      '/community/adoption/agreement?lang=ru'
+    );
+    expect(getPathFromState(stack() as any, config)).toBe('/community/adoption/agreement');
+  });
+});

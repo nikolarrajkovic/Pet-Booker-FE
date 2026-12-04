@@ -6,7 +6,6 @@ import {
   TouchableOpacity,
   Image,
   ActivityIndicator,
-  Linking,
   Modal,
   Pressable,
 } from 'react-native';
@@ -17,6 +16,7 @@ import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useToast } from '../../../context/ToastContext';
 import { useLocale } from '../../../context/LocaleContext';
 import { getErrorMessage } from '../../../services/http';
+import { formatFileSize, openDocument } from '../../../services/open-document';
 import { providerTypeValue, getServiceProvider } from '../../../services/service-providers';
 import { providerToApplication } from '../providerToApplication';
 import type { PartnerApplication, ApplicationStatus, ApplicationImage } from '../components';
@@ -32,24 +32,6 @@ import {
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { certificateDates } from '../../../services/certificate-dates';
 import PrivateImage from '../../../components/shared/PrivateImage';
-
-function formatBytes(n: number): string {
-  if (!n) return '';
-  if (n < 1024) return `${n} B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
-  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-async function openDownload(
-  url: string,
-  t: (key: any, params?: Record<string, string | number>) => string
-) {
-  try {
-    await Linking.openURL(url);
-  } catch {
-    showAlert(t('admin.fileOpenErrorTitle'), t('admin.fileOpenErrorMsg'));
-  }
-}
 
 // Labels are translation keys, resolved with t() at render.
 const STATUS_CONFIG: Record<
@@ -611,14 +593,16 @@ export default function ApplicationReviewScreen() {
                             {c.fileName}
                           </Text>
                           <Text style={{ color: subTextColor, fontSize: 11 }}>
-                            {[formatBytes(c.sizeBytes), c.mimeType].filter(Boolean).join(' • ')}
+                            {[formatFileSize(c.sizeBytes, t), c.mimeType]
+                              .filter(Boolean)
+                              .join(' • ')}
                           </Text>
                         </View>
                         <TouchableOpacity
                           accessibilityLabel={t('common.openDocument')}
                           accessibilityRole="button"
                           activeOpacity={0.8}
-                          onPress={() => openDownload(c.fileSrc, t)}
+                          onPress={() => openDocument(c.fileSrc, t)}
                           style={{ padding: 8 }}>
                           <Ionicons name="open-outline" size={20} color={BRAND_GREEN} />
                         </TouchableOpacity>
