@@ -225,6 +225,9 @@ export const linking: LinkingOptions<ReactNavigation.RootParamList> = {
       AcceptInvite: 'accept-invite',
       // Readable signed in or out: /legal/terms, /legal/privacy.
       Legal: 'legal/:doc',
+      // The adoption agreement (Community), readable signed in or out; `?lang=sr|en|ru` keeps the
+      // language. A static path, so it never reads as a listing id under community/adoption.
+      AdoptionAgreement: 'community/adoption/agreement',
       Help: 'help',
       PaymentMethods: 'account/payment-methods',
     },
