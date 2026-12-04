@@ -86,6 +86,7 @@ documented rule:
 | B12 | "Load more" fetches a page that fills whole grid rows on web |
 | B17 | The inbox sits to the right of the thread, preselects the newest thread and swaps threads in place on web (`MessagesSplitView.test.tsx`); a phone row navigates to `Chat` instead |
 | B18 | `AppShell` renders no sidebar and no top bar for a `FULL_BLEED_ROUTES` route, and still renders the screen (`shell.test.tsx`) |
+| B20 | The phone sheet asks the server only on "Show results"; the web rail asks on change; neither filters loaded rows; the age filter leaves when no dog or cat is chosen (`AdoptionListScreen.test.tsx`) |
 | B21 | A download is a link with the file's address on the web, a plain click opens it through `Linking` and a modified click is left to the browser; a phone press opens it through `Linking` (`responsive/documentDownloads.test.tsx`) |
 | B19 | Each admin moderation tab asks the server for its own status and order, a picked order stays on its tab, the badges are server counts, and the phone pages the same queue as cards (`AdminModerationLists.test.tsx`) |
 | B22 | With Community live, an admin who is also a partner gets five tabs without Community and a Profile-menu tile that opens it; a partner keeps Community as a tab; the sidebar lists it for both (`tabBudget.test.tsx`, `tabBudgetProfile.test.tsx`) |

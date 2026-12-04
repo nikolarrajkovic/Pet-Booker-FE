@@ -48,6 +48,8 @@ import MyServicesScreen from './screens/my-services-screen/containers/MyServices
 import BusinessProfileScreen from './screens/business-profile-screen/containers/BusinessProfileScreen';
 import LegalScreen from './screens/legal-screen/containers/LegalScreen';
 import AdoptionAgreementScreen from './screens/adoption-agreement-screen/containers/AdoptionAgreementScreen';
+import AdoptionListScreen from './screens/adoption-screen/containers/AdoptionListScreen';
+import AdoptionListingDetailScreen from './screens/adoption-screen/containers/AdoptionListingDetailScreen';
 import HelpScreen from './screens/help-screen/containers/HelpScreen';
 import PaymentMethodsScreen from './screens/payment-methods-screen/containers/PaymentMethodsScreen';
 import AddEditServiceScreen from './screens/my-services-screen/containers/AddEditServiceScreen';
@@ -363,6 +365,11 @@ function AppContent() {
                   <Stack.Screen name="Settings" component={SettingsScreen} />
                   <Stack.Screen name="Legal" component={LegalScreen} />
                   <Stack.Screen name="AdoptionAgreement" component={AdoptionAgreementScreen} />
+                  <Stack.Screen name="AdoptionList" component={AdoptionListScreen} />
+                  <Stack.Screen
+                    name="AdoptionListingDetail"
+                    component={AdoptionListingDetailScreen}
+                  />
                   <Stack.Screen name="Help" component={HelpScreen} />
                   <Stack.Screen name="PaymentMethods" component={PaymentMethodsScreen} />
                   <Stack.Screen name="BecomePartner" component={BecomePartnerScreen} />
@@ -453,6 +460,11 @@ function AppContent() {
                   {/* Readable before an account exists: sign-up links to both. */}
                   <Stack.Screen name="Legal" component={LegalScreen} />
                   <Stack.Screen name="AdoptionAgreement" component={AdoptionAgreementScreen} />
+                  <Stack.Screen name="AdoptionList" component={AdoptionListScreen} />
+                  <Stack.Screen
+                    name="AdoptionListingDetail"
+                    component={AdoptionListingDetailScreen}
+                  />
                   <Stack.Screen name="Help" component={HelpScreen} />
                 </>
               )}
@@ -520,6 +532,8 @@ const SCREEN_TITLE_KEYS: Record<string, TranslationKey> = {
   BusinessProfile: 'businessProfile.title',
   Legal: 'legal.termsTitle',
   AdoptionAgreement: 'agreement.title',
+  AdoptionList: 'adoption.title',
+  AdoptionListingDetail: 'adoption.detailTitle',
   Help: 'help.title',
   PaymentMethods: 'payments.methodsTitle',
   NewRequests: 'partnerHub.requests',

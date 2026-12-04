@@ -263,6 +263,23 @@ them with a vaccination whose next due date is within a week.
 | 7c.4  | Switch to Serbian, then Russian, at 360 px                               | Same numbering; Serbian in Latin script, "udomljavanje" (never "usvajanje"), Russian "пристройство"                          |
 | 7c.5  | Release check, once the address exists: an OTA update (`eas update`)     | Help & Support on the updated build shows the address (`eas update` reads `.env.local`, not `eas.json`)                        |
 
+## 7e. Adoption: the list and a listing (Community)
+
+Opens by URL while adoption is dark (`/community/adoption`). Needs BE-1 on the stack and its seed (adoption-backend.md §8).
+
+| #     | Step                                                                  | Expected                                                                                                            |
+| ----- | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 7e.1  | Signed out, open `/community/adoption`                                | Approved listings, newest first; the free notice; the agreement card                                                |
+| 7e.2  | Phone: Filters → Dog, Female → Show results                           | One request with both filters; "Filters (2)"; nothing changes until Show results                                     |
+| 7e.3  | Web: tick Parrot in the rail                                          | The list re-queries at once; the age filter disappears                                                              |
+| 7e.4  | Open a card                                                           | The listing: photos, facts, temperament and health in words, Listed by "Ana P."                                     |
+| 7e.5  | As a guest, Request adoption                                          | Sign in, then the request form opens for that listing                                                               |
+| 7e.6  | As a business login                                                   | No Add or Request; "Adoption needs a personal account…"                                                             |
+| 7e.7  | A Reserved listing / one you requested / your own                     | The reserved reason and a disabled button / "View your request" / no request button                                 |
+| 7e.8  | Open an id that isn't public (Pending, taken down)                     | "This listing isn't available any more." and See other animals                                                       |
+| 7e.9  | Share (web, and a phone build with `EXPO_PUBLIC_WEB_BASE_URL`)         | The system share sheet, or "Link copied" on a browser without one                                                    |
+| 7e.10 | 360, 390, 820, 1280, 1920 px; both themes; sr and ru                  | Cards one per row on a phone; the rail and grid on the web; facts wrap; nothing clipped                               |
+
 ## 7d. The adoption agreement (Community)
 
 Opens by URL while adoption is dark. Until a lawyer-approved version ships (BE-AG3), the API publishes nothing.
