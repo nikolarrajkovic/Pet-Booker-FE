@@ -43,3 +43,24 @@ it('lets a guest open the list and a listing', () => {
   expect(isGuestPath('community/adoption')).toBe(true);
   expect(isGuestPath('community/adoption/12')).toBe(true);
 });
+
+it('opens the listing form: new, from a pet, List again, and an edit', () => {
+  expect(leaf('community/adoption/new').name).toBe('CreateAdoptionListing');
+  expect(leaf('community/adoption/new?fromPetId=4').params).toEqual({ fromPetId: 4 });
+  expect(leaf('community/adoption/new?fromListingId=12').params).toEqual({ fromListingId: 12 });
+  expect(leaf('community/adoption/12/edit')).toMatchObject({
+    name: 'EditAdoptionListing',
+    params: { listingId: 12 },
+  });
+  expect(
+    getPathFromState(
+      stack('EditAdoptionListing', { listingId: 12, listing: listingFixture() }) as any,
+      config
+    )
+  ).toBe('/community/adoption/12/edit');
+});
+
+it('signs a guest in before the listing form', () => {
+  expect(isGuestPath('community/adoption/new')).toBe(false);
+  expect(isGuestPath('community/adoption/12/edit')).toBe(false);
+});
