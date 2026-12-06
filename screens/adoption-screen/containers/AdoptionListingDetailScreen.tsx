@@ -30,6 +30,7 @@ import {
 import { listingBadges, listingIsPublic, requestCtaOf, type BadgeTone } from '../adoptionFormat';
 import BadgePill from '../components/BadgePill';
 import OwnerListingPanel from '../components/OwnerListingPanel';
+import AdminListingPanel from '../components/AdminListingPanel';
 import ListingGallery from '../components/ListingGallery';
 import RequestCtaPanel from '../components/RequestCtaPanel';
 import { ListingBody, ListingNotices } from '../components/ListingSections';
@@ -48,7 +49,7 @@ function isUnder18(dateOfBirth: string | null | undefined, today: string): boole
  * `docs/community/adoption-frontend.md` §6.3.2): its photos, what it is, temperament and health,
  * where it is, who listed it, and the call to action. Readable signed out. A listing that isn't
  * public for this viewer answers 404, read here as "no longer available". The owner's and the
- * lister's panel is `OwnerListingPanel` (FE-A3), the admin's comes with FE-A4; report and block with FE-A7.
+ * lister's panel is `OwnerListingPanel` (FE-A3), an admin's `AdminListingPanel` (FE-A4); report and block with FE-A7.
  */
 export default function AdoptionListingDetailScreen() {
   const navigation = useNavigation<any>();
@@ -155,13 +156,15 @@ export default function AdoptionListingDetailScreen() {
     }
   };
 
-  const ownerPanel = listing.isMine ? (
+  const managePanel = listing.isMine ? (
     <OwnerListingPanel
       listing={listing}
       today={today}
       onChanged={() => resource.refresh()}
       onDeleted={() => leaveTo('AdoptionList')}
     />
+  ) : isAdmin ? (
+    <AdminListingPanel listing={listing} onChanged={() => resource.refresh()} />
   ) : null;
 
   const ctaPanel = showCta ? (
@@ -202,7 +205,7 @@ export default function AdoptionListingDetailScreen() {
               <View style={{ gap: 12 }}>
                 <View className={`rounded-2xl border p-4 ${cardBg} ${borderColor}`}>
                   {statusCard}
-                  {ownerPanel ? <View className="mt-4">{ownerPanel}</View> : null}
+                  {managePanel ? <View className="mt-4">{managePanel}</View> : null}
                   {ctaPanel ? <View className="mt-4">{ctaPanel}</View> : null}
                 </View>
                 <AdoptionAgreementCard variant="listing" />
@@ -253,7 +256,7 @@ export default function AdoptionListingDetailScreen() {
         <View style={{ paddingHorizontal: gutter.value, paddingTop: 16 }}>
           <Text className={`mb-3 text-xl font-bold ${textColor}`}>{listing.title}</Text>
           <View className="mb-4">{statusCard}</View>
-          {ownerPanel ? <View className="mb-4">{ownerPanel}</View> : null}
+          {managePanel ? <View className="mb-4">{managePanel}</View> : null}
           <ListingBody listing={listing} today={today} />
           <ListingNotices />
           <AdoptionAgreementCard variant="listing" />

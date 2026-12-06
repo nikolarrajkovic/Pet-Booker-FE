@@ -75,6 +75,7 @@ import AdminNewRequestsScreen from './screens/admin-new-requests-screen/containe
 import ApplicationReviewScreen from './screens/admin-new-requests-screen/containers/ApplicationReviewScreen';
 import AdminPartnersScreen from './screens/admin-partners-screen/containers/AdminPartnersScreen';
 import AdminReviewsScreen from './screens/admin-reviews-screen/containers/AdminReviewsScreen';
+import AdminAdoptionListingsScreen from './screens/admin-adoption-listings-screen/containers/AdminAdoptionListingsScreen';
 import PartnerDetailsScreen from './screens/admin-partners-screen/containers/PartnerDetailsScreen';
 import AdminBookingsScreen from './screens/admin-bookings-screen/containers/AdminBookingsScreen';
 import AdminCustomersScreen from './screens/admin-customers-screen/containers/AdminCustomersScreen';
@@ -438,6 +439,11 @@ function AppContent() {
                   <Stack.Screen name="ApplicationReview" component={ApplicationReviewScreen} />
                   <Stack.Screen name="AdminPartners" component={AdminPartnersScreen} />
                   <Stack.Screen name="AdminReviews" component={AdminReviewsScreen} />
+                  {/* Adoption moderation (Community FE-A4); no link until adoption is live. */}
+                  <Stack.Screen
+                    name="AdminAdoptionListings"
+                    component={AdminAdoptionListingsScreen}
+                  />
                   <Stack.Screen name="PartnerDetails" component={PartnerDetailsScreen} />
                   <Stack.Screen name="AdminAddPartner" component={AdminAddPartnerScreen} />
                   <Stack.Screen name="AdminBookings" component={AdminBookingsScreen} />
@@ -557,6 +563,7 @@ const SCREEN_TITLE_KEYS: Record<string, TranslationKey> = {
   AdminNewRequests: 'admin.requestsTitle',
   AdminPartners: 'admin.partners',
   AdminReviews: 'admin.reviewsTitle',
+  AdminAdoptionListings: 'admin.adoptionListingsTitle',
   AdminBookings: 'adminBookings.title',
   AdminCustomers: 'adminCustomers.title',
   AdminPayments: 'adminPayments.title',

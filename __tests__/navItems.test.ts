@@ -210,3 +210,17 @@ describe('a guest pressing an item that needs an account', () => {
     expect(takePendingDeepLink()).toBeNull();
   });
 });
+
+describe('adoption moderation for admins (FE-A4)', () => {
+  const adminGroup = (roles: NavRoles) =>
+    secondaryNavGroups(roles).find((g) => g.group === 'admin')?.items ?? [];
+
+  it('lists Adoption listings after Reviews only while adoption is live', () => {
+    expect(routes(adminGroup(admin))).not.toContain('AdminAdoptionListings');
+
+    mockLiveAreas = ['adoption'];
+    const items = routes(adminGroup(admin));
+    expect(items.indexOf('AdminAdoptionListings')).toBe(items.indexOf('AdminReviews') + 1);
+    expect(routes(visibleNavItems(user))).not.toContain('AdminAdoptionListings');
+  });
+});

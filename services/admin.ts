@@ -221,3 +221,34 @@ export function approveReviews(reviewIds: number[]): Promise<void> {
     context: 'approveReviews',
   });
 }
+
+/**
+ * Approves a Community adoption listing: a Pending or Declined listing that is open and not taken
+ * down becomes public, and its lister is told (adoption-backend.md §6, A3).
+ */
+export function approveAdoptionListing(listingId: number): Promise<void> {
+  return approveAction(
+    `/admin/adoption-listings/${listingId}/approve`,
+    'Failed to approve the listing.',
+    'approveAdoptionListing'
+  );
+}
+
+/**
+ * Declines an adoption listing with a reason of 10–1000 characters. `takeDown: false` asks for
+ * changes (only while the listing has no open request; it stays open and hidden); `true` takes it
+ * down for good, closing it and its open requests. No generic fallback reason: the lister reads
+ * it, so the moderator writes it.
+ */
+export function declineAdoptionListing(
+  listingId: number,
+  reason: string,
+  takeDown: boolean
+): Promise<void> {
+  return apiVoid(`/admin/adoption-listings/${listingId}/decline`, {
+    method: 'POST',
+    body: { reason: reason.trim(), takeDown },
+    fallback: 'Failed to decline the listing.',
+    context: 'declineAdoptionListing',
+  });
+}

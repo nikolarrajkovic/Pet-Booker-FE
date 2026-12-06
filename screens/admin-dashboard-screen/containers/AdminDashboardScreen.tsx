@@ -10,6 +10,9 @@ import ScreenLayout from '../../../components/shared/ScreenLayout';
 import { getAdminOverviewStats, getAdminRevenueByServiceType } from '../../../services/stats';
 import { countServiceProviders, ApprovalStatus } from '../../../services/service-providers';
 import { countReviews } from '../../../services/reviews';
+import { isCommunityLive } from '../../../navigation/communityFeatures';
+import QuickActionTile from '../components/QuickActionTile';
+import { loadAdoptionQueueCount } from '../adoptionQueueCount';
 import { formatMoney } from '../../../services/currency';
 import { getErrorMessage } from '../../../services/http';
 import { useResponsive } from '../../../hooks/useResponsive';
@@ -32,6 +35,8 @@ type AdminMetrics = {
   pendingRequests: number;
   /** Reviews awaiting moderation (quick-action badge). */
   pendingReviews: number;
+  /** Adoption listings awaiting a decision; null while adoption is dark or the count failed. */
+  pendingAdoptionListings: number | null;
   revenueByType: { type: number; label: string; value: number; color: string }[];
 };
 
@@ -44,6 +49,7 @@ const EMPTY_METRICS: AdminMetrics = {
   activePartners: 0,
   pendingRequests: 0,
   pendingReviews: 0,
+  pendingAdoptionListings: null,
   revenueByType: [],
 };
 
@@ -59,21 +65,23 @@ const EMPTY_METRICS: AdminMetrics = {
  * instead of a month/year toggle with computed ±% deltas.
  */
 async function loadAdminMetrics(): Promise<AdminMetrics> {
-  const [overview, byType, pendingProviders, pendingReviews] = await Promise.all([
-    getAdminOverviewStats(),
-    getAdminRevenueByServiceType(),
-    // The quick-action badges deliberately do NOT come from /stats/admin/banner:
-    // its `newRequests`/`newReviews` are recent-activity counts, not moderation
-    // queues (verified live — `newReviews` still counted an already-approved
-    // review, and `newRequests` did not match the pending-application count).
-    // These screens link to the moderation queues, so the badges use the exact
-    // server-side ApprovalStatus filters instead. Counted, not listed: the badge
-    // is one integer, and pulling 200 full records (a review carries its user,
-    // provider and booking includes) to call `.length` also under-reported any
-    // queue longer than the page cap.
-    countServiceProviders({ approvalStatus: ApprovalStatus.Pending }),
-    countReviews({ approvalStatus: ApprovalStatus.Pending }),
-  ]);
+  const [overview, byType, pendingProviders, pendingReviews, pendingAdoptionListings] =
+    await Promise.all([
+      getAdminOverviewStats(),
+      getAdminRevenueByServiceType(),
+      // The quick-action badges deliberately do NOT come from /stats/admin/banner:
+      // its `newRequests`/`newReviews` are recent-activity counts, not moderation
+      // queues (verified live — `newReviews` still counted an already-approved
+      // review, and `newRequests` did not match the pending-application count).
+      // These screens link to the moderation queues, so the badges use the exact
+      // server-side ApprovalStatus filters instead. Counted, not listed: the badge
+      // is one integer, and pulling 200 full records (a review carries its user,
+      // provider and booking includes) to call `.length` also under-reported any
+      // queue longer than the page cap.
+      countServiceProviders({ approvalStatus: ApprovalStatus.Pending }),
+      countReviews({ approvalStatus: ApprovalStatus.Pending }),
+      loadAdoptionQueueCount(),
+    ]);
 
   const revenueByType = byType
     // The endpoint returns a row for every provider type, including empty ones.
@@ -96,6 +104,7 @@ async function loadAdminMetrics(): Promise<AdminMetrics> {
     activePartners: overview.activePartners,
     pendingRequests: pendingProviders,
     pendingReviews,
+    pendingAdoptionListings,
     revenueByType,
   };
 }
@@ -540,6 +549,21 @@ export default function AdminDashboardScreen() {
                   {t('admin.moderateReviews')}
                 </Text>
               </TouchableOpacity>
+              {isCommunityLive('adoption') ? (
+                <QuickActionTile
+                  icon="heart-half-outline"
+                  iconColor="#059669"
+                  iconBg="#ECFDF5"
+                  title={t('admin.adoptionListings')}
+                  subtitle={t('admin.moderateAdoptionListings')}
+                  badge={
+                    metrics.pendingAdoptionListings
+                      ? t('admin.nNew', { n: fmtCount(metrics.pendingAdoptionListings) })
+                      : null
+                  }
+                  onPress={() => navigation.navigate('AdminAdoptionListings')}
+                />
+              ) : null}
               {/* adminBookings.title (finding 41) */}
               <TouchableOpacity
                 accessibilityRole="button"

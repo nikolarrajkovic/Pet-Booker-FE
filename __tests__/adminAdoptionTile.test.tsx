@@ -1,0 +1,69 @@
+import React from 'react';
+import { fireEvent, render, screen } from '@testing-library/react-native';
+import { withProviders } from './test-utils';
+
+/**
+ * The Admin Dashboard's adoption tile (backend docs/community/adoption-frontend.md §6.3.7): its
+ * badge count is asked only while adoption is live and fails soft; the tile shows the badge.
+ */
+
+let mockLive = false;
+jest.mock('../navigation/communityFeatures', () => ({
+  isCommunityLive: (area?: string) => (area ? mockLive && area === 'adoption' : mockLive),
+}));
+const mockSummary = jest.fn(async (): Promise<any> => ({ awaitingModeration: 3 }));
+jest.mock('../services/adoption-listings', () => ({
+  ...jest.requireActual('../services/adoption-listings'),
+  getAdoptionSummary: () => mockSummary(),
+}));
+
+import { loadAdoptionQueueCount } from '../screens/admin-dashboard-screen/adoptionQueueCount';
+import QuickActionTile from '../screens/admin-dashboard-screen/components/QuickActionTile';
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockLive = false;
+});
+
+describe('loadAdoptionQueueCount', () => {
+  it('asks nothing while adoption is dark', async () => {
+    expect(await loadAdoptionQueueCount()).toBeNull();
+    expect(mockSummary).not.toHaveBeenCalled();
+  });
+
+  it('counts the listings awaiting a decision once live', async () => {
+    mockLive = true;
+    expect(await loadAdoptionQueueCount()).toBe(3);
+    mockSummary.mockResolvedValueOnce({ awaitingModeration: null });
+    expect(await loadAdoptionQueueCount()).toBe(0);
+  });
+
+  it('fails soft before the role sync grants the summary', async () => {
+    mockLive = true;
+    mockSummary.mockRejectedValueOnce(new Error('401'));
+    expect(await loadAdoptionQueueCount()).toBeNull();
+  });
+});
+
+describe('QuickActionTile', () => {
+  it('shows its badge in its label and opens on press', () => {
+    const onPress = jest.fn();
+    render(
+      withProviders(
+        <QuickActionTile
+          icon="heart-half-outline"
+          iconColor="#059669"
+          iconBg="#ECFDF5"
+          title="Adoption listings"
+          subtitle="Approve listings before they go public"
+          badge="3 new"
+          onPress={onPress}
+        />
+      )
+    );
+
+    expect(screen.getByText('3 new')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('Adoption listings, 3 new'));
+    expect(onPress).toHaveBeenCalled();
+  });
+});
