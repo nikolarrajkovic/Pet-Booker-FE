@@ -1,0 +1,233 @@
+import React, { useState } from 'react';
+import { Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useNavigation } from '@react-navigation/native';
+import Button from '../../../components/shared/Button';
+import { useLocale } from '../../../context/LocaleContext';
+import { useToast } from '../../../context/ToastContext';
+import { useThemeColors } from '../../../hooks/useThemeColors';
+import { formatShortDate } from '../../../i18n/dates';
+import { linkTo } from '../../../navigation/links';
+import { showAlert } from '../../../services/alert';
+import { parseDateOnly } from '../../../services/date-only';
+import { getErrorMessage } from '../../../services/http';
+import { ApprovalStatus } from '../../../services/service-providers';
+import {
+  AdoptionListingStatus,
+  deleteAdoptionListing,
+  withdrawAdoptionListing,
+  type AdoptionListingDto,
+} from '../../../services/adoption-listings';
+import {
+  AdoptionRequestStatus,
+  completeAdoptionRequest,
+} from '../../../services/adoption-requests';
+import { readyDate } from '../adoptionFormat';
+
+type Tone = 'info' | 'warn' | 'success' | 'muted';
+const TONES: Record<Tone, { bg: string; fg: string; icon: keyof typeof Ionicons.glyphMap }> = {
+  info: { bg: '#EFF6FF', fg: '#1E40AF', icon: 'time-outline' },
+  warn: { bg: '#FEF3C7', fg: '#92400E', icon: 'alert-circle-outline' },
+  success: { bg: '#ECFDF5', fg: '#065F46', icon: 'checkmark-circle-outline' },
+  muted: { bg: '#F3F4F6', fg: '#374151', icon: 'archive-outline' },
+};
+
+const showDate = (value: string | null | undefined) => {
+  const date = parseDateOnly(value?.slice(0, 10));
+  return date ? formatShortDate(date) : '';
+};
+
+/** The banner the lister sees above their own listing: its review and adoption state. */
+export function ownerBanner(
+  t: ReturnType<typeof useLocale>['t'],
+  listing: AdoptionListingDto
+): { tone: Tone; text: string } {
+  const name = listing.name || listing.title;
+  // The banner ends the sentence itself, so a reason's own full stop would double it.
+  const reason = (listing.declineReason ?? '').trim().replace(/[.\s]+$/, '');
+  if (listing.takenDown) return { tone: 'warn', text: t('adoption.bannerTakenDown', { reason }) };
+  if (listing.status === AdoptionListingStatus.Adopted) {
+    return {
+      tone: 'success',
+      text: t('adoption.bannerAdopted', { name, date: showDate(listing.closedAt) }),
+    };
+  }
+  if (listing.status === AdoptionListingStatus.Withdrawn) {
+    return { tone: 'muted', text: t('adoption.bannerWithdrawn') };
+  }
+  if (listing.approvalStatus === ApprovalStatus.Declined) {
+    return { tone: 'warn', text: t('adoption.bannerDeclined', { reason }) };
+  }
+  if (listing.approvalStatus === ApprovalStatus.Pending) {
+    return { tone: 'info', text: t('adoption.bannerPending') };
+  }
+  if (listing.status === AdoptionListingStatus.Reserved) {
+    return {
+      tone: 'info',
+      text: t('adoption.bannerReserved', {
+        requester: listing.acceptedRequest?.requester?.displayName ?? '',
+      }),
+    };
+  }
+  return { tone: 'success', text: t('adoption.bannerLive', { name }) };
+}
+
+/**
+ * The lister's panel on their own listing (backend `docs/community/adoption-frontend.md` §4.1,
+ * §4.2): where it stands, and Edit, See requests, Mark as adopted, Withdraw, Delete and List
+ * again, each offered only where the API would take it.
+ */
+export default function OwnerListingPanel({
+  listing,
+  today,
+  onChanged,
+  onDeleted,
+}: {
+  listing: AdoptionListingDto;
+  today: string;
+  onChanged: (listing?: AdoptionListingDto) => void;
+  onDeleted: () => void;
+}) {
+  const navigation = useNavigation<any>();
+  const { t } = useLocale();
+  const { showError, showSuccess } = useToast();
+  const { subtextColor } = useThemeColors();
+  const [busy, setBusy] = useState(false);
+  const banner = ownerBanner(t, listing);
+  const tone = TONES[banner.tone];
+  const name = listing.name || listing.title;
+
+  const closed =
+    listing.takenDown ||
+    listing.status === AdoptionListingStatus.Adopted ||
+    listing.status === AdoptionListingStatus.Withdrawn;
+  const open = !closed;
+  const accepted =
+    listing.acceptedRequest?.status === AdoptionRequestStatus.Accepted
+      ? listing.acceptedRequest
+      : null;
+  const ready = readyDate(listing);
+  const notReadyYet = !!ready && ready > today;
+  const requests = listing.openRequestCount ?? 0;
+  const canDelete =
+    listing.status !== AdoptionListingStatus.Adopted && !listing.takenDown && requests === 0;
+
+  const run = async (action: () => Promise<unknown>, done: string, after?: () => void) => {
+    setBusy(true);
+    try {
+      const result = await action();
+      showSuccess(done);
+      if (after) after();
+      else onChanged((result as AdoptionListingDto | undefined) ?? undefined);
+    } catch (error) {
+      showError(getErrorMessage(error, t('adoption.actionFailed')));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confirm = (title: string, message: string, label: string, onYes: () => void) =>
+    showAlert(title, message, [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: label, style: 'destructive', onPress: onYes },
+    ]);
+
+  const markAdopted = () =>
+    accepted &&
+    confirm(
+      t('adoption.markAdoptedTitle'),
+      t('adoption.markAdoptedMsg', { name, requester: accepted.requester?.displayName ?? '' }),
+      t('adoption.markAdopted'),
+      () =>
+        run(
+          () => completeAdoptionRequest(accepted.id),
+          t('adoption.completedToast'),
+          () => onChanged()
+        )
+    );
+  const withdraw = () =>
+    confirm(
+      t('adoption.withdrawListingTitle'),
+      t('adoption.withdrawListingMsg', { name }),
+      t('adoption.withdrawListing'),
+      () => run(() => withdrawAdoptionListing(listing.id), t('adoption.withdrawnToast'))
+    );
+  const remove = () =>
+    confirm(
+      t('adoption.deleteListingTitle'),
+      t('adoption.deleteListingMsg'),
+      t('adoption.deleteListing'),
+      () => run(() => deleteAdoptionListing(listing.id), t('adoption.deletedToast'), onDeleted)
+    );
+
+  return (
+    <View style={{ gap: 10 }} testID="owner-listing-panel">
+      <View
+        accessibilityLiveRegion="polite"
+        style={{ flexDirection: 'row', padding: 12, borderRadius: 12, backgroundColor: tone.bg }}>
+        <Ionicons name={tone.icon} size={18} color={tone.fg} />
+        <Text style={{ flex: 1, marginLeft: 8, fontSize: 13, color: tone.fg }}>{banner.text}</Text>
+      </View>
+
+      {open ? (
+        <Button
+          text={t('adoption.edit')}
+          variant="outline"
+          disabled={busy}
+          {...linkTo(navigation, 'EditAdoptionListing', { listingId: listing.id, listing })}
+        />
+      ) : null}
+      {open && requests > 0 ? (
+        <Button
+          text={t('adoption.seeRequests', { n: requests })}
+          variant="outline"
+          disabled={busy}
+          {...linkTo(navigation, 'MyAdoptions')}
+        />
+      ) : null}
+      {open && accepted ? (
+        <View>
+          <Button
+            text={t('adoption.markAdopted')}
+            disabled={busy || notReadyYet}
+            onPress={markAdopted}
+          />
+          {notReadyYet ? (
+            <Text className={`mt-1 text-xs ${subtextColor}`}>
+              {t('adoption.completeBlockedNotReady', { name, date: showDate(ready) })}
+            </Text>
+          ) : null}
+          <Text
+            accessibilityRole="link"
+            onPress={() => navigation.navigate('AdoptionRequestDetail', { requestId: accepted.id })}
+            className="mt-2 text-sm font-semibold text-brand-600">
+            {t('adoption.openAcceptedRequest')}
+          </Text>
+        </View>
+      ) : null}
+      {open ? (
+        <Button
+          text={t('adoption.withdrawListing')}
+          variant="ghost"
+          disabled={busy}
+          onPress={withdraw}
+        />
+      ) : null}
+      {canDelete ? (
+        <Button
+          text={t('adoption.deleteListing')}
+          variant="ghost"
+          disabled={busy}
+          onPress={remove}
+        />
+      ) : null}
+      {closed ? (
+        <Button
+          text={t('adoption.listAgain')}
+          disabled={busy}
+          {...linkTo(navigation, 'CreateAdoptionListing', { fromListingId: listing.id })}
+        />
+      ) : null}
+    </View>
+  );
+}

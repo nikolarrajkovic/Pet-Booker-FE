@@ -232,6 +232,20 @@ export const linking: LinkingOptions<ReactNavigation.RootParamList> = {
       // mine, requests) win over :listingId; the listing rides along as a head start and stays
       // out of the address.
       AdoptionList: 'community/adoption',
+      // The listing form (FE-A3), signed in only. `fromPetId` starts from one of the member's
+      // pets, `fromListingId` is "List again"; both are ids, so they survive a reload.
+      CreateAdoptionListing: {
+        path: 'community/adoption/new',
+        parse: { fromPetId: Number, fromListingId: Number },
+      },
+      EditAdoptionListing: {
+        path: 'community/adoption/:listingId/edit',
+        parse: { listingId: Number },
+        stringify: {
+          listingId: (id: number | string) => String(id),
+          listing: () => 'undefined',
+        },
+      },
       AdoptionListingDetail: {
         path: 'community/adoption/:listingId',
         parse: { listingId: Number },

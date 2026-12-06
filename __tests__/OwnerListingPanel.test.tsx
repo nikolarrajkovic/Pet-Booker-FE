@@ -1,0 +1,201 @@
+import React from 'react';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { withProviders } from './test-utils';
+import { listingFixture } from './adoptionFixtures';
+import { AdoptionListingStatus } from '../services/adoption-listings';
+import { AdoptionRequestStatus } from '../services/adoption-requests';
+
+/**
+ * The lister's panel on their own listing (backend docs/community/adoption-frontend.md §4.1, §4.2):
+ * the banner for each state, and only the actions the API would take.
+ */
+
+jest.mock('../context/LocaleContext', () => {
+  const { translate } = jest.requireActual('../i18n');
+  const value = {
+    t: (key: string, params?: Record<string, unknown>) => translate('en', key, params),
+    language: 'en',
+  };
+  return { useLocale: () => value };
+});
+const mockShowError = jest.fn();
+const mockShowSuccess = jest.fn();
+jest.mock('../context/ToastContext', () => ({
+  useToast: () => ({
+    showError: mockShowError,
+    showSuccess: mockShowSuccess,
+    showToast: jest.fn(),
+  }),
+}));
+
+type AlertButton = { text: string; style?: string; onPress?: () => unknown };
+const mockAlert = jest.fn((..._a: unknown[]) => undefined);
+jest.mock('../services/alert', () => ({ showAlert: (...a: unknown[]) => mockAlert(...a) }));
+const pressAlertButton = async (text: string) => {
+  const buttons = mockAlert.mock.calls.at(-1)![2] as AlertButton[];
+  await act(async () => {
+    await buttons.find((b) => b.text === text)!.onPress!();
+  });
+};
+
+const mockNavigate = jest.fn();
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
+  useNavigation: () => ({ navigate: mockNavigate }),
+}));
+
+const mockWithdraw = jest.fn(async (id: number) => listingFixture({ id, status: 3 }));
+const mockDelete = jest.fn(async (_id: number) => undefined);
+const mockComplete = jest.fn(async (_id: number) => ({}));
+jest.mock('../services/adoption-listings', () => ({
+  ...jest.requireActual('../services/adoption-listings'),
+  withdrawAdoptionListing: (id: number) => mockWithdraw(id),
+  deleteAdoptionListing: (id: number) => mockDelete(id),
+}));
+jest.mock('../services/adoption-requests', () => ({
+  ...jest.requireActual('../services/adoption-requests'),
+  completeAdoptionRequest: (id: number) => mockComplete(id),
+}));
+
+import OwnerListingPanel from '../screens/adoption-screen/components/OwnerListingPanel';
+
+const TODAY = '2026-12-06';
+const onChanged = jest.fn();
+const onDeleted = jest.fn();
+const renderPanel = (over: Parameters<typeof listingFixture>[0] = {}) =>
+  render(
+    withProviders(
+      <OwnerListingPanel
+        listing={listingFixture({ isMine: true, openRequestCount: 0, ...over })}
+        today={TODAY}
+        onChanged={onChanged}
+        onDeleted={onDeleted}
+      />
+    )
+  );
+
+const reserved = (over: Parameters<typeof listingFixture>[0] = {}) =>
+  renderPanel({
+    status: AdoptionListingStatus.Reserved,
+    openRequestCount: 1,
+    acceptedRequest: {
+      id: 55,
+      status: AdoptionRequestStatus.Accepted,
+      decidedAt: '2026-12-02T10:00:00Z',
+      requester: { id: 9, displayName: 'Marko J.', avatarUrl: null },
+    },
+    ...over,
+  });
+
+beforeEach(() => jest.clearAllMocks());
+
+it('says a live listing is live, and offers Edit, Withdraw and Delete', () => {
+  renderPanel();
+
+  expect(screen.getByText('Live: people can ask to adopt Mila.')).toBeTruthy();
+  expect(screen.getByText('Edit')).toBeTruthy();
+  expect(screen.getByText('Withdraw')).toBeTruthy();
+  expect(screen.getByText('Delete')).toBeTruthy();
+  expect(screen.queryByText('Mark as adopted')).toBeNull();
+  expect(screen.queryByText('List again')).toBeNull();
+});
+
+it('names why a moderator declined it', () => {
+  renderPanel({ approvalStatus: 2, declineReason: 'Asks for a fee.' });
+
+  // The reason's own full stop isn't doubled.
+  expect(
+    screen.getByText(
+      'A moderator declined this listing: Asks for a fee. Edit it and save to send it for review again.'
+    )
+  ).toBeTruthy();
+});
+
+it('keeps a reason that ends in a letter whole', () => {
+  renderPanel({ takenDown: true, approvalStatus: 2, declineReason: 'Sells animals' });
+
+  expect(screen.getByText(/took this listing down: Sells animals\. It stays closed/)).toBeTruthy();
+});
+
+it('withdraws after a confirmation', async () => {
+  renderPanel();
+
+  fireEvent.press(screen.getByText('Withdraw'));
+  expect(mockAlert).toHaveBeenCalledWith(
+    'Withdraw this listing?',
+    expect.stringContaining('Mila leaves the list'),
+    expect.any(Array)
+  );
+  await pressAlertButton('Withdraw');
+
+  expect(mockWithdraw).toHaveBeenCalledWith(12);
+  expect(mockShowSuccess).toHaveBeenCalledWith('Listing withdrawn');
+  expect(onChanged).toHaveBeenCalled();
+});
+
+it('deletes after a confirmation and leaves the page', async () => {
+  renderPanel();
+
+  fireEvent.press(screen.getByText('Delete'));
+  await pressAlertButton('Delete');
+
+  expect(mockDelete).toHaveBeenCalledWith(12);
+  expect(onDeleted).toHaveBeenCalled();
+});
+
+it('does not offer Delete while people wait for an answer', () => {
+  renderPanel({ openRequestCount: 2 });
+
+  expect(screen.queryByText('Delete')).toBeNull();
+  expect(screen.getByText('See requests (2)')).toBeTruthy();
+});
+
+it('marks a reserved animal adopted, completing the accepted request', async () => {
+  reserved();
+
+  expect(screen.getByText('Reserved for Marko J. — new requests are paused.')).toBeTruthy();
+  fireEvent.press(screen.getByText('Mark as adopted'));
+  expect(mockAlert.mock.calls.at(-1)![1]).toContain('Mila is marked as adopted by Marko J.');
+  await pressAlertButton('Mark as adopted');
+
+  expect(mockComplete).toHaveBeenCalledWith(55);
+  expect(mockShowSuccess).toHaveBeenCalledWith('Marked as adopted');
+});
+
+it('holds Mark as adopted until the animal may leave', () => {
+  reserved({ availableFrom: '2027-01-15' });
+
+  expect(screen.getByText(/Mila can go to a new home from Jan 15, 2027/)).toBeTruthy();
+  fireEvent.press(screen.getByText('Mark as adopted'));
+  expect(mockAlert).not.toHaveBeenCalled();
+});
+
+it('offers List again, and nothing else, once it is closed', () => {
+  renderPanel({ status: AdoptionListingStatus.Adopted, closedAt: '2026-12-04T10:00:00Z' });
+
+  expect(screen.getByText('Mila found a home on Dec 4, 2026.')).toBeTruthy();
+  expect(screen.queryByText('Edit')).toBeNull();
+  expect(screen.queryByText('Withdraw')).toBeNull();
+  expect(screen.queryByText('Delete')).toBeNull();
+  fireEvent.press(screen.getByText('List again'));
+  expect(mockNavigate).toHaveBeenCalledWith('CreateAdoptionListing', { fromListingId: 12 });
+});
+
+it('shows a taken-down listing as closed for good', () => {
+  renderPanel({ takenDown: true, approvalStatus: 2, declineReason: 'Sale' });
+
+  expect(screen.getByText(/Moderators took this listing down: Sale/)).toBeTruthy();
+  expect(screen.queryByText('Edit')).toBeNull();
+  expect(screen.queryByText('Delete')).toBeNull();
+});
+
+it('says what went wrong when an action fails', async () => {
+  mockWithdraw.mockRejectedValueOnce(new Error('Network down'));
+  renderPanel();
+
+  fireEvent.press(screen.getByText('Withdraw'));
+  await pressAlertButton('Withdraw');
+
+  expect(mockShowError).toHaveBeenCalled();
+  expect(onChanged).not.toHaveBeenCalled();
+});
