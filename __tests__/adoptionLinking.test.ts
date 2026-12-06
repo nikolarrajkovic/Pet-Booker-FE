@@ -64,3 +64,8 @@ it('signs a guest in before the listing form', () => {
   expect(isGuestPath('community/adoption/new')).toBe(false);
   expect(isGuestPath('community/adoption/12/edit')).toBe(false);
 });
+
+it('opens the admin queue at admin/adoption-listings, never as a guest', () => {
+  expect(leaf('admin/adoption-listings').name).toBe('AdminAdoptionListings');
+  expect(isGuestPath('admin/adoption-listings')).toBe(false);
+});

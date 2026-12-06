@@ -196,6 +196,7 @@ export const linking: LinkingOptions<ReactNavigation.RootParamList> = {
       AdminNewRequests: 'admin/requests',
       AdminPartners: 'admin/partners',
       AdminReviews: 'admin/reviews',
+      AdminAdoptionListings: 'admin/adoption-listings',
       AdminAddPartner: 'admin/partners/new',
       // A partner's admin page has its own address (finding 41); the list row rides along as a
       // head start and stays out of the URL.

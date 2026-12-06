@@ -301,6 +301,22 @@ Needs BE-1 on the stack. Sign in as a member with a pet and an address.
 | 7f.13 | A sixth active listing / a member under 18 / another member's edit URL | "You already have 5 active listings…" / "You must be 18 or older…" / "You can only edit your own listings." |
 | 7f.14 | 360, 390, 820, 1280 px; both themes; sr and ru                         | One column; chips wrap; the photo strip scrolls; nothing clipped                                            |
 
+## 7g. Adoption: moderating listings (Community)
+
+Needs BE-1 on the stack, AuthApi restarted after it (role sync), and the admin login.
+
+| #    | Step                                    | Expected                                                                                                     |
+| ---- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 7g.1 | Open `/admin/adoption-listings`         | Pending tab, oldest first; each row's flags, lister, city, date; photos load though the listing isn't public |
+| 7g.2 | Approve a listing                       | "Listing approved"; the row leaves Pending; the lister is notified; the listing is in the public list        |
+| 7g.3 | Decline with "Too short"                | "Write at least 10 characters."; nothing sent                                                                |
+| 7g.4 | Decline with a reason, Take down off    | "Listing declined"; the lister sees the reason and can edit and resubmit                                     |
+| 7g.5 | Decline an already declined listing     | "Take down" ticked and disabled; the button reads Take down; the listing closes for good                     |
+| 7g.6 | Flagged only                            | Open listings with a flag, approved ones included, each with its status; Approve only on Pending/Declined    |
+| 7g.7 | Open a listing as admin                 | The Moderation panel: state, flags, Approve / Decline; a taken-down one shows its date and no buttons        |
+| 7g.8 | Dashboard, adoption live / dark         | The Adoption listings tile with "{n} new" / no tile                                                          |
+| 7g.9 | 390 and 1440 px, both themes, sr and ru | Cards on the phone, rows on the web; the dialog fits; nothing clipped                                        |
+
 ## 7d. The adoption agreement (Community)
 
 Opens by URL while adoption is dark. Until a lawyer-approved version ships (BE-AG3), the API publishes nothing.
