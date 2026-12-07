@@ -30,6 +30,7 @@ import {
 } from '../../../services/notifications';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import DeleteAccountModal from '../components/DeleteAccountModal';
+import { isCommunityLive } from '../../../navigation/communityFeatures';
 import { deleteAccount } from '../../../services/auth';
 
 export default function SettingsScreen() {
@@ -46,6 +47,10 @@ export default function SettingsScreen() {
   // refuses both, so the option is not offered to them.
   const canDeleteAccount = !!currentUser && !isAdmin && !isProviderProfile;
   const canPay = !!currentUser && !isProviderProfile;
+  const showBlocked =
+    !!currentUser &&
+    !isProviderProfile &&
+    (isCommunityLive('adoption') || isCommunityLive('forum'));
 
   const handleDeleteAccount = async (password: string) => {
     setIsDeleting(true);
@@ -192,6 +197,24 @@ export default function SettingsScreen() {
             </View>
             <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
           </TouchableOpacity>
+          {/* Community blocks: a member's own, so not on a business login; shown once adoption or
+              the forum is live (forum.md §6.1). */}
+          {showBlocked ? (
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => (navigation as any).navigate('BlockedUsers')}
+              className={`flex-row items-center p-4 ${canPay ? divider : ''}`}>
+              <View className="mr-4 h-12 w-12 items-center justify-center rounded-xl bg-gray-100">
+                <Ionicons name="ban" size={24} color="#6B7280" />
+              </View>
+              <View className="flex-1">
+                <Text className={`text-base font-semibold ${textColor}`}>
+                  {t('settings.blockedUsers')}
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
+            </TouchableOpacity>
+          ) : null}
           {/* The cards bookings are paid with — a customer's, so not on a managed partner login. */}
           {canPay ? (
             <TouchableOpacity

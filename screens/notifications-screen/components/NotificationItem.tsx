@@ -108,6 +108,7 @@ const VISUAL_BY_NAME: Record<
   BookingChangedBySupport: { icon: 'shield-checkmark-outline', accent: 'info' },
   // Community: something on a pet's health record is due in a week.
   HealthRecordDueSoon: { icon: 'medkit-outline', accent: 'warning' },
+  ContentReportOverdue: { icon: 'flag-outline', accent: 'warning' },
 };
 
 const VISUAL_BY_TYPE = new Map<number, Visual>(

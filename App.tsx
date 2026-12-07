@@ -74,6 +74,7 @@ import AdminDashboardScreen from './screens/admin-dashboard-screen/containers/Ad
 import AdminNewRequestsScreen from './screens/admin-new-requests-screen/containers/AdminNewRequestsScreen';
 import ApplicationReviewScreen from './screens/admin-new-requests-screen/containers/ApplicationReviewScreen';
 import AdminPartnersScreen from './screens/admin-partners-screen/containers/AdminPartnersScreen';
+import BlockedUsersScreen from './screens/blocked-users-screen/containers/BlockedUsersScreen';
 import AdminReviewsScreen from './screens/admin-reviews-screen/containers/AdminReviewsScreen';
 import AdminAdoptionListingsScreen from './screens/admin-adoption-listings-screen/containers/AdminAdoptionListingsScreen';
 import PartnerDetailsScreen from './screens/admin-partners-screen/containers/PartnerDetailsScreen';
@@ -365,6 +366,8 @@ function AppContent() {
                     options={{ animation: 'slide_from_bottom' }}
                   />
                   <Stack.Screen name="Settings" component={SettingsScreen} />
+                  {/* Community moderation (FE-M1): reached from Settings once adoption or the forum is live. */}
+                  <Stack.Screen name="BlockedUsers" component={BlockedUsersScreen} />
                   <Stack.Screen name="Legal" component={LegalScreen} />
                   <Stack.Screen name="AdoptionAgreement" component={AdoptionAgreementScreen} />
                   <Stack.Screen name="AdoptionList" component={AdoptionListScreen} />
@@ -563,6 +566,7 @@ const SCREEN_TITLE_KEYS: Record<string, TranslationKey> = {
   AdminNewRequests: 'admin.requestsTitle',
   AdminPartners: 'admin.partners',
   AdminReviews: 'admin.reviewsTitle',
+  BlockedUsers: 'community.blockedTitle',
   AdminAdoptionListings: 'admin.adoptionListingsTitle',
   AdminBookings: 'adminBookings.title',
   AdminCustomers: 'adminCustomers.title',

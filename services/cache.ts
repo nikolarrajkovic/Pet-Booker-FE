@@ -236,6 +236,11 @@ const RESOURCE_FANOUT: Record<string, string[]> = {
   'adoption-requests': ['adoption-listings'],
   // Withdrawing or taking down a listing closes its open requests.
   'adoption-listings': ['adoption-requests'],
+  // A block takes the member's posts and listings out of the blocker's lists (forum.md §4.5);
+  // FE-A7 adds adoption requests, which a block closes.
+  'user-blocks': ['forum-topics', 'forum-replies', 'adoption-listings'],
+  // A decision on a report can hide a post, decline a listing or close a request.
+  'content-reports': ['forum-topics', 'forum-replies', 'adoption-listings', 'adoption-requests'],
 };
 
 /**

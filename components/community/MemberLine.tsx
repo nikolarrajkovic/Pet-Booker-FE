@@ -22,7 +22,10 @@ type Props = {
 export default function MemberLine({ member, caption, size = 36 }: Props) {
   const { t } = useLocale();
   const { textColor, subtextColor, isDarkMode } = useThemeColors();
-  const name = member?.displayName ?? t('community.deletedMember');
+  // A closed account reads "Deleted member"; a member with no name yet, "Member".
+  const name = member
+    ? member.displayName.trim() || t('community.member')
+    : t('community.deletedMember');
 
   return (
     <View className="flex-row items-center">

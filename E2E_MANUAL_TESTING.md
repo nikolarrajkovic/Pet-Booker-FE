@@ -317,6 +317,21 @@ Needs BE-1 on the stack, AuthApi restarted after it (role sync), and the admin l
 | 7g.8 | Dashboard, adoption live / dark         | The Adoption listings tile with "{n} new" / no tile                                                          |
 | 7g.9 | 390 and 1440 px, both themes, sr and ru | Cards on the phone, rows on the web; the dialog fits; nothing clipped                                        |
 
+## 7h. Community moderation: report, block, guidelines (Community)
+
+Needs BE-M1 and BE-M2 on the stack, AuthApi restarted after them, and a member login. Report and Block buttons arrive with FE-A7 and FE-F1; until then the pieces are checked where they are placed.
+
+| #    | Step                                                                  | Expected                                                                            |
+| ---- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| 7h.1 | Settings → Privacy & Security, adoption or the forum live / both dark | "Blocked members" / no row; never on a business login                               |
+| 7h.2 | Open Blocked members with no blocks                                   | "You haven't blocked anyone." and the hint                                          |
+| 7h.3 | Block a member (from FE-A7 / FE-F1), then open Blocked members        | The member, "Blocked {date}"; Unblock asks, then removes the row                    |
+| 7h.4 | Report: send with no reason, then "Something else" without details    | Nothing sent; "To continue: …"                                                      |
+| 7h.5 | Report before BE-5 / BE-F1                                            | "This content can't be reported." and the dialog stays open                         |
+| 7h.6 | First post by a member who never accepted the guidelines              | The guidelines; Close stops the post; I accept records version 2026-12-01 and posts |
+| 7h.7 | `GET /api/community-guidelines` after accepting                       | `acceptedVersion` = the app's version, `mustAccept` false                           |
+| 7h.8 | 360 and 1440 px, both themes, sr and ru                               | The dialog and modal fit and scroll; reasons one per row                            |
+
 ## 7d. The adoption agreement (Community)
 
 Opens by URL while adoption is dark. Until a lawyer-approved version ships (BE-AG3), the API publishes nothing.
