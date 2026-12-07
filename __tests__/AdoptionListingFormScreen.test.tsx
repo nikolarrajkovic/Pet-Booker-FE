@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { describeBothLayouts, setPlatform } from './test-utils';
 import { clearCache } from '../services/cache';
+import { ApiError } from '../services/http';
 import { listingFixture } from './adoptionFixtures';
 import { AdoptionListingStatus, type AdoptionListingDto } from '../services/adoption-listings';
 
@@ -102,6 +103,17 @@ jest.mock('../components/shared/PrivateImage', () => {
   return { __esModule: true, default: () => <Text>private-image</Text> };
 });
 
+let mockGuidelinesOk = true;
+const mockEnsureAccepted = jest.fn(async () => mockGuidelinesOk);
+jest.mock('../hooks/useCommunityGuidelinesGate', () => ({
+  useCommunityGuidelinesGate: () => ({
+    ensureAccepted: mockEnsureAccepted,
+    reopen: jest.fn(async () => true),
+    modal: null,
+    mustAccept: false,
+  }),
+}));
+
 import AdoptionListingFormScreen from '../screens/adoption-screen/containers/AdoptionListingFormScreen';
 
 beforeEach(() => {
@@ -112,6 +124,7 @@ beforeEach(() => {
   mockListing = listingFixture({ isMine: true, openRequestCount: 0 });
   mockSummary = { activeListings: 1, maxOpenListings: 5 };
   mockDateOfBirth = '1990-05-01';
+  mockGuidelinesOk = true;
 });
 
 afterEach(() => setPlatform('web'));
@@ -222,5 +235,40 @@ describeBothLayouts('AdoptionListingFormScreen', ({ renderScreen }) => {
     renderScreen(<AdoptionListingFormScreen />);
 
     expect(await screen.findByText(/Adoption needs a personal account/)).toBeTruthy();
+  });
+  // ── The guidelines gate and the content filter (FE-A7) ────────────────────────────────
+  it('saves nothing until the member accepts the guidelines', async () => {
+    mockGuidelinesOk = false;
+    edit();
+    renderScreen(<AdoptionListingFormScreen />);
+
+    fireEvent.press(await screen.findByText('Save changes'));
+    await waitFor(() => expect(mockEnsureAccepted).toHaveBeenCalled());
+    expect(mockUpdate).not.toHaveBeenCalled();
+  });
+
+  it("puts the content filter's answer under the field it names", async () => {
+    mockUpdate.mockRejectedValueOnce(
+      new ApiError(
+        'Validation failed.',
+        422,
+        undefined,
+        ['Community_ObjectionableContent'],
+        [
+          {
+            field: 'Listing.Description',
+            code: 'Community_ObjectionableContent',
+            message: 'This text breaks the community guidelines.',
+          },
+        ]
+      )
+    );
+    edit();
+    renderScreen(<AdoptionListingFormScreen />);
+
+    fireEvent.press(await screen.findByText('Save changes'));
+    expect(
+      (await screen.findAllByText('This text breaks the community guidelines.')).length
+    ).toBeGreaterThan(0);
   });
 });

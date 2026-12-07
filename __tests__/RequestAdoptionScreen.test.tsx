@@ -102,6 +102,18 @@ jest.mock('../components/shared/PrivateImage', () => {
   return { __esModule: true, default: () => <Text>private-image</Text> };
 });
 
+let mockGuidelinesOk = true;
+const mockEnsureAccepted = jest.fn(async () => mockGuidelinesOk);
+const mockReopen = jest.fn(async () => true);
+jest.mock('../hooks/useCommunityGuidelinesGate', () => ({
+  useCommunityGuidelinesGate: () => ({
+    ensureAccepted: mockEnsureAccepted,
+    reopen: mockReopen,
+    modal: null,
+    mustAccept: false,
+  }),
+}));
+
 import RequestAdoptionScreen from '../screens/adoption-screen/containers/RequestAdoptionScreen';
 
 beforeEach(() => {
@@ -111,6 +123,7 @@ beforeEach(() => {
   mockSummary = { sentOpenTowardCap: 0, maxOpenRequests: 5 };
   mockPublished = false;
   mockAgreementCalls = 0;
+  mockGuidelinesOk = true;
 });
 afterEach(() => setPlatform('web'));
 
@@ -277,5 +290,65 @@ describeBothLayouts('RequestAdoptionScreen', ({ renderScreen }) => {
 
     expect(await screen.findByText(/as many open adoption requests as allowed/)).toBeTruthy();
     expect(screen.queryByText('Send request')).toBeNull();
+  });
+  // ── The guidelines gate and the server's field rules (FE-A7) ───────────────────────────
+  it('sends nothing until the member accepts the guidelines', async () => {
+    mockGuidelinesOk = false;
+    renderScreen(<RequestAdoptionScreen />);
+    await screen.findByDisplayValue('Niš');
+    fillForm();
+
+    await act(async () => {
+      fireEvent.press(screen.getByText('Send request'));
+    });
+    expect(mockEnsureAccepted).toHaveBeenCalled();
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it("puts the server's contact rule under the message", async () => {
+    mockCreate.mockRejectedValueOnce(
+      new ApiError(
+        'Validation failed.',
+        422,
+        undefined,
+        ['Adoption_ContactInMessage'],
+        [
+          {
+            field: 'Request.Message',
+            code: 'Adoption_ContactInMessage',
+            message: "Don't put contact details or links in your request.",
+          },
+        ]
+      )
+    );
+    renderScreen(<RequestAdoptionScreen />);
+    await screen.findByDisplayValue('Niš');
+    fillForm();
+
+    await act(async () => {
+      fireEvent.press(screen.getByText('Send request'));
+    });
+    expect(
+      screen.getAllByText("Don't put contact details or links in your request.").length
+    ).toBeGreaterThan(0);
+    // Editing the message clears it.
+    fireEvent.changeText(screen.getByLabelText('Message to the giver'), MESSAGE + ' Hvala!');
+    expect(screen.queryByText("Don't put contact details or links in your request.")).toBeNull();
+  });
+
+  it('shows the guidelines again when the server says they were not accepted', async () => {
+    mockCreate.mockRejectedValueOnce(
+      new ApiError('Accept the guidelines first.', 422, undefined, [
+        'Community_GuidelinesNotAccepted',
+      ])
+    );
+    renderScreen(<RequestAdoptionScreen />);
+    await screen.findByDisplayValue('Niš');
+    fillForm();
+
+    await act(async () => {
+      fireEvent.press(screen.getByText('Send request'));
+    });
+    expect(mockReopen).toHaveBeenCalled();
   });
 });

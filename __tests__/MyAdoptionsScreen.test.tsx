@@ -129,6 +129,28 @@ jest.mock('../components/shared/PrivateImage', () => {
   return { __esModule: true, default: () => <Text>private-image</Text> };
 });
 
+const mockBlock = jest.fn(async (_member: { id: number; displayName: string }) => true);
+jest.mock('../hooks/useBlockUser', () => ({ useBlockUser: () => mockBlock }));
+
+// The web dropdown measures its anchor before it draws, which never happens under Jest: list the
+// options inline instead.
+jest.mock('../components/shared/SelectMenu', () => {
+  const { Pressable, Text, View } = require('react-native');
+  return {
+    __esModule: true,
+    default: ({ visible, options }: any) =>
+      visible ? (
+        <View>
+          {options.map((o: any) => (
+            <Pressable key={o.key} onPress={o.onSelect}>
+              <Text>{o.label}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null,
+  };
+});
+
 import MyAdoptionsScreen from '../screens/adoption-screen/containers/MyAdoptionsScreen';
 
 beforeEach(() => {
@@ -277,5 +299,16 @@ describeBothLayouts('MyAdoptionsScreen', ({ renderScreen }) => {
     mockRequests = [];
     renderScreen(<MyAdoptionsScreen />);
     expect(await screen.findByText("You haven't asked to adopt yet.")).toBeTruthy();
+  });
+  it('reports or blocks the other side from a card, and reloads after a block', async () => {
+    mockParams = { tab: 'received' };
+    renderScreen(<MyAdoptionsScreen />);
+    await screen.findByText('Marko J.');
+    const before = mockRequestQueries.length;
+
+    fireEvent.press(screen.getByLabelText('More actions'));
+    fireEvent.press(screen.getByText('Block Marko J.'));
+    await waitFor(() => expect(mockBlock).toHaveBeenCalled());
+    await waitFor(() => expect(mockRequestQueries.length).toBeGreaterThan(before));
   });
 });

@@ -69,6 +69,16 @@ export function useCommunityGuidelinesGate() {
     return true;
   }, [enabled, status.data, userId]);
 
+  // The server refused a post for want of an acceptance (`Community_GuidelinesNotAccepted`): ask
+  // again, whatever the cached status says.
+  const reopen = useCallback(
+    () =>
+      enabled
+        ? new Promise<boolean>((resolve) => setPrompt({ kind: 'required', resolve }))
+        : Promise.resolve(true),
+    [enabled]
+  );
+
   const close = () => {
     const p = promptRef.current;
     setPrompt(null);
@@ -107,5 +117,5 @@ export function useCommunityGuidelinesGate() {
     />
   );
 
-  return { ensureAccepted, modal, mustAccept: !!status.data?.mustAccept };
+  return { ensureAccepted, reopen, modal, mustAccept: !!status.data?.mustAccept };
 }

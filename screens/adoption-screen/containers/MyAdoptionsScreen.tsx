@@ -36,6 +36,7 @@ import OwnerListingCard from '../components/OwnerListingCard';
 import { isOpenRequest } from '../requestActions';
 import { useAdoptionCounts } from '../useAdoptionCounts';
 import { useRequestActions } from '../useRequestActions';
+import { useAdoptionReportBlock } from '../useAdoptionReportBlock';
 
 export type MyAdoptionsTab = 'listings' | 'received' | 'sent';
 const TAB_KEYS: readonly MyAdoptionsTab[] = ['listings', 'received', 'sent'];
@@ -142,6 +143,9 @@ export default function MyAdoptionsScreen() {
     onStale: () => requests.reload(),
   });
 
+  // A block closes the open requests between the two members: re-read the list (FE-A7).
+  const moderation = useAdoptionReportBlock({ onBlocked: () => requests.reload() });
+
   const setTab = (next: MyAdoptionsTab) =>
     navigation.setParams({
       tab: next,
@@ -243,6 +247,13 @@ export default function MyAdoptionsScreen() {
             request={request}
             role={tab === 'sent' ? 'requester' : 'lister'}
             actions={actions}
+            contentActions={(() => {
+              const other = tab === 'sent' ? request.adoptionListing.listedBy : request.requester;
+              return [
+                moderation.reportRequest(request.id, other),
+                ...moderation.blockMember(other),
+              ];
+            })()}
           />
         ));
 
@@ -299,6 +310,7 @@ export default function MyAdoptionsScreen() {
         )}
       </ScrollView>
       {actions.dialogs}
+      {moderation.dialog}
     </ScreenLayout>
   );
 }

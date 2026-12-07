@@ -2491,6 +2491,8 @@ const en = {
     adoptionAcceptedOne: '{n} accepted request: see the contact',
     adoptionAcceptedFew: '{n} accepted requests: see the contacts',
     adoptionAccepted: '{n} accepted requests: see the contacts',
+    // FE-A7: the actions menu.
+    moreActions: 'More actions',
   },
   adoption: {
     title: 'Adoption',
@@ -2857,6 +2859,11 @@ const en = {
     petRemoved: '{name} was removed from your pets.',
     petHasOpenListing:
       "{name} has an open adoption listing. Deleting the pet doesn't close it: withdraw the listing too.",
+    // FE-A7: report and block on adoption.
+    reportListing: 'Report listing',
+    reportRequest: 'Report this request',
+    blockMember: 'Block {name}',
+    report: 'Report',
   },
   agreement: {
     title: 'Responsible Adoption Agreement',

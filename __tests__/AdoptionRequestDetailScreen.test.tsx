@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, fireEvent, screen } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { describeBothLayouts, setPlatform } from './test-utils';
 import { clearCache } from '../services/cache';
 import { listingFixture, requestFixture } from './adoptionFixtures';
@@ -96,6 +96,9 @@ jest.mock('../components/shared/PrivateImage', () => {
   const { Text } = require('react-native');
   return { __esModule: true, default: () => <Text>private-image</Text> };
 });
+
+const mockBlock = jest.fn(async (_member: { id: number; displayName: string }) => true);
+jest.mock('../hooks/useBlockUser', () => ({ useBlockUser: () => mockBlock }));
 
 import AdoptionRequestDetailScreen from '../screens/adoption-screen/containers/AdoptionRequestDetailScreen';
 
@@ -273,5 +276,53 @@ describeBothLayouts('AdoptionRequestDetailScreen', ({ renderScreen }) => {
     expect(await screen.findByText('Adoption request')).toBeTruthy();
     expect(screen.queryByText('Accept')).toBeNull();
     expect(screen.queryByText('Withdraw request')).toBeNull();
+  });
+  // ── Report and block (FE-A7) ──────────────────────────────────────────────────────────
+  const openActions = () => {
+    const more = screen.queryByLabelText('More actions');
+    if (more) fireEvent.press(more);
+  };
+
+  it('lets the lister report the request and block the requester', async () => {
+    renderScreen(<AdoptionRequestDetailScreen />);
+    await screen.findByText('Request from Marko J.');
+
+    openActions();
+    expect(screen.queryByText('Report listing')).toBeNull();
+    expect(screen.getByText('Block Marko J.')).toBeTruthy();
+    fireEvent.press(screen.getByText('Report this request'));
+    expect(await screen.findByText('Report Marko J.')).toBeTruthy();
+  });
+
+  it('lets the requester report the listing too, and block the giver', async () => {
+    asRequester();
+    renderScreen(<AdoptionRequestDetailScreen />);
+    await screen.findByText('Your request for Mila');
+
+    openActions();
+    expect(screen.getByText('Report listing')).toBeTruthy();
+    fireEvent.press(screen.getByText('Block Ana P.'));
+    await waitFor(() =>
+      expect(mockBlock).toHaveBeenCalledWith({ id: 3, displayName: 'Ana P.', avatarUrl: null })
+    );
+  });
+
+  it('offers Report from the safety banner of a taken-down listing', async () => {
+    asRequester();
+    mockRequest.adoptionListing = { ...mockRequest.adoptionListing, takenDown: true };
+    renderScreen(<AdoptionRequestDetailScreen />);
+    await screen.findByText(/Moderators removed this listing/);
+
+    fireEvent.press(screen.getByText('Report'));
+    expect(await screen.findByText('Report Ana P.')).toBeTruthy();
+  });
+
+  it('gives an admin no report or block', async () => {
+    mockUserId = 1;
+    mockRequest = requestFixture({ isForMyListing: false });
+    renderScreen(<AdoptionRequestDetailScreen />);
+    await screen.findByText('Adoption request');
+    expect(screen.queryByLabelText('More actions')).toBeNull();
+    expect(screen.queryByText('Report this request')).toBeNull();
   });
 });

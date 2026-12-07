@@ -22,6 +22,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { useLocale } from '../../../context/LocaleContext';
 import { useToast } from '../../../context/ToastContext';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
+import { useCommunityGuidelinesGate } from '../../../hooks/useCommunityGuidelinesGate';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { useResource } from '../../../hooks/useResource';
 import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
@@ -46,6 +47,7 @@ import { ApprovalStatus } from '../../../services/service-providers';
 import DateField from '../../pet-health-record-form-screen/components/DateField';
 import { addToDateOnly } from '../../pet-health-record-form-screen/healthDates';
 import { isUnder18 } from '../adoptionFormat';
+import { needsGuidelines, serverFieldErrors } from '../adoptionErrors';
 import ApproximateAgeHelper from '../components/ApproximateAgeHelper';
 import ListingPhotosField from '../components/ListingPhotosField';
 import TriStateChips from '../components/TriStateChips';
@@ -236,8 +238,13 @@ function ListingForm({
   const [submitting, setSubmitting] = useState(false);
   const [showReadyDate, setShowReadyDate] = useState(!!initial.availableFrom);
   const [legal, setLegal] = useState<LegalDoc | null>(null);
-  const set = <K extends keyof ListingFormValues>(key: K, value: ListingFormValues[K]) =>
+  // The server's word on a field (the content filter), until the field changes.
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
+  const gate = useCommunityGuidelinesGate();
+  const set = <K extends keyof ListingFormValues>(key: K, value: ListingFormValues[K]) => {
     setValues((v) => ({ ...v, [key]: value }));
+    setServerErrors((e) => (e[key] ? { ...e, [key]: '' } : e));
+  };
 
   const isCreate = !original;
   const now = today();
@@ -248,7 +255,8 @@ function ListingForm({
     foundHoldUntil: original?.foundHoldUntil,
   });
   const errors = attempted ? allErrors : {};
-  const err = (field: ListingField) => (errors[field] ? t(errors[field]!) : undefined);
+  const err = (field: ListingField) =>
+    errors[field] ? t(errors[field]!) : serverErrors[field] || undefined;
   const rule = availableFromRule(values, now, original?.foundHoldUntil);
 
   const declinedNeedsChanges =
@@ -270,6 +278,8 @@ function ListingForm({
       scrollRef.current?.scrollTo({ y: 0, animated: true });
       return;
     }
+    // The Community guidelines, before a member's first post (FE-A7).
+    if (!(await gate.ensureAccepted())) return;
     setSubmitting(true);
     try {
       const draft = toListingDraft(values, original, lang);
@@ -286,6 +296,8 @@ function ListingForm({
       if (error instanceof ApiError && error.status === 413)
         showError(t('adoption.photosTooLarge'));
       else showError(getErrorMessage(error, t('adoption.saveFailed')));
+      setServerErrors(serverFieldErrors(error));
+      if (needsGuidelines(error)) void gate.reopen();
       if (
         error instanceof ApiError &&
         (error.hasCode('Error_AdoptionListingHasOpenRequests') ||
@@ -341,16 +353,16 @@ function ListingForm({
           opts.multiline ? { minHeight: 100 } : null,
           opts.disabled ? { opacity: 0.6 } : null,
         ]}
-        className={`${inputBg} rounded-xl border px-4 py-3 ${inputText} ${opts.error ? 'border-red-500' : borderColor}`}
+        className={`${inputBg} rounded-xl border px-4 py-3 ${inputText} ${opts.error || serverErrors[key] ? 'border-red-500' : borderColor}`}
       />
       {opts.counter ? (
         <Text style={{ alignSelf: 'flex-end', fontSize: 11, color: hex.subtext, marginTop: 2 }}>
           {t('adoption.charCount', { n: values[key].length, max: opts.max })}
         </Text>
       ) : null}
-      {opts.error ? (
+      {opts.error || serverErrors[key] ? (
         <Text className="mt-1 text-xs text-red-500" accessibilityLiveRegion="polite">
-          {opts.error}
+          {opts.error || serverErrors[key]}
         </Text>
       ) : null}
     </View>
@@ -800,6 +812,7 @@ function ListingForm({
         </Pressable>
       </FormCard>
       <LegalDocumentModal doc={legal} onClose={() => setLegal(null)} />
+      {gate.modal}
     </ScrollView>
   );
 }
