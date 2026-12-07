@@ -14,6 +14,7 @@ import { useLocale } from '../../../context/LocaleContext';
 import { useToast } from '../../../context/ToastContext';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useAdoptionAgreementInfo } from '../../../hooks/useAdoptionAgreementInfo';
+import { useCommunityGuidelinesGate } from '../../../hooks/useCommunityGuidelinesGate';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { useResource } from '../../../hooks/useResource';
 import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
@@ -34,6 +35,7 @@ import {
   createAdoptionRequest,
 } from '../../../services/adoption-requests';
 import { isUnder18, listingFacts, requestCtaOf } from '../adoptionFormat';
+import { needsGuidelines, serverFieldErrors } from '../adoptionErrors';
 import ContactChoiceChips from '../components/ContactChoiceChips';
 import RequestListingSummary, { toListingCard } from '../components/RequestListingSummary';
 import { requestFormFromUser, toRequestWrite, type RequestFormValues } from '../requestForm';
@@ -200,8 +202,13 @@ function RequestForm({ listing, user, today, onSent, onRuleChanged }: FormProps)
   const [attempted, setAttempted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [legal, setLegal] = useState<LegalDoc | null>(null);
-  const set = <K extends keyof RequestFormValues>(key: K, value: RequestFormValues[K]) =>
+  // The server's word on a field (the content filter, contact details), until the field changes.
+  const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
+  const gate = useCommunityGuidelinesGate();
+  const set = <K extends keyof RequestFormValues>(key: K, value: RequestFormValues[K]) => {
     setValues((v) => ({ ...v, [key]: value }));
+    setServerErrors((e) => (e[key] ? { ...e, [key]: '' } : e));
+  };
 
   const name = listing.name ?? listing.title;
   const giver = listing.listedBy?.displayName ?? t('community.deletedMember');
@@ -209,7 +216,7 @@ function RequestForm({ listing, user, today, onSent, onRuleChanged }: FormProps)
   const allErrors = validateRequest(values, { consentShown, user });
   const errors = attempted ? allErrors : {};
   const err = (field: RequestField) =>
-    errors[field] ? t(errors[field]!, { giver, name }) : undefined;
+    errors[field] ? t(errors[field]!, { giver, name }) : serverErrors[field] || undefined;
   const issues = (Object.keys(errors) as RequestField[]).map((field) => ({
     message: t(errors[field]!, { giver, name }),
   }));
@@ -221,6 +228,8 @@ function RequestForm({ listing, user, today, onSent, onRuleChanged }: FormProps)
       scrollRef.current?.scrollTo({ y: 0, animated: true });
       return;
     }
+    // The Community guidelines, before a member's first post (FE-A7).
+    if (!(await gate.ensureAccepted())) return;
     setSubmitting(true);
     try {
       const created = await createAdoptionRequest(
@@ -233,6 +242,8 @@ function RequestForm({ listing, user, today, onSent, onRuleChanged }: FormProps)
       if (error instanceof ApiError && error.status === 422) {
         // The agreement may have been published while the form was open: show its consent.
         agreement.refresh();
+        setServerErrors(serverFieldErrors(error));
+        if (needsGuidelines(error)) void gate.reopen();
         if (
           error.hasCode('Adoption_AlreadyRequested') ||
           error.hasCode('Adoption_NotAccepting') ||
@@ -508,6 +519,7 @@ function RequestForm({ listing, user, today, onSent, onRuleChanged }: FormProps)
         </Pressable>
       </FormCard>
       <LegalDocumentModal doc={legal} onClose={() => setLegal(null)} />
+      {gate.modal}
     </ScrollView>
   );
 }

@@ -2477,6 +2477,8 @@ const ru: TranslationDict = {
     adoptionAcceptedOne: '{n} принятая заявка: посмотрите контакт',
     adoptionAcceptedFew: '{n} принятые заявки: посмотрите контакты',
     adoptionAccepted: '{n} принятых заявок: посмотрите контакты',
+    // FE-A7: the actions menu.
+    moreActions: 'Другие действия',
   },
   adoption: {
     title: 'Пристройство',
@@ -2846,6 +2848,11 @@ const ru: TranslationDict = {
     petRemoved: '{name}: удалено из ваших питомцев.',
     petHasOpenListing:
       '{name}: есть открытое объявление о пристройстве. Удаление питомца его не закрывает — снимите и объявление.',
+    // FE-A7: report and block on adoption.
+    reportListing: 'Пожаловаться на объявление',
+    reportRequest: 'Пожаловаться на заявку',
+    blockMember: 'Заблокировать: {name}',
+    report: 'Пожаловаться',
   },
   agreement: {
     title: 'Договор об ответственном пристройстве',

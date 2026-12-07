@@ -2470,6 +2470,8 @@ const sr: TranslationDict = {
     adoptionAcceptedOne: '{n} prihvaćen zahtev: pogledajte kontakt',
     adoptionAcceptedFew: '{n} prihvaćena zahteva: pogledajte kontakte',
     adoptionAccepted: '{n} prihvaćenih zahteva: pogledajte kontakte',
+    // FE-A7: the actions menu.
+    moreActions: 'Još radnji',
   },
   adoption: {
     title: 'Udomljavanje',
@@ -2841,6 +2843,11 @@ const sr: TranslationDict = {
     petRemoved: '{name} je uklonjen iz vaših ljubimaca.',
     petHasOpenListing:
       '{name} ima otvoren oglas za udomljavanje. Brisanje ljubimca ne zatvara oglas: povucite i oglas.',
+    // FE-A7: report and block on adoption.
+    reportListing: 'Prijavi oglas',
+    reportRequest: 'Prijavi ovaj zahtev',
+    blockMember: 'Blokiraj: {name}',
+    report: 'Prijavi',
   },
   agreement: {
     title: 'Ugovor o odgovornom udomljavanju',

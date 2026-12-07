@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocale } from '../../../context/LocaleContext';
 import type { TranslationKey } from '../../../i18n';
@@ -43,7 +43,14 @@ export function requestBanner(
  * or closed the request (a safety warning: adoption is free), or the animal is reserved for
  * someone else while this request waits. Report from a banner comes with FE-A7.
  */
-export default function RequestBanners({ request }: { request: AdoptionRequestDto }) {
+export default function RequestBanners({
+  request,
+  onReport,
+}: {
+  request: AdoptionRequestDto;
+  /** The safety banners offer "Report" (the request) when given. */
+  onReport?: () => void;
+}) {
   const { t } = useLocale();
   const banner = requestBanner(request);
   if (!banner) return null;
@@ -54,9 +61,21 @@ export default function RequestBanners({ request }: { request: AdoptionRequestDt
       testID={`request-banner-${banner.key.split('.')[1]}`}
       style={{ flexDirection: 'row', padding: 12, borderRadius: 12, backgroundColor: tone.bg }}>
       <Ionicons name={tone.icon} size={18} color={tone.fg} />
-      <Text style={{ flex: 1, marginLeft: 8, fontSize: 13, color: tone.fg }}>
-        {t(banner.key, { name: animalName(request.adoptionListing, t('adoption.thisAnimal')) })}
-      </Text>
+      <View style={{ flex: 1, marginLeft: 8 }}>
+        <Text style={{ fontSize: 13, color: tone.fg }}>
+          {t(banner.key, { name: animalName(request.adoptionListing, t('adoption.thisAnimal')) })}
+        </Text>
+        {onReport && banner.tone === 'danger' ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={onReport}
+            style={{ alignSelf: 'flex-start', minHeight: 36, justifyContent: 'center' }}>
+            <Text style={{ fontSize: 13, fontWeight: '700', color: tone.fg }}>
+              {t('adoption.report')}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
     </View>
   );
 }

@@ -3,6 +3,9 @@ import { Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Button from '../../../components/shared/Button';
 import MemberLine from '../../../components/community/MemberLine';
+import ContentActionsMenu, {
+  type ContentAction,
+} from '../../../components/community/ContentActionsMenu';
 import { useLocale } from '../../../context/LocaleContext';
 import { useThemeColors } from '../../../hooks/useThemeColors';
 import { formatShortDate } from '../../../i18n/dates';
@@ -25,6 +28,8 @@ type Props = {
   /** `lister`: a request received on the member's listing; `requester`: one they sent. */
   role: 'lister' | 'requester';
   actions: ReturnType<typeof useRequestActions>;
+  /** Report and Block (FE-A7), shown as a menu in the card's corner. */
+  contentActions?: ContentAction[];
 };
 
 const shortDate = (instant: string | null | undefined) => {
@@ -38,7 +43,12 @@ const shortDate = (instant: string | null | undefined) => {
  * because it holds buttons: "View request" opens its page. A received request shows who asked; a
  * sent one shows the animal and its giver, and once accepted the giver's contact.
  */
-export default function AdoptionRequestCard({ request, role, actions }: Props) {
+export default function AdoptionRequestCard({
+  request,
+  role,
+  actions,
+  contentActions = [],
+}: Props) {
   const navigation = useNavigation<any>();
   const { t, tEnum } = useLocale();
   const { textColor, subtextColor, cardBg, borderColor } = useThemeColors();
@@ -53,8 +63,13 @@ export default function AdoptionRequestCard({ request, role, actions }: Props) {
       testID={`adoption-request-card-${request.id}`}
       className={`mb-3 rounded-2xl border p-4 ${cardBg} ${borderColor}`}
       style={{ gap: 12 }}>
+      {contentActions.length > 0 ? (
+        <View style={{ position: 'absolute', top: 8, right: 8, zIndex: 1 }}>
+          <ContentActionsMenu actions={contentActions} />
+        </View>
+      ) : null}
       {role === 'lister' ? (
-        <View>
+        <View style={{ paddingRight: 40 }}>
           <MemberLine
             member={request.requester}
             caption={t('adoption.sentOn', { date: shortDate(request.createdAt) })}
@@ -64,7 +79,7 @@ export default function AdoptionRequestCard({ request, role, actions }: Props) {
           </Text>
         </View>
       ) : (
-        <View>
+        <View style={{ paddingRight: 40 }}>
           <RequestListingSummary
             card={card}
             asRequester

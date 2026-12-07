@@ -8,6 +8,8 @@ import TwoColumn from '../../../components/shared/TwoColumn';
 import { LoadingState, MessageState } from '../../../components/shared/ListState';
 import AdoptionAgreementCard from '../../../components/shared/AdoptionAgreementCard';
 import MemberLine from '../../../components/community/MemberLine';
+import NoticeContactLine from '../../../components/community/NoticeContactLine';
+import ContentActionsMenu from '../../../components/community/ContentActionsMenu';
 import { useAuth } from '../../../context/AuthContext';
 import { useLocale } from '../../../context/LocaleContext';
 import { useToast } from '../../../context/ToastContext';
@@ -39,6 +41,7 @@ import OwnerListingPanel from '../components/OwnerListingPanel';
 import AdminListingPanel from '../components/AdminListingPanel';
 import ListingGallery from '../components/ListingGallery';
 import RequestCtaPanel from '../components/RequestCtaPanel';
+import { useAdoptionReportBlock } from '../useAdoptionReportBlock';
 import { ListingBody, ListingNotices } from '../components/ListingSections';
 
 /**
@@ -87,6 +90,8 @@ export default function AdoptionListingDetailScreen() {
   });
 
   const back = () => leaveTo('AdoptionList');
+  // After a block the lister's animals leave the list, this one included (FE-A7).
+  const moderation = useAdoptionReportBlock({ onBlocked: back });
 
   let body: React.ReactNode;
   if (resource.data === null) {
@@ -134,6 +139,11 @@ export default function AdoptionListingDetailScreen() {
   });
   const showCta = cta.kind !== 'owner' && !(isAdmin && !listing.isMine);
   const shareable = isPublic && canShare();
+  // Report and Block: anyone but the lister, an admin (who has the panel) or a business login.
+  const contentActions =
+    listing.isMine || isAdmin || isProviderProfile
+      ? []
+      : [moderation.reportListing(listing.id), ...moderation.blockMember(listing.listedBy)];
   const badges = listingBadges(locale, listing, today);
   const place = [listing.city, listing.municipality].filter(Boolean).join(', ');
   const listedOn = parseDateOnly(listing.createdAt.slice(0, 10));
@@ -214,6 +224,8 @@ export default function AdoptionListingDetailScreen() {
                     {t('adoption.share')}
                   </Text>
                 ) : null}
+                <ContentActionsMenu actions={contentActions} presentation="links" />
+                <NoticeContactLine />
               </View>
             }>
             <View className={`rounded-2xl border p-4 ${cardBg} ${borderColor}`}>
@@ -225,6 +237,7 @@ export default function AdoptionListingDetailScreen() {
             </View>
           </TwoColumn>
         </View>
+        {moderation.dialog}
       </ScreenLayout>
     );
   }
@@ -237,14 +250,19 @@ export default function AdoptionListingDetailScreen() {
       headerTitle={listing.title}
       headerSubtitle={place}
       rightAction={
-        shareable ? (
-          <TouchableOpacity
-            accessibilityRole="button"
-            accessibilityLabel={t('adoption.share')}
-            onPress={share}
-            className="h-10 w-10 items-center justify-center rounded-full bg-white/20">
-            <Ionicons name="share-outline" size={20} color="white" />
-          </TouchableOpacity>
+        shareable || contentActions.length > 0 ? (
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            {shareable ? (
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={t('adoption.share')}
+                onPress={share}
+                className="h-10 w-10 items-center justify-center rounded-full bg-white/20">
+                <Ionicons name="share-outline" size={20} color="white" />
+              </TouchableOpacity>
+            ) : null}
+            <ContentActionsMenu actions={contentActions} presentation="header" />
+          </View>
         ) : undefined
       }
       footer={ctaPanel ? <StickyFooter>{ctaPanel}</StickyFooter> : undefined}>
@@ -257,8 +275,12 @@ export default function AdoptionListingDetailScreen() {
           <ListingBody listing={listing} today={today} />
           <ListingNotices />
           <AdoptionAgreementCard variant="listing" />
+          <View style={{ marginTop: 16 }}>
+            <NoticeContactLine />
+          </View>
         </View>
       </ScrollView>
+      {moderation.dialog}
     </ScreenLayout>
   );
 }

@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { describeBothLayouts, setPlatform } from './test-utils';
 import { clearCache } from '../services/cache';
 import { ApiError } from '../services/http';
@@ -77,6 +77,13 @@ jest.mock('../services/adoption-agreement', () => ({
 jest.mock('../components/shared/PrivateImage', () => {
   const { Text } = require('react-native');
   return { __esModule: true, default: () => <Text>private-image</Text> };
+});
+
+const mockBlock = jest.fn(async (_member: { id: number; displayName: string }) => true);
+jest.mock('../hooks/useBlockUser', () => ({ useBlockUser: () => mockBlock }));
+jest.mock('../components/community/NoticeContactLine', () => {
+  const { Text } = require('react-native');
+  return { __esModule: true, default: () => <Text>notice-contact-line</Text> };
 });
 
 import AdoptionListingDetailScreen from '../screens/adoption-screen/containers/AdoptionListingDetailScreen';
@@ -214,5 +221,49 @@ describeBothLayouts('AdoptionListingDetailScreen', ({ renderScreen }) => {
     await screen.findByText('A calm dog who loves long walks.');
     expect(screen.queryByText('Share')).toBeNull();
     expect(screen.queryByLabelText('Share')).toBeNull();
+  });
+  // ── Report and block (FE-A7) ──────────────────────────────────────────────────────────
+  /** The phone keeps the actions behind "More actions"; the web lists them in the aside. */
+  const openActions = () => {
+    const more = screen.queryByLabelText('More actions');
+    if (more) fireEvent.press(more);
+  };
+
+  it('lets a member report the listing and block its lister, with the notice line', async () => {
+    renderScreen(<AdoptionListingDetailScreen />);
+    await screen.findByText('Request adoption');
+    expect(screen.getByText('notice-contact-line')).toBeTruthy();
+
+    openActions();
+    fireEvent.press(screen.getByText('Report listing'));
+    expect(await screen.findByText('Report this listing')).toBeTruthy();
+  });
+
+  it('leaves the page once the lister is blocked', async () => {
+    renderScreen(<AdoptionListingDetailScreen />);
+    await screen.findByText('Request adoption');
+
+    openActions();
+    fireEvent.press(screen.getByText('Block Ana P.'));
+    await waitFor(() =>
+      expect(mockBlock).toHaveBeenCalledWith({ id: 3, displayName: 'Ana P.', avatarUrl: null })
+    );
+  });
+
+  it('offers no Block for a closed account, and nothing to the lister', async () => {
+    mockListing = async () => listingFixture({ listedBy: null });
+    const { unmount } = renderScreen(<AdoptionListingDetailScreen />);
+    await screen.findByText('Request adoption');
+    openActions();
+    expect(screen.getByText('Report listing')).toBeTruthy();
+    expect(screen.queryByText(/^Block /)).toBeNull();
+    unmount();
+
+    clearCache();
+    mockListing = async () => listingFixture({ isMine: true, openRequestCount: 0 });
+    renderScreen(<AdoptionListingDetailScreen />);
+    await screen.findByTestId('owner-listing-panel');
+    expect(screen.queryByLabelText('More actions')).toBeNull();
+    expect(screen.queryByText('Report listing')).toBeNull();
   });
 });

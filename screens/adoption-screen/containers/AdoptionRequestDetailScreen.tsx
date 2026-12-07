@@ -5,6 +5,7 @@ import ScreenLayout from '../../../components/shared/ScreenLayout';
 import TwoColumn from '../../../components/shared/TwoColumn';
 import { LoadingState, MessageState } from '../../../components/shared/ListState';
 import MemberLine from '../../../components/community/MemberLine';
+import ContentActionsMenu from '../../../components/community/ContentActionsMenu';
 import { useAuth } from '../../../context/AuthContext';
 import { useLocale } from '../../../context/LocaleContext';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
@@ -33,6 +34,7 @@ import RequestBanners from '../components/RequestBanners';
 import RequestListingSummary from '../components/RequestListingSummary';
 import { animalName, canOpenListing } from '../requestActions';
 import { useRequestActions } from '../useRequestActions';
+import { useAdoptionReportBlock } from '../useAdoptionReportBlock';
 
 const shortDate = (instant: string | null | undefined) => {
   if (!instant) return '';
@@ -94,6 +96,9 @@ export default function AdoptionRequestDetailScreen() {
     onStale: () => resource.refresh(),
   });
 
+  // A block closes the open requests between the two: re-read this one (FE-A7).
+  const moderation = useAdoptionReportBlock({ onBlocked: () => resource.refresh() });
+
   const tab = request?.isMine ? 'sent' : 'received';
   const back = () => leaveTo('MyAdoptions', request ? { tab } : undefined);
 
@@ -136,6 +141,18 @@ export default function AdoptionRequestDetailScreen() {
     ready && ready > today ? formatShortDate(parseDateOnly(ready) ?? new Date()) : null;
   const withheld = request.answersWithheld && !request.closedByModerator;
   const showsAnswers = !request.closedByModerator && !request.answersWithheld;
+  // Report and Block, for the two parties only; the requester may also report the listing.
+  const other = request.isMine ? request.adoptionListing.listedBy : request.requester;
+  const contentActions =
+    request.isMine || isLister
+      ? [
+          moderation.reportRequest(request.id, other),
+          ...(request.isMine ? [moderation.reportListing(request.adoptionListingId)] : []),
+          ...moderation.blockMember(other),
+        ]
+      : [];
+  const reportFromBanner =
+    request.isMine || isLister ? () => moderation.openRequestReport(request.id, other) : undefined;
 
   const summary = (
     <RequestListingSummary
@@ -227,7 +244,12 @@ export default function AdoptionRequestDetailScreen() {
       showBackButton
       onBackPress={back}
       headerTitle={title}
-      headerSubtitle={request.adoptionListing.city ?? undefined}>
+      headerSubtitle={request.adoptionListing.city ?? undefined}
+      rightAction={
+        !isWebLayout && contentActions.length > 0 ? (
+          <ContentActionsMenu actions={contentActions} presentation="header" />
+        ) : undefined
+      }>
       {isWebLayout ? (
         <View style={{ paddingHorizontal: gutter.value, paddingBottom: 32 }}>
           <TwoColumn
@@ -239,13 +261,14 @@ export default function AdoptionRequestDetailScreen() {
                     {summary}
                     {status}
                     {buttons}
+                    <ContentActionsMenu actions={contentActions} presentation="links" />
                   </View>
                 )}
                 {contact}
               </View>
             }>
             <View style={{ gap: 16 }}>
-              <RequestBanners request={request} />
+              <RequestBanners request={request} onReport={reportFromBanner} />
               {completedBlock}
               {message ? card(message) : null}
             </View>
@@ -259,7 +282,7 @@ export default function AdoptionRequestDetailScreen() {
             paddingBottom: 32,
             gap: 16,
           }}>
-          <RequestBanners request={request} />
+          <RequestBanners request={request} onReport={reportFromBanner} />
           {completedBlock}
           {card(
             <View style={{ gap: 16 }}>
@@ -273,6 +296,7 @@ export default function AdoptionRequestDetailScreen() {
         </ScrollView>
       )}
       {actions.dialogs}
+      {moderation.dialog}
     </ScreenLayout>
   );
 }

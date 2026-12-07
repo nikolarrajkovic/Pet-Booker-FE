@@ -341,6 +341,21 @@ Needs BE-2 on the stack, AuthApi restarted after it (role sync), and two member 
 | 7i.16 | Community hub, adoption live, with a waiting request / an accepted one | The card says "{n} new request(s)" / "{n} accepted request(s)" and opens Requests received / Requests sent                          |
 | 7i.17 | 360, 390, 820, 1280 px; both themes; sr and ru                         | Chips wrap; two request cards per row from 1024 px; the request page's aside on the web; nothing clipped                            |
 
+## 7j. Adoption: report and block (Community)
+
+Needs BE-5 on the stack (report targets), AuthApi restarted after it, two member logins and the admin login.
+
+| #    | Step                                                                   | Expected                                                                                     |
+| ---- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| 7j.1 | As a member, a listing → More actions (phone) / the aside (web)        | Report listing, Block {lister}; the notice line at the end; none of it on your own listing   |
+| 7j.2 | Report listing with a reason                                           | "Report sent"; the admin's Reports queue has it                                              |
+| 7j.3 | Block the lister                                                       | The confirm; then the list, without that lister's animals                                    |
+| 7j.4 | A request page and a request card, as each side                        | Report this request ("Report {name}"), the requester also Report listing, Block {other side} |
+| 7j.5 | Block from a request                                                   | The open requests between you close; the page / list reloads                                 |
+| 7j.6 | A taken-down listing's request / a request moderators closed           | The red banner with Report, which opens the request report                                   |
+| 7j.7 | A member who never accepted the guidelines sends a request / a listing | The guidelines first; closing them sends nothing; accepting sends                            |
+| 7j.8 | A message the content filter refuses                                   | The server's message under the field; it clears when the field is edited                     |
+
 ## 7h. Community moderation: report, block, guidelines (Community)
 
 Needs BE-M1 and BE-M2 on the stack, AuthApi restarted after them, and a member login. Report and Block buttons arrive with FE-A7 and FE-F1; until then the pieces are checked where they are placed.

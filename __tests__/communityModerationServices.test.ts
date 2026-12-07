@@ -117,3 +117,14 @@ it('maps the moderation writes to their cache resources', () => {
   expect(resourceForPath('/api/user-blocks/5')).toBe('user-blocks');
   expect(resourceForPath('/api/community-guidelines/accept')).toBe('community-guidelines');
 });
+
+it('refreshes adoption requests after a block, which closes the open ones (FE-A7)', () => {
+  const { invalidate, subscribeResource } = jest.requireActual('../services/cache');
+  const heard: string[] = [];
+  const offs = ['adoption-requests', 'adoption-listings'].map((r) =>
+    subscribeResource(r, () => heard.push(r))
+  );
+  invalidate('user-blocks');
+  offs.forEach((off: () => void) => off());
+  expect(heard).toEqual(expect.arrayContaining(['adoption-requests', 'adoption-listings']));
+});
