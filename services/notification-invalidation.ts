@@ -93,6 +93,11 @@ export function resourcesForNotification(notification: { type?: unknown }): stri
       resources.add('reviews');
       break;
 
+    // Reports waiting past their deadline: the reports queue and its counts.
+    case NotificationType.ContentReportOverdue:
+      resources.add('content-reports');
+      break;
+
     case NotificationType.NewChatMessage:
       resources.add('chat');
       break;

@@ -735,6 +735,18 @@ Adoption (with a Responsible Adoption Agreement), health records and a forum, pl
 
 **i18n sections:** `community`, `adoption`, `agreement`, `health`, `forum` (each area fills its own).
 
+### Moderation (report, block, guidelines)
+
+**Designed in the backend repository at [`docs/community/forum.md`](../PetBookerBackend/docs/community/forum.md) §6 (FE-M1), against BE-M1 and BE-M2.** Shared by adoption and the forum.
+
+- **Services:** `services/content-reports.ts` (`CommunityContentType` 0 listing, 1 topic, 2 reply, 3 request; `ContentReportReason`; `reportContent`, `getContentReportsPage`, `countContentReports` for the admin queue), `services/user-blocks.ts` (`blockUser`, `getBlockedUsersPage` newest first, `unblockUser`), `services/community-guidelines.ts` (`COMMUNITY_GUIDELINES_VERSION`, which **must match a version the backend has published** and is bumped with the text; `getCommunityGuidelinesStatus`, `acceptCommunityGuidelines` sends that version). `RESOURCE_FANOUT`: a block refreshes forum topics and replies and adoption listings; a report decision refreshes those and adoption requests.
+- **Until BE-5 / BE-F1 register a kind of content, every report answers 422 "This content can't be reported."**; the dialog shows the server's message and stays open.
+- **`components/community/`:** `ReportContentDialog` (`{visible, onClose, targetType, targetId, title?}`: one reason, details required for "Something else", the anonymity line, the cruelty line pointing to the authorities), `CommunityGuidelinesModal` (the six sections from `community.guidelinesS1..6*`, the version, links to the Terms and Privacy, `NoticeContactLine`; with `onAccept` an "I accept" button), `CommunityGuidelinesAgreement` (the box on a first post's form), `NoticeContactLine` (a `mailto:` from `SUPPORT_EMAIL`, nothing without one), `MemberLine` (an empty name reads "Member").
+- **`hooks/useCommunityGuidelinesGate`** → `{ ensureAccepted(), modal, mustAccept }`: only a member who never accepted any version is stopped (closing the modal resolves false); a member who accepted an earlier version, while this build carries the server's current one, is shown the new text once per session and posts either way; a build older than the server shows nothing. A 422 `Community_GuidelinesOutdated` on accept says to update the app. Guests and business logins pass. **`hooks/useBlockUser`** → `block(member)`: a confirmation saying what a block does (not announced to them), then the block and a toast; resolves true once blocked.
+- **`BlockedUsers`** (`/settings/blocked-users`, signed in): the member's blocks with Unblock after a confirmation; reached from Settings → Privacy & Security, shown to members (not business logins) once adoption or the forum is live.
+- **Notification 74 `ContentReportOverdue`** (to admins, BE-M2) opens the Admin dashboard until FE-M2 adds the reports queue, and refreshes `content-reports`.
+- Not here: `ContentActionsMenu` and the places Report and Block appear (FE-A7 on adoption screens, FE-F1 in the forum), and the admin reports queue (FE-M2).
+
 ### Adoption
 
 **The adoption screens are designed in the backend repository at [`docs/community/adoption-frontend.md`](../PetBookerBackend/docs/community/adoption-frontend.md), against the API contract in `docs/community/adoption-backend.md` §6.** A mismatch with that contract is a bug in the app. Each adoption PR re-checks the rows of its §3.2 that it uses against the merged backend PR it needs.

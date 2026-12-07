@@ -166,6 +166,7 @@ export const linking: LinkingOptions<ReactNavigation.RootParamList> = {
       ChangePassword: 'account/password',
       ChangeEmail: 'account/email',
       Settings: 'settings',
+      BlockedUsers: 'settings/blocked-users',
       Notifications: 'notifications',
       NotificationSettings: 'notifications/settings',
 

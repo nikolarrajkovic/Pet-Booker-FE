@@ -147,6 +147,10 @@ export function routeForPayload(
     case NotificationType.AdminQueueCleared:
       return [{ name: 'Notifications' }];
 
+    // Reports past their deadline: the admin home until FE-M2 adds the reports queue.
+    case NotificationType.ContentReportOverdue:
+      return [{ name: 'MainTabs', params: { screen: 'AdminDashboard' } }];
+
     // Nobody took the owner's request: their list, where an expired one can be sent again.
     case NotificationType.GroupBookingRequestExpired:
       return [{ name: 'MyGroupRequests' }];
