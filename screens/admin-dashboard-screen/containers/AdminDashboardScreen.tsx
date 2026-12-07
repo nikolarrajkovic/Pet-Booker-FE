@@ -12,7 +12,7 @@ import { countServiceProviders, ApprovalStatus } from '../../../services/service
 import { countReviews } from '../../../services/reviews';
 import { isCommunityLive } from '../../../navigation/communityFeatures';
 import QuickActionTile from '../components/QuickActionTile';
-import { loadAdoptionQueueCount } from '../adoptionQueueCount';
+import { loadAdoptionQueueCount, loadOpenReportCount } from '../communityQueueCounts';
 import { formatMoney } from '../../../services/currency';
 import { getErrorMessage } from '../../../services/http';
 import { useResponsive } from '../../../hooks/useResponsive';
@@ -37,6 +37,8 @@ type AdminMetrics = {
   pendingReviews: number;
   /** Adoption listings awaiting a decision; null while adoption is dark or the count failed. */
   pendingAdoptionListings: number | null;
+  /** Open content report cases; null while the Community is dark or the count failed. */
+  openReports: number | null;
   revenueByType: { type: number; label: string; value: number; color: string }[];
 };
 
@@ -50,6 +52,7 @@ const EMPTY_METRICS: AdminMetrics = {
   pendingRequests: 0,
   pendingReviews: 0,
   pendingAdoptionListings: null,
+  openReports: null,
   revenueByType: [],
 };
 
@@ -65,7 +68,7 @@ const EMPTY_METRICS: AdminMetrics = {
  * instead of a month/year toggle with computed ±% deltas.
  */
 async function loadAdminMetrics(): Promise<AdminMetrics> {
-  const [overview, byType, pendingProviders, pendingReviews, pendingAdoptionListings] =
+  const [overview, byType, pendingProviders, pendingReviews, pendingAdoptionListings, openReports] =
     await Promise.all([
       getAdminOverviewStats(),
       getAdminRevenueByServiceType(),
@@ -81,6 +84,7 @@ async function loadAdminMetrics(): Promise<AdminMetrics> {
       countServiceProviders({ approvalStatus: ApprovalStatus.Pending }),
       countReviews({ approvalStatus: ApprovalStatus.Pending }),
       loadAdoptionQueueCount(),
+      loadOpenReportCount(),
     ]);
 
   const revenueByType = byType
@@ -105,6 +109,7 @@ async function loadAdminMetrics(): Promise<AdminMetrics> {
     pendingRequests: pendingProviders,
     pendingReviews,
     pendingAdoptionListings,
+    openReports,
     revenueByType,
   };
 }
@@ -549,6 +554,21 @@ export default function AdminDashboardScreen() {
                   {t('admin.moderateReviews')}
                 </Text>
               </TouchableOpacity>
+              {isCommunityLive() ? (
+                <QuickActionTile
+                  icon="flag-outline"
+                  iconColor="#DC2626"
+                  iconBg="#FEE2E2"
+                  title={t('admin.reportsTitle')}
+                  subtitle={t('admin.reportsTile')}
+                  badge={
+                    metrics.openReports
+                      ? t('admin.nNew', { n: fmtCount(metrics.openReports) })
+                      : null
+                  }
+                  onPress={() => navigation.navigate('AdminContentReports')}
+                />
+              ) : null}
               {isCommunityLive('adoption') ? (
                 <QuickActionTile
                   icon="heart-half-outline"

@@ -224,3 +224,15 @@ describe('adoption moderation for admins (FE-A4)', () => {
     expect(routes(visibleNavItems(user))).not.toContain('AdminAdoptionListings');
   });
 });
+
+describe('the reports queue for admins (FE-M2)', () => {
+  const adminGroup = (roles: NavRoles) =>
+    secondaryNavGroups(roles).find((g) => g.group === 'admin')?.items ?? [];
+
+  it('lists Reports once any Community area is live, admins only', () => {
+    expect(routes(adminGroup(admin))).not.toContain('AdminContentReports');
+    mockLiveAreas = ['forum'];
+    expect(routes(adminGroup(admin))).toContain('AdminContentReports');
+    expect(routes(visibleNavItems(user))).not.toContain('AdminContentReports');
+  });
+});

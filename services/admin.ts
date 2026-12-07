@@ -252,3 +252,41 @@ export function declineAdoptionListing(
     context: 'declineAdoptionListing',
   });
 }
+
+/**
+ * Decides a content report case (BE-M2, forum.md §4.9): hide or delete the content with a reason
+ * of 10–1000 characters the author reads; `keepEvidence` keeps a removal's photos privately.
+ * `NoFurtherAction` is stored as a dismissal. Every open report on the content is closed at once;
+ * a second admin's decision answers 400 `Error_ContentReportNoLongerOpen`.
+ */
+export function resolveContentReport(
+  reportId: number,
+  input: {
+    resolution: number;
+    reason?: string | null;
+    note?: string | null;
+    keepEvidence?: boolean;
+  }
+): Promise<void> {
+  return apiVoid(`/admin/content-reports/${reportId}/resolve`, {
+    method: 'POST',
+    body: {
+      resolution: input.resolution,
+      reason: input.reason?.trim() || null,
+      note: input.note?.trim() || null,
+      keepEvidence: input.keepEvidence ?? null,
+    },
+    fallback: 'Failed to resolve the report.',
+    context: 'resolveContentReport',
+  });
+}
+
+/** Dismisses a report case: the content stays; an optional internal note. */
+export function dismissContentReport(reportId: number, note?: string | null): Promise<void> {
+  return apiVoid(`/admin/content-reports/${reportId}/dismiss`, {
+    method: 'POST',
+    body: { note: note?.trim() || null },
+    fallback: 'Failed to dismiss the report.',
+    context: 'dismissContentReport',
+  });
+}
