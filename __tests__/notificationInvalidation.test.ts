@@ -15,6 +15,34 @@ describe('resourcesForNotification', () => {
     }
   });
 
+  it('refreshes the adoption screens, from either transport', () => {
+    const cases: [keyof typeof NotificationType, string[]][] = [
+      ['AdoptionListingApproved', ['adoption-listings']],
+      ['AdoptionListingDeclined', ['adoption-listings']],
+      ['AdoptionRequestReceived', ['adoption-requests']],
+      ['AdoptionRequestWithdrawn', ['adoption-requests']],
+      ['AdoptionRequestAccepted', ['adoption-requests']],
+      ['AdoptionRequestDeclined', ['adoption-requests']],
+      ['AdoptionListingClosed', ['adoption-requests', 'adoption-listings']],
+      ['AdoptionCompleted', ['adoption-requests', 'adoption-listings']],
+      ['AdoptionListingRemoved', ['adoption-requests', 'adoption-listings']],
+    ];
+    for (const [name, resources] of cases) {
+      for (const type of [NotificationType[name], name]) {
+        expect(resourcesForNotification({ type })).toEqual(expect.arrayContaining(resources));
+        expect(resourcesForNotification({ type })).not.toContain('bookings');
+      }
+    }
+  });
+
+  it('refreshes the adoption queue with the admin digest', () => {
+    for (const type of ['AdminPendingQueue', 'AdminQueueCleared']) {
+      expect(resourcesForNotification({ type })).toEqual(
+        expect.arrayContaining(['service-providers', 'reviews', 'adoption-listings'])
+      );
+    }
+  });
+
   it('keeps an unknown type to the inbox alone', () => {
     expect(resourcesForNotification({ type: 'SomethingNew' })).not.toContain('pet-health-records');
     expect(resourcesForNotification({ type: 'SomethingNew' })).not.toContain('bookings');

@@ -51,6 +51,19 @@ function bookingRoute(bookingId: number | null): NotificationRoute {
     : [{ name: 'Notifications' }];
 }
 
+/** My adoptions on a tab, with a listing or a request behind it when the payload names one. */
+function adoptionListingRoute(listingId: number | null): NotificationRoute {
+  const mine = { name: 'MyAdoptions', params: { tab: 'listings' } };
+  return listingId ? [mine, { name: 'AdoptionListingDetail', params: { listingId } }] : [mine];
+}
+function adoptionRequestRoute(
+  tab: 'received' | 'sent',
+  requestId: number | null
+): NotificationRoute {
+  const mine = { name: 'MyAdoptions', params: { tab } };
+  return requestId ? [mine, { name: 'AdoptionRequestDetail', params: { requestId } }] : [mine];
+}
+
 /**
  * The one routing table, keyed by notification type.
  *
@@ -142,10 +155,31 @@ export function routeForPayload(
     // AdminNewRequests (admin/requests), NOT NewRequests — that one is the PARTNER's booking
     // request inbox (partner/requests). Sending an admin there showed them "0 pending requests"
     // next to a digest saying 45 were waiting.
+    //
+    // Since adoption listings joined the digest (adoption-frontend.md §5.3) it opens the Admin
+    // Dashboard, whose tiles badge every queue, rather than one of them.
     case NotificationType.AdminPendingQueue:
-      return [{ name: 'AdminNewRequests' }];
+      return [{ name: 'MainTabs', params: { screen: 'AdminDashboard' } }];
     case NotificationType.AdminQueueCleared:
       return [{ name: 'Notifications' }];
+
+    // ── Adoption (Community) ──────────────────────────────────────────────────────────────
+    // A decision on the member's listing: the listing, whose panel says what happened.
+    case NotificationType.AdoptionListingApproved:
+    case NotificationType.AdoptionListingDeclined:
+      return adoptionListingRoute(p.adoptionListingId);
+    // A request on the member's listing arrived or was withdrawn: it, among the received ones.
+    case NotificationType.AdoptionRequestReceived:
+    case NotificationType.AdoptionRequestWithdrawn:
+      return adoptionRequestRoute('received', p.adoptionRequestId);
+    // An answer to the member's own request, or its listing closed or was removed (66 carries no
+    // listing text: the request page's banner says what happened).
+    case NotificationType.AdoptionRequestAccepted:
+    case NotificationType.AdoptionRequestDeclined:
+    case NotificationType.AdoptionListingClosed:
+    case NotificationType.AdoptionCompleted:
+    case NotificationType.AdoptionListingRemoved:
+      return adoptionRequestRoute('sent', p.adoptionRequestId);
 
     // Reports past their deadline: the reports queue.
     case NotificationType.ContentReportOverdue:

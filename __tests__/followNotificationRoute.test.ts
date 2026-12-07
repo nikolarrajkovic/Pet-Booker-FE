@@ -69,8 +69,8 @@ describe('followNotificationRoute', () => {
   });
 
   it('still reaches the single-step destinations either way', () => {
-    // AdminPendingQueue has no parent step, so history or not, it is one navigate to the
-    // admin queue — the case the reporter hit from the notification feed.
+    // AdminPendingQueue has no parent step, so history or not, it is one navigate to the Admin
+    // Dashboard, whose tiles badge every queue — the case the reporter hit from the feed.
     const route = routeForPayload({
       type: NotificationType.AdminPendingQueue,
       bookingId: null,
@@ -80,11 +80,11 @@ describe('followNotificationRoute', () => {
 
     canGoBack.mockReturnValue(true);
     followNotificationRoute(route);
-    expect(navigate).toHaveBeenCalledWith('AdminNewRequests', undefined);
+    expect(navigate).toHaveBeenCalledWith('MainTabs', { screen: 'AdminDashboard' });
 
     navigate.mockClear();
     canGoBack.mockReturnValue(false);
     followNotificationRoute(route);
-    expect(navigate).toHaveBeenCalledWith('AdminNewRequests', undefined);
+    expect(navigate).toHaveBeenCalledWith('MainTabs', { screen: 'AdminDashboard' });
   });
 });

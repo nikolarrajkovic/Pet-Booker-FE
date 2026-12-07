@@ -91,6 +91,26 @@ export function resourcesForNotification(notification: { type?: unknown }): stri
     case NotificationType.AdminQueueCleared:
       resources.add('service-providers');
       resources.add('reviews');
+      resources.add('adoption-listings');
+      break;
+
+    // Adoption: a decision on a listing moves the listing; anything about a request moves the
+    // requests (and, by the cache fan-out, their listings: reserved, available, adopted).
+    case NotificationType.AdoptionListingApproved:
+    case NotificationType.AdoptionListingDeclined:
+      resources.add('adoption-listings');
+      break;
+    case NotificationType.AdoptionRequestReceived:
+    case NotificationType.AdoptionRequestWithdrawn:
+    case NotificationType.AdoptionRequestAccepted:
+    case NotificationType.AdoptionRequestDeclined:
+      resources.add('adoption-requests');
+      break;
+    case NotificationType.AdoptionListingClosed:
+    case NotificationType.AdoptionCompleted:
+    case NotificationType.AdoptionListingRemoved:
+      resources.add('adoption-requests');
+      resources.add('adoption-listings');
       break;
 
     // Reports waiting past their deadline: the reports queue and its counts.
