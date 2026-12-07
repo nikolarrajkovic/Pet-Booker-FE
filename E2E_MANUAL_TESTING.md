@@ -332,6 +332,22 @@ Needs BE-M1 and BE-M2 on the stack, AuthApi restarted after them, and a member l
 | 7h.7 | `GET /api/community-guidelines` after accepting                       | `acceptedVersion` = the app's version, `mustAccept` false                           |
 | 7h.8 | 360 and 1440 px, both themes, sr and ru                               | The dialog and modal fit and scroll; reasons one per row                            |
 
+## 7i. Community moderation: the reports queue (Community)
+
+Needs BE-M2 and a reportable kind (BE-5 for adoption, BE-F1 for the forum), AuthApi restarted, and the admin login.
+
+| #    | Step                                                       | Expected                                                                                         |
+| ---- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 7i.1 | Two members report the same listing; open `/admin/reports` | One case: the listing, both reasons, "2 reports"; Overdue once it has waited past 24 hours       |
+| 7i.2 | Show reports                                               | Both reports with reporter, reason, details, date and what they saw                              |
+| 7i.3 | Resolve → Hide with "Too short"                            | "Write at least 10 characters."; nothing sent                                                    |
+| 7i.4 | Resolve → Hide with a reason                               | "Decision saved"; the case moves to Resolved with who and when; the lister is told               |
+| 7i.5 | Resolve → Delete on a cruelty case                         | "Keep photos as evidence" ticked; the listing is taken down; held photos show under Show reports |
+| 7i.6 | Dismiss                                                    | A confirmation; the case moves to Dismissed; the content stays                                   |
+| 7i.7 | Two admins resolve the same case                           | The second sees "already decided" and the queue reloads                                          |
+| 7i.8 | Dashboard and sidebar, an area live / all dark             | The Reports tile with "{n} new" and the sidebar item / neither                                   |
+| 7i.9 | 390 and 1440 px, both themes, sr and ru                    | Cards on the phone, rows on the web; the dialog fits and scrolls                                 |
+
 ## 7d. The adoption agreement (Community)
 
 Opens by URL while adoption is dark. Until a lawyer-approved version ships (BE-AG3), the API publishes nothing.

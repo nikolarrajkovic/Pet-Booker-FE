@@ -264,6 +264,14 @@ export const NAV_ITEMS: NavItem[] = [
     community: 'adoption',
   },
   {
+    route: 'AdminContentReports',
+    labelKey: 'admin.reportsTitle',
+    icon: 'flag-outline',
+    group: 'admin',
+    requires: 'admin',
+    community: 'hub',
+  },
+  {
     route: 'AdminBookings',
     labelKey: 'adminBookings.title',
     icon: 'calendar-outline',

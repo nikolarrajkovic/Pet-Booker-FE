@@ -142,8 +142,7 @@ export const NotificationType = {
   HealthRecordDueSoon: 63,
   /**
    * Reports have waited past the moderation deadline (BE-M2, README D28): to every admin, once per
-   * report, by push and e-mail. Its data carries the count. Opens the admin dashboard until the
-   * reports queue exists (FE-M2).
+   * report, by push and e-mail. Its data carries the count. Opens the reports queue.
    */
   ContentReportOverdue: 74,
 } as const;

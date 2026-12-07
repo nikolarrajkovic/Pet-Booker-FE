@@ -78,3 +78,8 @@ it('opens Blocked members at settings/blocked-users, signed in only', () => {
   expect(state.routes.at(-1).name).toBe('BlockedUsers');
   expect(isGuestPath('settings/blocked-users')).toBe(false);
 });
+
+it('opens the reports queue at admin/reports', () => {
+  const state = getStateFromPath('admin/reports', linking.config!) as any;
+  expect(state.routes.at(-1).name).toBe('AdminContentReports');
+});

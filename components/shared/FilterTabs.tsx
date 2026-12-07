@@ -162,3 +162,30 @@ export function moderationTabs(rejectedLabelKey: string): readonly FilterTab<Mod
     },
   ] as const;
 }
+
+/** The content reports queue's tabs: Open, Resolved, Dismissed (`REPORT_TABS`). */
+export function reportTabs(): readonly FilterTab<'open' | 'resolved' | 'dismissed'>[] {
+  return [
+    {
+      key: 'open',
+      labelKey: 'admin.reportsOpen',
+      icon: 'flag-outline',
+      activeColor: '#A16207',
+      activeBg: '#FEF9C3',
+    },
+    {
+      key: 'resolved',
+      labelKey: 'admin.reportsResolved',
+      icon: 'checkmark-circle-outline',
+      activeColor: '#15803D',
+      activeBg: '#DCFCE7',
+    },
+    {
+      key: 'dismissed',
+      labelKey: 'admin.reportsDismissed',
+      icon: 'close-circle-outline',
+      activeColor: '#374151',
+      activeBg: '#F3F4F6',
+    },
+  ];
+}
