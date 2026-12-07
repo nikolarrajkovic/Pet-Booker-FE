@@ -133,6 +133,24 @@ export const NotificationType = {
   PetDroppedOff: 51,
   /** Support settled a booking (called off, completed, a no-show), with its reason. Both sides. */
   BookingChangedBySupport: 52,
+  // ── Adoption (Community); each carries { adoptionListingId }, and { adoptionRequestId } when
+  //    it is about a request ──────────────────────────────────────────────────────────────────
+  /** An admin approved the member's listing. To the lister. */
+  AdoptionListingApproved: 53,
+  /** An admin declined the listing (needs changes, or taken down), with the reason. To the lister. */
+  AdoptionListingDeclined: 54,
+  /** Someone asked to adopt the member's animal. To the lister. */
+  AdoptionRequestReceived: 55,
+  /** The requester withdrew (or blocked the lister, or their account closed). To the lister. */
+  AdoptionRequestWithdrawn: 56,
+  /** The lister accepted: both contacts are visible now. To the requester. */
+  AdoptionRequestAccepted: 57,
+  /** The lister declined or released the request. To the requester. */
+  AdoptionRequestDeclined: 58,
+  /** The listing closed (adopted by someone else, withdrawn, its lister gone). To each requester. */
+  AdoptionListingClosed: 59,
+  /** The lister marked the adoption as done. To the adopter. */
+  AdoptionCompleted: 60,
   /**
    * Community (53–73 are the Community plan's numbers). A due item on a pet's health record is a
    * week away; to the pet's owner, once per due date. Names the pet and the date only, never the
@@ -144,6 +162,12 @@ export const NotificationType = {
    * Reports have waited past the moderation deadline (BE-M2, README D28): to every admin, once per
    * report, by push and e-mail. Its data carries the count. Opens the reports queue.
    */
+  /**
+   * Moderators took a listing down, or closed a request after a report: a safety notice to the
+   * requesters (adoption is free, report anyone who asked for money). It carries no listing text
+   * and opens the request page, whose banner says what happened.
+   */
+  AdoptionListingRemoved: 66,
   ContentReportOverdue: 74,
 } as const;
 
@@ -320,6 +344,9 @@ export type NotificationPayload = {
   /** Health records (Community): the pet and the record a reminder is about. */
   petId: number | null;
   petHealthRecordId: number | null;
+  /** Adoption (Community): the listing, and the request when the notification is about one. */
+  adoptionListingId: number | null;
+  adoptionRequestId: number | null;
 };
 
 /** Reads one id out of a payload bag, accepting the numeric strings a push may deliver. */
@@ -345,6 +372,8 @@ function toPayload(
     serviceProviderId: payloadId(data, 'serviceProviderId'),
     petId: payloadId(data, 'petId'),
     petHealthRecordId: payloadId(data, 'petHealthRecordId'),
+    adoptionListingId: payloadId(data, 'adoptionListingId'),
+    adoptionRequestId: payloadId(data, 'adoptionRequestId'),
   };
 }
 

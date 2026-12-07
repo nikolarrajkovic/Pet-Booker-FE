@@ -140,12 +140,12 @@ describe('routeForNotification — one destination per type', () => {
     ).toContain('BookingDetails');
   });
 
-  // The admin digest must land on the ADMIN application queue. 'NewRequests' is the partner's
-  // booking inbox under a confusingly similar name, and routing the digest there showed an admin
-  // "0 pending requests" next to a digest saying 45 were waiting.
-  it('sends the admin queue digest to the admin application queue, not the partner inbox', () => {
-    expect(routeOf(routeForNotification(stored('AdminPendingQueue')))).toEqual([
-      'AdminNewRequests',
+  // The admin digest counts several queues (applications, reviews, adoption listings), so it
+  // opens the Admin Dashboard, whose tiles badge each of them. Never 'NewRequests': that is the
+  // partner's booking inbox under a confusingly similar name.
+  it('sends the admin queue digest to the Admin Dashboard, not the partner inbox', () => {
+    expect(routeForNotification(stored('AdminPendingQueue'))).toEqual([
+      { name: 'MainTabs', params: { screen: 'AdminDashboard' } },
     ]);
     // Nothing to open once the queue is empty, so it stays in the feed.
     expect(routeOf(routeForNotification(stored('AdminQueueCleared')))).toEqual(['Notifications']);
@@ -188,6 +188,49 @@ describe('routeForNotification — one destination per type', () => {
     expect(routeOf(routeForNotification(stored('HealthRecordDueSoon')))).toEqual(['HealthRecords']);
   });
 
+  it("opens a decision on the member's listing at the listing, behind My listings", () => {
+    for (const name of ['AdoptionListingApproved', 'AdoptionListingDeclined'] as const) {
+      expect(routeForNotification(stored(name, { adoptionListingId: 12 }))).toEqual([
+        { name: 'MyAdoptions', params: { tab: 'listings' } },
+        { name: 'AdoptionListingDetail', params: { listingId: 12 } },
+      ]);
+      expect(routeForNotification(stored(name))).toEqual([
+        { name: 'MyAdoptions', params: { tab: 'listings' } },
+      ]);
+    }
+  });
+
+  it("opens a request on the member's listing among the received ones", () => {
+    for (const name of ['AdoptionRequestReceived', 'AdoptionRequestWithdrawn'] as const) {
+      expect(
+        routeForNotification(stored(name, { adoptionListingId: 12, adoptionRequestId: 70 }))
+      ).toEqual([
+        { name: 'MyAdoptions', params: { tab: 'received' } },
+        { name: 'AdoptionRequestDetail', params: { requestId: 70 } },
+      ]);
+    }
+  });
+
+  it("opens news about the member's own request among the sent ones", () => {
+    for (const name of [
+      'AdoptionRequestAccepted',
+      'AdoptionRequestDeclined',
+      'AdoptionListingClosed',
+      'AdoptionCompleted',
+      'AdoptionListingRemoved',
+    ] as const) {
+      expect(
+        routeForNotification(stored(name, { adoptionListingId: 12, adoptionRequestId: 70 }))
+      ).toEqual([
+        { name: 'MyAdoptions', params: { tab: 'sent' } },
+        { name: 'AdoptionRequestDetail', params: { requestId: 70 } },
+      ]);
+      expect(routeForNotification(stored(name))).toEqual([
+        { name: 'MyAdoptions', params: { tab: 'sent' } },
+      ]);
+    }
+  });
+
   it('never strands a notification, however little the payload says', () => {
     for (const name of names) {
       const route = routeForNotification(stored(name));
@@ -213,6 +256,8 @@ describe('the two transports agree', () => {
       certificateId: 2,
       petId: 6,
       petHealthRecordId: 9,
+      adoptionListingId: 12,
+      adoptionRequestId: 70,
     };
     for (const name of names) {
       expect(routeForPayload(pushNotificationPayload(pushed(name, ids)))).toEqual(

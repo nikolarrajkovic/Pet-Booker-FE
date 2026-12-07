@@ -109,6 +109,15 @@ const VISUAL_BY_NAME: Record<
   // Community: something on a pet's health record is due in a week.
   HealthRecordDueSoon: { icon: 'medkit-outline', accent: 'warning' },
   ContentReportOverdue: { icon: 'flag-outline', accent: 'warning' },
+  AdoptionListingApproved: { icon: 'paw-outline', accent: 'brand' },
+  AdoptionListingDeclined: { icon: 'close-circle-outline', accent: 'danger' },
+  AdoptionRequestReceived: { icon: 'mail-unread-outline', accent: 'brand' },
+  AdoptionRequestWithdrawn: { icon: 'arrow-undo-outline', accent: 'info' },
+  AdoptionRequestAccepted: { icon: 'checkmark-circle-outline', accent: 'brand' },
+  AdoptionRequestDeclined: { icon: 'close-circle-outline', accent: 'danger' },
+  AdoptionListingClosed: { icon: 'lock-closed-outline', accent: 'info' },
+  AdoptionCompleted: { icon: 'heart-outline', accent: 'brand' },
+  AdoptionListingRemoved: { icon: 'warning-outline', accent: 'danger' },
 };
 
 const VISUAL_BY_TYPE = new Map<number, Visual>(
