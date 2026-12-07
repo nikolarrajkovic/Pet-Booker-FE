@@ -45,6 +45,7 @@ import {
 import { ApprovalStatus } from '../../../services/service-providers';
 import DateField from '../../pet-health-record-form-screen/components/DateField';
 import { addToDateOnly } from '../../pet-health-record-form-screen/healthDates';
+import { isUnder18 } from '../adoptionFormat';
 import ApproximateAgeHelper from '../components/ApproximateAgeHelper';
 import ListingPhotosField from '../components/ListingPhotosField';
 import TriStateChips from '../components/TriStateChips';
@@ -68,13 +69,6 @@ const EXOTIC: readonly number[] = [
   PetSpecies.Other,
 ];
 const today = () => formatDateOnly(new Date());
-
-function isUnder18(dateOfBirth: string | null | undefined): boolean {
-  const born = parseDateOnly(dateOfBirth);
-  if (!born) return false;
-  const eighteenth = new Date(born.getFullYear() + 18, born.getMonth(), born.getDate());
-  return new Date() < eighteenth;
-}
 
 /**
  * Add a listing, edit one, or "List again" (backend `docs/community/adoption-frontend.md` §6.3.3).
@@ -160,7 +154,7 @@ export default function AdoptionListingFormScreen() {
         }}
       />
     );
-  } else if (isUnder18(user.data?.dateOfBirth)) {
+  } else if (isUnder18(user.data?.dateOfBirth, today())) {
     body = <MessageState icon="person-outline" message={t('adoption.underageToList')} />;
   } else if (
     !isEdit &&

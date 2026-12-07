@@ -14,6 +14,7 @@ import { isCommunityLive } from '../../../navigation/communityFeatures';
 import { linkTo, screenHref } from '../../../navigation/links';
 import { CommunityAreaCard, CommunityQuickActions, type CommunityQuickAction } from '../components';
 import { useHealthSummary } from '../../health-records-screen/useHealthSummary';
+import { adoptionTileTarget, useAdoptionCounts } from '../../adoption-screen/useAdoptionCounts';
 import { dueWhen } from '../../../components/health/dueWhen';
 
 /**
@@ -56,6 +57,27 @@ export default function CommunityScreen() {
           : t('health.hubNothingDue'),
       ]
     : undefined;
+
+  // The adoption card's lines and destination: what waits for the member's answer, or a request
+  // of theirs that was accepted. Fail-soft: a failed summary drops the lines and keeps the card.
+  const adoption = useAdoptionCounts(adoptionLive);
+  const adoptionLines = [
+    adoption.receivedPending
+      ? tPlural(adoption.receivedPending, {
+          one: 'community.adoptionNewRequestsOne',
+          few: 'community.adoptionNewRequestsFew',
+          many: 'community.adoptionNewRequests',
+        })
+      : null,
+    adoption.sentAccepted
+      ? tPlural(adoption.sentAccepted, {
+          one: 'community.adoptionAcceptedOne',
+          few: 'community.adoptionAcceptedFew',
+          many: 'community.adoptionAccepted',
+        })
+      : null,
+  ].filter((line): line is string => !!line);
+  const adoptionTarget = adoptionTileTarget(adoption);
 
   const quickActions: CommunityQuickAction[] = [];
   if (adoptionLive) {
@@ -127,7 +149,8 @@ export default function CommunityScreen() {
                 icon="heart-outline"
                 title={t('adoption.title')}
                 body={t('community.adoptionBody')}
-                {...linkTo(navigation, 'AdoptionList')}
+                lines={adoptionLines.length ? adoptionLines : undefined}
+                {...linkTo(navigation, adoptionTarget.name, adoptionTarget.params)}
               />
             ) : null}
             {healthLive ? (

@@ -29,7 +29,9 @@ import {
   SPECIES_DETAIL_MAX_LENGTH,
 } from '../../../services/pets';
 import { LoadingState, MessageState } from '../../../components/shared/ListState';
-import { toPetFormValues, type PetFormValues } from '../petForm';
+import { petFormSeedFromListing, toPetFormValues, type PetFormValues } from '../petForm';
+import { useResource } from '../../../hooks/useResource';
+import { getAdoptionListing } from '../../../services/adoption-listings';
 import { getErrorMessage } from '../../../services/http';
 import { useAuth } from '../../../context/AuthContext';
 import { showAlert } from '../../../services/alert';
@@ -46,6 +48,8 @@ type AddPetRouteParams = {
   petId?: number | string;
   /** EditPet opened from My Pets: the pet's values in memory, so the form opens at once. */
   pet?: PetFormValues;
+  /** "Add {name} to My Pets" after an adoption: a new pet filled in from that listing. */
+  fromAdoptionListingId?: number;
 };
 
 /**
@@ -63,6 +67,15 @@ export default function AddPetScreen() {
   const handedOver = route.params?.pet;
   const petId = route.params?.petId;
   const needsLoad = !handedOver && petId != null;
+  const { currentUser } = useAuth();
+  const fromListingId = Number(route.params?.fromAdoptionListingId);
+  const fromListing = !needsLoad && !handedOver && Number.isFinite(fromListingId);
+  // Its own cache key, read once: a refresh of the listing elsewhere must not reseed the form.
+  const listingSeed = useResource(
+    ['adoption-listings', fromListingId, currentUser?.id ?? 0, 'pet'],
+    () => getAdoptionListing(fromListingId),
+    { enabled: fromListing, revalidate: false }
+  );
   const [loaded, setLoaded] = useState<PetFormValues | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -107,12 +120,31 @@ export default function AddPetScreen() {
     );
   }
 
+  if (fromListing && listingSeed.isLoading) {
+    return (
+      <ScreenLayout
+        narrow
+        headerVariant="standard"
+        showBackButton
+        headerTitle={t('addPet.titleAdd')}
+        contentBg={bgColor}>
+        <LoadingState />
+      </ScreenLayout>
+    );
+  }
+
   const existingPet = handedOver ?? loaded ?? undefined;
+  // A failed listing load starts an empty form: the adopter can still add the pet by hand.
+  const seed =
+    !existingPet && fromListing && listingSeed.data
+      ? petFormSeedFromListing(listingSeed.data)
+      : undefined;
   return (
     <PetForm
       // A fresh form per pet: its fields take their starting values once, when they mount.
-      key={existingPet?.id ?? 'new'}
+      key={existingPet?.id ?? (seed ? `listing-${fromListingId}` : 'new')}
       existingPet={existingPet}
+      seed={seed}
       goBackOnSave={route.params?.goBackOnSave}
     />
   );
@@ -120,9 +152,12 @@ export default function AddPetScreen() {
 
 function PetForm({
   existingPet,
+  seed,
   goBackOnSave,
 }: {
   existingPet?: PetFormValues;
+  /** A new pet's starting values (from an adoption listing); ignored when editing. */
+  seed?: PetFormValues;
   goBackOnSave?: boolean;
 }) {
   const gutter = usePageGutter();
@@ -196,16 +231,18 @@ function PetForm({
     const i = existingPet?.photos?.findIndex((p) => p.isSelected) ?? -1;
     return i >= 0 ? i : 0;
   });
-  const [petName, setPetName] = useState(existingPet?.name || '');
-  const [petType, setPetType] = useState<number | null>(existingPet?.petTypeNum ?? null);
+  // What the fields start from: the pet being edited, else a seed (an adopted animal), else empty.
+  const start = existingPet ?? seed;
+  const [petName, setPetName] = useState(start?.name || '');
+  const [petType, setPetType] = useState<number | null>(start?.petTypeNum ?? null);
   // What an Other animal is ("Dwarf rabbit"); kept while another species is picked, so switching
   // away and back does not lose it, and sent only for Other.
-  const [speciesDetail, setSpeciesDetail] = useState(existingPet?.speciesDetail || '');
+  const [speciesDetail, setSpeciesDetail] = useState(start?.speciesDetail || '');
   const isOther = petType === PetSpecies.Other;
-  const [breed, setBreed] = useState(existingPet?.breed || '');
-  const [sex, setSex] = useState<number | null>(existingPet?.sexNum ?? null);
+  const [breed, setBreed] = useState(start?.breed || '');
+  const [sex, setSex] = useState<number | null>(start?.sexNum ?? null);
   const [birthDate, setBirthDate] = useState<Date | null>(
-    existingPet?.dateOfBirth ? new Date(existingPet.dateOfBirth) : null
+    start?.dateOfBirth ? new Date(start.dateOfBirth) : null
   );
   const [showBirthDatePicker, setShowBirthDatePicker] = useState(false);
   const [weight, setWeight] = useState(existingPet?.weight || '');
@@ -366,6 +403,17 @@ function PetForm({
           paddingHorizontal: gutter.value,
         }}>
         <FormCard>
+          {seed ? (
+            <View
+              className="mb-4 flex-row rounded-xl p-3"
+              style={{ backgroundColor: hex.inputBg }}
+              testID="add-pet-from-listing-note">
+              <Ionicons name="heart-outline" size={18} color={hex.subtext} />
+              <Text className={`ml-2 flex-1 text-sm ${textColor}`}>
+                {t('adoption.addToMyPetsNote')}
+              </Text>
+            </View>
+          ) : null}
           <PetPhotoUploader
             photos={petPhotos.map((p) => p.uri)}
             isDarkMode={isDarkMode}

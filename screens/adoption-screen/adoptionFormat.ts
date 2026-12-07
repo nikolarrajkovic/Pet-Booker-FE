@@ -354,3 +354,15 @@ export function listingIsPublic(dto: FreshnessFields, today: string): boolean {
     !isStale(dto, today)
   );
 }
+
+/**
+ * Whether a stored "YYYY-MM-DD" date of birth is under 18 years before today. A member with no
+ * stored date is not under 18 here: the 18+ box is then the whole check, as on the server.
+ */
+export function isUnder18(dateOfBirth: string | null | undefined, today: string): boolean {
+  const born = parseDateOnly(dateOfBirth);
+  const now = parseDateOnly(today);
+  if (!born || !now) return false;
+  const eighteenth = new Date(born.getFullYear() + 18, born.getMonth(), born.getDate());
+  return now < eighteenth;
+}

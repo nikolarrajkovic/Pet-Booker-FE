@@ -142,7 +142,7 @@ export default function OwnerListingPanel({
         run(
           () => completeAdoptionRequest(accepted.id),
           t('adoption.completedToast'),
-          () => onChanged()
+          () => navigation.replace('AdoptionRequestDetail', { requestId: accepted.id })
         )
     );
   const withdraw = () =>
@@ -182,7 +182,7 @@ export default function OwnerListingPanel({
           text={t('adoption.seeRequests', { n: requests })}
           variant="outline"
           disabled={busy}
-          {...linkTo(navigation, 'MyAdoptions')}
+          {...linkTo(navigation, 'MyAdoptions', { tab: 'received', listingId: listing.id })}
         />
       ) : null}
       {open && accepted ? (
@@ -199,7 +199,7 @@ export default function OwnerListingPanel({
           ) : null}
           <Text
             accessibilityRole="link"
-            onPress={() => navigation.navigate('AdoptionRequestDetail', { requestId: accepted.id })}
+            {...linkTo(navigation, 'AdoptionRequestDetail', { requestId: accepted.id })}
             className="mt-2 text-sm font-semibold text-brand-600">
             {t('adoption.openAcceptedRequest')}
           </Text>

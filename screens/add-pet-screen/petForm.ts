@@ -1,4 +1,5 @@
 import type { PetResponse } from '../../services/pets';
+import type { AdoptionListingDto } from '../../services/adoption-listings';
 import { resolveImageUrl } from '../../services/service-providers';
 
 /**
@@ -44,5 +45,26 @@ export function toPetFormValues(pet: PetResponse): PetFormValues {
     additionalNotes: pet.additionalNotes ?? '',
     image: resolveImageUrl(pet.photoUrl) || null,
     photos: pet.photos,
+  };
+}
+
+/**
+ * "Add {name} to My Pets" after an adoption (backend `docs/community/adoption-frontend.md` §6.2):
+ * a new pet filled in from the listing, its name, kind, breed, sex and date of birth. No photos
+ * (the listing's stay with the giver) and no id, so the form saves a new pet. An unknown sex is
+ * left for the adopter to choose.
+ */
+export function petFormSeedFromListing(dto: AdoptionListingDto): PetFormValues {
+  return {
+    id: '',
+    name: dto.name?.trim() ?? '',
+    petTypeNum: dto.species,
+    speciesDetail: dto.speciesDetail ?? '',
+    sexNum: dto.sex === 1 || dto.sex === 2 ? dto.sex : undefined,
+    breed: dto.breed?.trim() ?? '',
+    dateOfBirth: dto.birthDate || undefined,
+    weight: '',
+    height: '',
+    image: null,
   };
 }

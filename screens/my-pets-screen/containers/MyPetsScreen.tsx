@@ -14,6 +14,8 @@ import IllustratedEmptyState from '../../../components/shared/IllustratedEmptySt
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { isCommunityLive } from '../../../navigation/communityFeatures';
 import { linkTo } from '../../../navigation/links';
+import { useResource } from '../../../hooks/useResource';
+import { AdoptionListingView, getAdoptionListingsPage } from '../../../services/adoption-listings';
 
 function resolveUrl(path: string | null | undefined): string | null {
   if (!path) return null;
@@ -56,6 +58,21 @@ export default function MyPetsScreen() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [pendingDeletePet, setPendingDeletePet] = useState<PetResponse | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+
+  // While adoption is live, deleting a pet with an open listing doesn't close the listing: the
+  // confirm says so. Read when the confirm opens; a failure just leaves the sentence out.
+  const adoptionLive = isCommunityLive('adoption');
+  const openListings = useResource(
+    ['adoption-listings', 'mine-open', currentUser?.id ?? 0],
+    () =>
+      getAdoptionListingsPage({ view: AdoptionListingView.Mine, isOpen: true, perPage: 5 })
+        .then((page) => page.items)
+        .catch(() => []),
+    { enabled: adoptionLive && !!pendingDeletePet && !!currentUser }
+  );
+  const listedPet =
+    !!pendingDeletePet &&
+    (openListings.data ?? []).some((l) => l.petId === Number(pendingDeletePet.id));
 
   // Tracks the last refreshKey we fetched for — re-fetch only when it changes
   const prevRefreshKeyRef = useRef<number | undefined>(undefined);
@@ -186,6 +203,11 @@ export default function MyPetsScreen() {
         text={[
           t('pets.deleteConfirm', { name: pendingDeletePet?.name ?? t('pets.thisPet') }),
           isCommunityLive('health') ? t('pets.deleteHealthNote') : null,
+          listedPet
+            ? t('adoption.petHasOpenListing', {
+                name: pendingDeletePet?.name ?? t('pets.thisPet'),
+              })
+            : null,
         ]
           .filter(Boolean)
           .join(' ')}

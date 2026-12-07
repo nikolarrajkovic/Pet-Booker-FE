@@ -27,22 +27,19 @@ import {
   getAdoptionSummary,
   type AdoptionListingDto,
 } from '../../../services/adoption-listings';
-import { listingBadges, listingIsPublic, requestCtaOf, type BadgeTone } from '../adoptionFormat';
+import {
+  isUnder18,
+  listingBadges,
+  listingIsPublic,
+  requestCtaOf,
+  type BadgeTone,
+} from '../adoptionFormat';
 import BadgePill from '../components/BadgePill';
 import OwnerListingPanel from '../components/OwnerListingPanel';
 import AdminListingPanel from '../components/AdminListingPanel';
 import ListingGallery from '../components/ListingGallery';
 import RequestCtaPanel from '../components/RequestCtaPanel';
 import { ListingBody, ListingNotices } from '../components/ListingSections';
-
-/** Whether a "YYYY-MM-DD" birth date is under 18 years before today. */
-function isUnder18(dateOfBirth: string | null | undefined, today: string): boolean {
-  const born = parseDateOnly(dateOfBirth);
-  const now = parseDateOnly(today);
-  if (!born || !now) return false;
-  const eighteenth = new Date(born.getFullYear() + 18, born.getMonth(), born.getDate());
-  return now < eighteenth;
-}
 
 /**
  * One animal looking for a home (`/community/adoption/:listingId`, backend

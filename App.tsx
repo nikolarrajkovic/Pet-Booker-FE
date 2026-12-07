@@ -50,6 +50,9 @@ import LegalScreen from './screens/legal-screen/containers/LegalScreen';
 import AdoptionAgreementScreen from './screens/adoption-agreement-screen/containers/AdoptionAgreementScreen';
 import AdoptionListScreen from './screens/adoption-screen/containers/AdoptionListScreen';
 import AdoptionListingDetailScreen from './screens/adoption-screen/containers/AdoptionListingDetailScreen';
+import RequestAdoptionScreen from './screens/adoption-screen/containers/RequestAdoptionScreen';
+import MyAdoptionsScreen from './screens/adoption-screen/containers/MyAdoptionsScreen';
+import AdoptionRequestDetailScreen from './screens/adoption-screen/containers/AdoptionRequestDetailScreen';
 import AdoptionListingFormScreen from './screens/adoption-screen/containers/AdoptionListingFormScreen';
 import HelpScreen from './screens/help-screen/containers/HelpScreen';
 import PaymentMethodsScreen from './screens/payment-methods-screen/containers/PaymentMethodsScreen';
@@ -387,6 +390,17 @@ function AppContent() {
                     component={AdoptionListingFormScreen}
                     options={{ animation: 'slide_from_bottom' }}
                   />
+                  {/* Requests (FE-A5): asking to adopt, My adoptions and one request's page. */}
+                  <Stack.Screen
+                    name="RequestAdoption"
+                    component={RequestAdoptionScreen}
+                    options={{ animation: 'slide_from_bottom' }}
+                  />
+                  <Stack.Screen name="MyAdoptions" component={MyAdoptionsScreen} />
+                  <Stack.Screen
+                    name="AdoptionRequestDetail"
+                    component={AdoptionRequestDetailScreen}
+                  />
                   <Stack.Screen name="Help" component={HelpScreen} />
                   <Stack.Screen name="PaymentMethods" component={PaymentMethodsScreen} />
                   <Stack.Screen name="BecomePartner" component={BecomePartnerScreen} />
@@ -560,6 +574,9 @@ const SCREEN_TITLE_KEYS: Record<string, TranslationKey> = {
   AdoptionListingDetail: 'adoption.detailTitle',
   CreateAdoptionListing: 'adoption.formTitleCreate',
   EditAdoptionListing: 'adoption.formTitleEdit',
+  RequestAdoption: 'adoption.requestPageTitle',
+  MyAdoptions: 'adoption.myTitle',
+  AdoptionRequestDetail: 'adoption.requestDetailTitle',
   Help: 'help.title',
   PaymentMethods: 'payments.methodsTitle',
   NewRequests: 'partnerHub.requests',
