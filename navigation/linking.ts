@@ -107,7 +107,8 @@ export const linking: LinkingOptions<ReactNavigation.RootParamList> = {
 
       // ── Account ───────────────────────────────────────────────────────────────────────────
       MyPets: 'pets',
-      AddPet: 'pets/new',
+      // `fromAdoptionListingId`: "Add to My Pets" after an adoption (FE-A5), a number on reload.
+      AddPet: { path: 'pets/new', parse: { fromAdoptionListingId: Number } },
       // Editing has an address of its own. It used to be AddPet with the whole pet as a param,
       // which read `/pets/new?pet=[object Object]` and came back from a reload as that string —
       // an empty form. The pet's values are a head start from My Pets and stay out of the URL;
@@ -243,6 +244,28 @@ export const linking: LinkingOptions<ReactNavigation.RootParamList> = {
       },
       EditAdoptionListing: {
         path: 'community/adoption/:listingId/edit',
+        parse: { listingId: Number },
+        stringify: {
+          listingId: (id: number | string) => String(id),
+          listing: () => 'undefined',
+        },
+      },
+      // Requests (FE-A5), signed in only. `mine` and `requests/:id` are static segments, so they
+      // win over :listingId; `tab` and `closed` ride as the query string.
+      MyAdoptions: {
+        path: 'community/adoption/mine',
+        parse: { listingId: Number },
+      },
+      AdoptionRequestDetail: {
+        path: 'community/adoption/requests/:requestId',
+        parse: { requestId: Number },
+        stringify: {
+          requestId: (id: number | string) => String(id),
+          request: () => 'undefined',
+        },
+      },
+      RequestAdoption: {
+        path: 'community/adoption/:listingId/request',
         parse: { listingId: Number },
         stringify: {
           listingId: (id: number | string) => String(id),

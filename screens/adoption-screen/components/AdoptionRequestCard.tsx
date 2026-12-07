@@ -1,0 +1,116 @@
+import React from 'react';
+import { Text, View } from 'react-native';
+import { useNavigation } from '@react-navigation/native';
+import Button from '../../../components/shared/Button';
+import MemberLine from '../../../components/community/MemberLine';
+import { useLocale } from '../../../context/LocaleContext';
+import { useThemeColors } from '../../../hooks/useThemeColors';
+import { formatShortDate } from '../../../i18n/dates';
+import { linkTo } from '../../../navigation/links';
+import {
+  AdoptionRequestStatus,
+  type AdoptionRequestDto,
+} from '../../../services/adoption-requests';
+import { requestBadge } from '../adoptionFormat';
+import { canOpenListing } from '../requestActions';
+import type { useRequestActions } from '../useRequestActions';
+import BadgePill from './BadgePill';
+import ContactCard from './ContactCard';
+import RequestActionButtons from './RequestActionButtons';
+import RequestBanners from './RequestBanners';
+import RequestListingSummary from './RequestListingSummary';
+
+type Props = {
+  request: AdoptionRequestDto;
+  /** `lister`: a request received on the member's listing; `requester`: one they sent. */
+  role: 'lister' | 'requester';
+  actions: ReturnType<typeof useRequestActions>;
+};
+
+const shortDate = (instant: string | null | undefined) => {
+  if (!instant) return '';
+  const date = new Date(instant);
+  return Number.isNaN(date.getTime()) ? '' : formatShortDate(date);
+};
+
+/**
+ * One request in My adoptions (backend `docs/community/adoption-frontend.md` §6.3.5). Not a link,
+ * because it holds buttons: "View request" opens its page. A received request shows who asked; a
+ * sent one shows the animal and its giver, and once accepted the giver's contact.
+ */
+export default function AdoptionRequestCard({ request, role, actions }: Props) {
+  const navigation = useNavigation<any>();
+  const { t, tEnum } = useLocale();
+  const { textColor, subtextColor, cardBg, borderColor } = useThemeColors();
+  const card = request.adoptionListing;
+  const withheld = request.closedByModerator || request.answersWithheld;
+  const accepted =
+    request.status === AdoptionRequestStatus.Accepted ||
+    request.status === AdoptionRequestStatus.Completed;
+
+  return (
+    <View
+      testID={`adoption-request-card-${request.id}`}
+      className={`mb-3 rounded-2xl border p-4 ${cardBg} ${borderColor}`}
+      style={{ gap: 12 }}>
+      {role === 'lister' ? (
+        <View>
+          <MemberLine
+            member={request.requester}
+            caption={t('adoption.sentOn', { date: shortDate(request.createdAt) })}
+          />
+          <Text className={`mt-2 text-sm ${subtextColor}`} numberOfLines={1}>
+            {t('adoption.forListing', { title: card.title ?? t('adoption.thisAnimal') })}
+          </Text>
+        </View>
+      ) : (
+        <View>
+          <RequestListingSummary
+            card={card}
+            asRequester
+            link={
+              canOpenListing(request)
+                ? linkTo(navigation, 'AdoptionListingDetail', { listingId: card.id })
+                : undefined
+            }
+          />
+          <Text className={`mt-2 text-sm ${subtextColor}`}>
+            {t('adoption.giverLine', {
+              giver: card.listedBy?.displayName ?? t('community.deletedMember'),
+              date: shortDate(request.createdAt),
+            })}
+          </Text>
+        </View>
+      )}
+
+      <View className="flex-row flex-wrap" style={{ gap: 6 }}>
+        <BadgePill
+          tone={requestBadge(request.status)}
+          label={tEnum('adoptionRequestStatus', request.status, '')}
+        />
+      </View>
+
+      <RequestBanners request={request} />
+
+      {!withheld && request.message ? (
+        <Text className={`text-sm ${textColor}`} numberOfLines={2}>
+          {request.message}
+        </Text>
+      ) : null}
+
+      {role === 'requester' && accepted ? <ContactCard request={request} compact /> : null}
+
+      <RequestActionButtons request={request} actions={actions} />
+
+      <Button
+        text={
+          role === 'requester' && request.status === AdoptionRequestStatus.Accepted
+            ? t('adoption.beforeHandover')
+            : t('adoption.viewRequest')
+        }
+        variant="ghost"
+        {...linkTo(navigation, 'AdoptionRequestDetail', { requestId: request.id, request })}
+      />
+    </View>
+  );
+}

@@ -317,6 +317,30 @@ Needs BE-1 on the stack, AuthApi restarted after it (role sync), and the admin l
 | 7g.8 | Dashboard, adoption live / dark         | The Adoption listings tile with "{n} new" / no tile                                                          |
 | 7g.9 | 390 and 1440 px, both themes, sr and ru | Cards on the phone, rows on the web; the dialog fits; nothing clipped                                        |
 
+## 7i. Adoption: requests and My adoptions (Community)
+
+Needs BE-2 on the stack, AuthApi restarted after it (role sync), and two member logins (the seed's `fedemo_lister` and `fedemo_user`).
+
+| #     | Step                                                                   | Expected                                                                                                                            |
+| ----- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 7i.1  | As the requester, Request adoption on an available listing             | The form: city from the profile, three yard chips, no contact chosen, the 18+ box; the consent only once the agreement is published |
+| 7i.2  | Send with a phone number in the message                                | Blocked: "Your contact is shared only when the giver accepts…"; nothing sent                                                        |
+| 7i.3  | Send a complete request                                                | "Request sent. {giver} will be notified."; the request page opens in place of the form; Back goes to My adoptions                   |
+| 7i.4  | The listing again                                                      | "You've asked to adopt {name} · Pending." and View your request                                                                     |
+| 7i.5  | As the lister, Community → Adoption / My adoptions → Requests received | The request with its message; the tab count; See requests on the listing opens the same tab narrowed to it, with a ✕ chip           |
+| 7i.6  | Accept without choosing a contact, then with the phone                 | "Choose how {requester} can reach you."; then "Request accepted…", the listing Reserved, each side sees the other's contact         |
+| 7i.7  | Accept a second request on the reserved listing                        | Accept disabled: "{name} is reserved for another request. Release that request first."                                              |
+| 7i.8  | As the requester, open the accepted request                            | The lister's contact with Call or E-mail, "You shared: …", the safety tips, the agreement's handover card under them                |
+| 7i.9  | As the lister, Mark as adopted before the ready date / after it        | Disabled with the date / confirm, then the request page shows "{name} found a home with {adopter}" and the giver's card             |
+| 7i.10 | As the adopter, the completed request                                  | "You adopted {name}.", the adopter's card, Add {name} to My Pets → Add Pet filled in from the listing, no photos, with the note     |
+| 7i.11 | As the lister of a pet listed from My Pets, the completed request      | "{name} is still in your pets." and Remove from My Pets; gone once removed                                                          |
+| 7i.12 | Decline with a reason; Release with none                               | The requester's request reads Declined with "Reason: …"; the listing is available again after Release                               |
+| 7i.13 | Withdraw a request as the requester                                    | Confirm, "Request withdrawn"; it moves to Closed                                                                                    |
+| 7i.14 | A taken-down listing, as its requester and as its lister               | Red banner "Moderators removed this listing…" and no title / blue "Moderators took your listing down…"                              |
+| 7i.15 | My Pets → delete a pet with an open listing (adoption live)            | The confirm adds "{name} has an open adoption listing…"                                                                             |
+| 7i.16 | Community hub, adoption live, with a waiting request / an accepted one | The card says "{n} new request(s)" / "{n} accepted request(s)" and opens Requests received / Requests sent                          |
+| 7i.17 | 360, 390, 820, 1280 px; both themes; sr and ru                         | Chips wrap; two request cards per row from 1024 px; the request page's aside on the web; nothing clipped                            |
+
 ## 7h. Community moderation: report, block, guidelines (Community)
 
 Needs BE-M1 and BE-M2 on the stack, AuthApi restarted after them, and a member login. Report and Block buttons arrive with FE-A7 and FE-F1; until then the pieces are checked where they are placed.

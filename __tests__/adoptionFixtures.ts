@@ -1,4 +1,5 @@
 import { AdoptionListingStatus, type AdoptionListingDto } from '../services/adoption-listings';
+import { AdoptionRequestStatus, type AdoptionRequestDto } from '../services/adoption-requests';
 
 /** A public, available listing: Mila, a dog in Novi Sad, listed by Ana P. */
 export const listingFixture = (over: Partial<AdoptionListingDto> = {}): AdoptionListingDto => ({
@@ -56,5 +57,56 @@ export const listingFixture = (over: Partial<AdoptionListingDto> = {}): Adoption
   releaseCount: null,
   createdAt: '2026-12-01T10:00:00Z',
   updatedAt: '2026-12-01T10:00:00Z',
+  ...over,
+});
+
+/** A Pending request from Marko J. for Mila, as the lister (Ana P.) reads it. */
+export const requestFixture = (over: Partial<AdoptionRequestDto> = {}): AdoptionRequestDto => ({
+  id: 70,
+  adoptionListingId: 12,
+  adoptionListing: {
+    id: 12,
+    title: 'Mila traži dom',
+    name: 'Mila',
+    species: 1,
+    speciesDetail: null,
+    breed: 'Mešanac',
+    sex: 2,
+    city: 'Novi Sad',
+    photoUrl: '/files/mila.jpg',
+    status: AdoptionListingStatus.Available,
+    approvalStatus: 1,
+    takenDown: false,
+    reservedAt: null,
+    listedBy: { id: 3, displayName: 'Ana P.', avatarUrl: null },
+  },
+  requester: { id: 9, displayName: 'Marko J.', avatarUrl: null },
+  message: 'We have a big fenced yard and a lot of time for walks every day.',
+  city: 'Novi Sad',
+  housingType: 1,
+  yardType: 2,
+  isRenting: false,
+  landlordAllowsPets: null,
+  hasChildren: true,
+  hasOtherPets: false,
+  otherPetsDetails: null,
+  experience: 'Two dogs before.',
+  hoursAlonePerDay: 3,
+  requesterContact: null,
+  confirmsAdult: true,
+  acceptsAgreement: false,
+  agreementVersion: null,
+  status: AdoptionRequestStatus.Pending,
+  declineReason: null,
+  listerContactReply: null,
+  decidedAt: null,
+  closedAt: null,
+  createdAt: '2026-12-02T10:00:00Z',
+  updatedAt: '2026-12-02T10:00:00Z',
+  isMine: false,
+  isForMyListing: true,
+  requesterAdoptionsLastYear: 0,
+  closedByModerator: false,
+  answersWithheld: false,
   ...over,
 });

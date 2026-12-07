@@ -1,7 +1,7 @@
 import { getPathFromState, getStateFromPath } from '@react-navigation/native';
 import { linking } from '../navigation/linking';
 import { isGuestPath } from '../navigation/pendingDeepLink';
-import { listingFixture } from './adoptionFixtures';
+import { listingFixture, requestFixture } from './adoptionFixtures';
 
 /** The adoption URLs (backend docs/community/adoption-frontend.md §6.1). */
 
@@ -68,4 +68,45 @@ it('signs a guest in before the listing form', () => {
 it('opens the admin queue at admin/adoption-listings, never as a guest', () => {
   expect(leaf('admin/adoption-listings').name).toBe('AdminAdoptionListings');
   expect(isGuestPath('admin/adoption-listings')).toBe(false);
+});
+
+it('opens the request form, My adoptions and a request (FE-A5)', () => {
+  expect(leaf('community/adoption/12/request')).toMatchObject({
+    name: 'RequestAdoption',
+    params: { listingId: 12 },
+  });
+  expect(leaf('community/adoption/mine').name).toBe('MyAdoptions');
+  expect(leaf('community/adoption/mine?tab=received&listingId=12').params).toEqual({
+    tab: 'received',
+    listingId: 12,
+  });
+  expect(leaf('community/adoption/requests/70')).toMatchObject({
+    name: 'AdoptionRequestDetail',
+    params: { requestId: 70 },
+  });
+  expect(
+    getPathFromState(
+      stack('RequestAdoption', { listingId: 12, listing: listingFixture() }) as any,
+      config
+    )
+  ).toBe('/community/adoption/12/request');
+  expect(
+    getPathFromState(
+      stack('AdoptionRequestDetail', { requestId: 70, request: requestFixture() }) as any,
+      config
+    )
+  ).toBe('/community/adoption/requests/70');
+});
+
+it('signs a guest in before the request pages', () => {
+  expect(isGuestPath('community/adoption/12/request')).toBe(false);
+  expect(isGuestPath('community/adoption/mine')).toBe(false);
+  expect(isGuestPath('community/adoption/requests/70')).toBe(false);
+});
+
+it('opens Add Pet from an adopted listing with a numeric id', () => {
+  expect(leaf('pets/new?fromAdoptionListingId=12')).toMatchObject({
+    name: 'AddPet',
+    params: { fromAdoptionListingId: 12 },
+  });
 });
