@@ -44,6 +44,23 @@ export const ContentReportView = { Mine: 0, Queue: 1, All: 2 } as const;
 /** Details are free text; required for Other (forum.md §4.3). */
 export const REPORT_DETAILS_MAX = 1000;
 
+/** What a report is about, as an admin reads it (BE-M2 `CommunityContentReadDto`). */
+export type CommunityContentDto = {
+  type: number;
+  id: number;
+  title: string;
+  excerpt: string;
+  isHidden: boolean;
+  /** `ContentHiddenSource`: Moderator 0, CommunityReports 1, ContentFilter 2. */
+  hiddenSource: number | null;
+  isDeleted: boolean;
+  /** A reply's topic. */
+  forumTopicId: number | null;
+  author: CommunityMember | null;
+  /** Photos kept as evidence after a removal, readable by admins only. */
+  heldPhotoSrcs: string[];
+};
+
 export type ContentReportDto = {
   id: number;
   targetType: number;
@@ -66,6 +83,8 @@ export type ContentReportDto = {
   groupReportCount: number;
   groupReasons: number[];
   isOverdue: boolean;
+  /** Admins only; null on a member's own reports. */
+  target: CommunityContentDto | null;
 };
 
 export type ReportContentInput = {

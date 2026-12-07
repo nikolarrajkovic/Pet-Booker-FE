@@ -75,6 +75,7 @@ import AdminNewRequestsScreen from './screens/admin-new-requests-screen/containe
 import ApplicationReviewScreen from './screens/admin-new-requests-screen/containers/ApplicationReviewScreen';
 import AdminPartnersScreen from './screens/admin-partners-screen/containers/AdminPartnersScreen';
 import BlockedUsersScreen from './screens/blocked-users-screen/containers/BlockedUsersScreen';
+import AdminReportsScreen from './screens/admin-reports-screen/containers/AdminReportsScreen';
 import AdminReviewsScreen from './screens/admin-reviews-screen/containers/AdminReviewsScreen';
 import AdminAdoptionListingsScreen from './screens/admin-adoption-listings-screen/containers/AdminAdoptionListingsScreen';
 import PartnerDetailsScreen from './screens/admin-partners-screen/containers/PartnerDetailsScreen';
@@ -442,6 +443,8 @@ function AppContent() {
                   <Stack.Screen name="ApplicationReview" component={ApplicationReviewScreen} />
                   <Stack.Screen name="AdminPartners" component={AdminPartnersScreen} />
                   <Stack.Screen name="AdminReviews" component={AdminReviewsScreen} />
+                  {/* Community content reports (FE-M2); linked once a Community area is live. */}
+                  <Stack.Screen name="AdminContentReports" component={AdminReportsScreen} />
                   {/* Adoption moderation (Community FE-A4); no link until adoption is live. */}
                   <Stack.Screen
                     name="AdminAdoptionListings"
@@ -566,6 +569,7 @@ const SCREEN_TITLE_KEYS: Record<string, TranslationKey> = {
   AdminNewRequests: 'admin.requestsTitle',
   AdminPartners: 'admin.partners',
   AdminReviews: 'admin.reviewsTitle',
+  AdminContentReports: 'admin.reportsTitle',
   BlockedUsers: 'community.blockedTitle',
   AdminAdoptionListings: 'admin.adoptionListingsTitle',
   AdminBookings: 'adminBookings.title',

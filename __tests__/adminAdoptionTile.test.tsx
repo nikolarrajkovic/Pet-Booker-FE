@@ -11,13 +11,21 @@ let mockLive = false;
 jest.mock('../navigation/communityFeatures', () => ({
   isCommunityLive: (area?: string) => (area ? mockLive && area === 'adoption' : mockLive),
 }));
+const mockCountReports = jest.fn(async (_status: number) => 4);
+jest.mock('../services/content-reports', () => ({
+  ...jest.requireActual('../services/content-reports'),
+  countContentReports: (status: number) => mockCountReports(status),
+}));
 const mockSummary = jest.fn(async (): Promise<any> => ({ awaitingModeration: 3 }));
 jest.mock('../services/adoption-listings', () => ({
   ...jest.requireActual('../services/adoption-listings'),
   getAdoptionSummary: () => mockSummary(),
 }));
 
-import { loadAdoptionQueueCount } from '../screens/admin-dashboard-screen/adoptionQueueCount';
+import {
+  loadAdoptionQueueCount,
+  loadOpenReportCount,
+} from '../screens/admin-dashboard-screen/communityQueueCounts';
 import QuickActionTile from '../screens/admin-dashboard-screen/components/QuickActionTile';
 
 beforeEach(() => {
@@ -42,6 +50,21 @@ describe('loadAdoptionQueueCount', () => {
     mockLive = true;
     mockSummary.mockRejectedValueOnce(new Error('401'));
     expect(await loadAdoptionQueueCount()).toBeNull();
+  });
+});
+
+describe('loadOpenReportCount', () => {
+  it('asks nothing while the Community is dark', async () => {
+    expect(await loadOpenReportCount()).toBeNull();
+    expect(mockCountReports).not.toHaveBeenCalled();
+  });
+
+  it('counts the open cases once an area is live, and fails soft', async () => {
+    mockLive = true;
+    expect(await loadOpenReportCount()).toBe(4);
+    expect(mockCountReports).toHaveBeenCalledWith(0);
+    mockCountReports.mockRejectedValueOnce(new Error('401'));
+    expect(await loadOpenReportCount()).toBeNull();
   });
 });
 
