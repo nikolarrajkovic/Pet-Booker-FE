@@ -241,6 +241,8 @@ const RESOURCE_FANOUT: Record<string, string[]> = {
   'user-blocks': ['forum-topics', 'forum-replies', 'adoption-listings', 'adoption-requests'],
   // A decision on a report can hide a post, decline a listing or close a request.
   'content-reports': ['forum-topics', 'forum-replies', 'adoption-listings', 'adoption-requests'],
+  // A reply moves its topic's reply count and activity (forum.md §6.2, FE-F1).
+  'forum-replies': ['forum-topics'],
 };
 
 /**

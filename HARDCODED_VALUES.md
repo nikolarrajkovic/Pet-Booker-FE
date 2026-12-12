@@ -39,6 +39,13 @@ that the mock fallback is gone. Safe to delete with the `TYPE_META` entries they
 - `ADOPTION_CONFIRM_DUE_DAYS = 30`, `ADOPTION_STALE_DAYS = 45`: "still available?" and leaving the public list (BE-7).
 - `ADOPTION_REQUEST_NUDGE_DAYS = 7`: app only, when a waiting request reads "no answer yet".
 
+### 🟠 Forum limits mirrored by hand
+`services/forum.ts` — the `FORUM_*` constants (backend `docs/forum.md`, `Domain/ForumLimits.cs`). Pre-checks only, like adoption's: the server decides.
+- `FORUM_TITLE_MIN = 5`, `FORUM_TITLE_MAX = 150`, `FORUM_BODY_MIN = 10`, `FORUM_BODY_MAX = 10000`: a topic's title and text, trimmed.
+- `FORUM_REPLY_MIN = 2`, `FORUM_REPLY_MAX = 5000`: a reply, trimmed.
+- `FORUM_MAX_PHOTOS = 4`, `FORUM_MAX_PHOTO_BYTES = 10 MB`, `FORUM_UPLOAD_BATCH_BYTES = 10 MB`: photos per topic, per file and per upload request.
+- The daily caps (5 topics, 60 replies) are not mirrored: the server's message names them.
+
 ### 🟠 Token lifetimes mirrored by hand
 `services/token-storage.ts` — `ACCESS_TOKEN_TTL_MS = 30 min`, `REFRESH_TOKEN_TTL_MS = 7 days`.
 These must match AuthApi's token lifetimes; the login response does not carry an expiry to read.

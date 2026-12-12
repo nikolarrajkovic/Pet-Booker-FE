@@ -358,7 +358,7 @@ Needs BE-5 on the stack (report targets), AuthApi restarted after it, two member
 
 ## 7h. Community moderation: report, block, guidelines (Community)
 
-Needs BE-M1 and BE-M2 on the stack, AuthApi restarted after them, and a member login. Report and Block buttons arrive with FE-A7 and FE-F1; until then the pieces are checked where they are placed.
+Needs BE-M1 and BE-M2 on the stack, AuthApi restarted after them, and a member login. Report and Block sit on adoption listings and requests (FE-A7) and on forum topics and replies (FE-F1).
 
 | #    | Step                                                                  | Expected                                                                            |
 | ---- | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
@@ -386,6 +386,26 @@ Needs BE-M2 and a reportable kind (BE-5 for adoption, BE-F1 for the forum), Auth
 | 7i.7 | Two admins resolve the same case                           | The second sees "already decided" and the queue reloads                                          |
 | 7i.8 | Dashboard and sidebar, an area live / all dark             | The Reports tile with "{n} new" and the sidebar item / neither                                   |
 | 7i.9 | 390 and 1440 px, both themes, sr and ru                    | Cards on the phone, rows on the web; the dialog fits and scrolls                                 |
+
+## 7k. The forum (Community)
+
+Needs BE-F1 on the stack with `COMMUNITY_FORUM_WRITES` on (Docker has it), AuthApi restarted, two member logins, a business login and the admin. The forum is dark in the apps: open it by its address.
+
+| #     | Step                                                                       | Expected                                                                                                       |
+| ----- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 7k.1  | Signed out, open `/community/forum`, pick Health, search "vet"             | Topics of the category, the "doesn't replace a vet" line; the URL keeps `?category=3`; no My topics            |
+| 7k.2  | Signed out, New topic                                                      | Login, then the form opens in the chosen category                                                              |
+| 7k.3  | Member A posts a topic with two photos                                     | The guidelines first (if never accepted); "Your topic is posted"; the topic page; the first photo on the card  |
+| 7k.4  | A topic whose text offers puppies for sale                                 | "Your post will appear once a moderator has checked it."; A sees the grey box; B's list doesn't show it        |
+| 7k.5  | Member B replies twice; A opens the forum                                  | One notification "New reply on your topic" (64); the hub card says "1 topic with new replies" → My topics      |
+| 7k.6  | A taps the notification                                                    | The topic, newest replies first; "2 new" leaves the card once opened                                           |
+| 7k.7  | A edits the topic (title only, then a photo removed)                       | Save stays off until something changes; the photos stay, then lose the one removed                             |
+| 7k.8  | B reports a reply and blocks A                                             | "Report reply" sends; after the block A's topics leave B's list, and A sees "can't reply" on B's topics         |
+| 7k.9  | A reply with a word the filter refuses                                     | The server's message under the field; it clears when the field is edited                                       |
+| 7k.10 | Business login on a topic and on `/community/forum/new`                    | "Posting in the forum needs a personal account." in place of the field and the form                            |
+| 7k.11 | Admin opens a reported topic from `/admin/reports`                         | The topic page; no Report or Block for the admin                                                               |
+| 7k.12 | Delete a reply, then the topic                                             | A confirmation each; the reply goes; the topic page leaves for the list                                        |
+| 7k.13 | 360 and 1440 px, both themes, sr and ru                                    | Phone: the reply field docked at the bottom, above the keyboard; web: under the replies (B24); chips fit        |
 
 ## 7d. The adoption agreement (Community)
 

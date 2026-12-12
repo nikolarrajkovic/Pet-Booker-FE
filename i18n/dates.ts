@@ -5,6 +5,7 @@ import {
   MONTH_SHORT_KEYS,
   translate,
   type Language,
+  type TranslationKey,
 } from './index';
 import { intlLocale } from './intl';
 
@@ -118,4 +119,25 @@ export function formatBirthDate(d: Date, lang: Language = current): string {
     intlDate(d, lang, { day: '2-digit', month: 'long', year: 'numeric' }) ??
     `${String(d.getDate()).padStart(2, '0')} ${monthLong(d, lang)} ${d.getFullYear()}`
   );
+}
+
+/**
+ * Compact relative time for an inbox row or a forum post ("now", "4m", "3h", "2d", then a date), in the app's
+ * language — it was hardcoded English, the one corner of the inbox that was.
+ */
+export function relativeTime(
+  t: (key: TranslationKey, params?: Record<string, string | number>) => string,
+  iso?: string | null
+): string {
+  if (!iso) return '';
+  const then = new Date(iso).getTime();
+  if (isNaN(then)) return '';
+  const mins = Math.floor((Date.now() - then) / 60000);
+  if (mins < 1) return t('messages.timeNow');
+  if (mins < 60) return t('messages.timeMinutes', { m: mins });
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return t('messages.timeHours', { h: hours });
+  const days = Math.floor(hours / 24);
+  if (days < 7) return t('messages.timeDays', { d: days });
+  return formatDayMonth(new Date(then));
 }

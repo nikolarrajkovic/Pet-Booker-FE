@@ -113,6 +113,14 @@ export function resourcesForNotification(notification: { type?: unknown }): stri
       resources.add('adoption-listings');
       break;
 
+    // A reply on the member's topic, or a moderator's hide: the topic list, the topic and its
+    // replies (the counts, "{n} new", the hidden banner).
+    case NotificationType.ForumReplyOnYourTopic:
+    case NotificationType.ForumContentHidden:
+      resources.add('forum-topics');
+      resources.add('forum-replies');
+      break;
+
     // Reports waiting past their deadline: the reports queue and its counts.
     case NotificationType.ContentReportOverdue:
       resources.add('content-reports');

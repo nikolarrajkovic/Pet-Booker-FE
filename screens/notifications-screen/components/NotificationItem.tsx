@@ -109,6 +109,9 @@ const VISUAL_BY_NAME: Record<
   // Community: something on a pet's health record is due in a week.
   HealthRecordDueSoon: { icon: 'medkit-outline', accent: 'warning' },
   ContentReportOverdue: { icon: 'flag-outline', accent: 'warning' },
+  // Community: the forum.
+  ForumReplyOnYourTopic: { icon: 'chatbubbles-outline', accent: 'brand' },
+  ForumContentHidden: { icon: 'eye-off-outline', accent: 'warning' },
   AdoptionListingApproved: { icon: 'paw-outline', accent: 'brand' },
   AdoptionListingDeclined: { icon: 'close-circle-outline', accent: 'danger' },
   AdoptionRequestReceived: { icon: 'mail-unread-outline', accent: 'brand' },
