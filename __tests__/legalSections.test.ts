@@ -63,6 +63,26 @@ describe.each(Object.entries(DICTIONARIES))('%s legal texts', (lang, dict) => {
     }
     expect(legal.supportChannel?.trim()).toBeTruthy();
   });
+
+  it('covers the forum in the Terms and the Privacy Policy', () => {
+    // FE-L3: Terms 9 (Community) and Privacy 2, 4, 5 and 6 name the forum.
+    const forumWord = { en: /forum/i, sr: /forum/i, ru: /форум/i }[lang]!;
+    for (const key of [
+      'termsS9Body',
+      'privacyS2Body',
+      'privacyS4Body',
+      'privacyS5Body',
+      'privacyS6Body',
+    ]) {
+      expect(legal[key]).toMatch(forumWord);
+    }
+    // A closed account's posts stay under the label the app shows for them (README D12).
+    const deletedMember = (dict.community as Record<string, string>).deletedMember;
+    expect(legal.termsS9Body).toContain(deletedMember);
+    expect(legal.privacyS6Body).toContain(deletedMember);
+    // The purge period the backend keeps (Community:Moderation:DeletedContentPurgeDays).
+    expect(legal.privacyS6Body).toMatch(/30/);
+  });
 });
 
 it('dates the version it is recorded as', () => {
