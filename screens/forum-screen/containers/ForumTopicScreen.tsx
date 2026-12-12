@@ -47,6 +47,7 @@ import EditReplyDialog from '../components/EditReplyDialog';
 import ReplyComposer from '../components/ReplyComposer';
 import ReplyRow from '../components/ReplyRow';
 import { REPLY_COUNT, hiddenNotice, isHealthCategory } from '../forumFormat';
+import { useForumAdminActions } from '../useForumAdminActions';
 import { useForumReportBlock } from '../useForumReportBlock';
 
 const PAGE_SIZE = 20;
@@ -119,6 +120,7 @@ export default function ForumTopicScreen() {
   const [editing, setEditing] = useState<ForumReplyDto | null>(null);
   const [editError, setEditError] = useState<string | undefined>();
   const moderation = useForumReportBlock({ topicId, onBlocked: back });
+  const admin = useForumAdminActions({ onTopicRemoved: back });
 
   const refreshAll = () => {
     resource.refresh();
@@ -185,9 +187,14 @@ export default function ForumTopicScreen() {
       },
     ]);
 
+  // Report and Block for members (none for admins); a moderator's actions for admins (FE-F2),
+  // after Edit and Delete on their own post.
   const topicActions = (dto: ForumTopicDto): ContentAction[] => {
     if (!dto.isMine)
-      return moderation.actionsFor(CommunityContentType.ForumTopic, dto.id, dto.author);
+      return [
+        ...moderation.actionsFor(CommunityContentType.ForumTopic, dto.id, dto.author),
+        ...admin.topicActions(dto),
+      ];
     const actions: ContentAction[] = [];
     if (dto.canEdit) {
       actions.push({
@@ -205,12 +212,15 @@ export default function ForumTopicScreen() {
           back();
         }),
     });
-    return actions;
+    return [...actions, ...admin.topicActions(dto)];
   };
 
   const replyActions = (reply: ForumReplyDto): ContentAction[] => {
     if (!reply.isMine)
-      return moderation.actionsFor(CommunityContentType.ForumReply, reply.id, reply.author);
+      return [
+        ...moderation.actionsFor(CommunityContentType.ForumReply, reply.id, reply.author),
+        ...admin.replyActions(reply),
+      ];
     const actions: ContentAction[] = [];
     if (reply.canEdit) {
       actions.push({
@@ -316,6 +326,10 @@ export default function ForumTopicScreen() {
       {topic.isLocked ? (
         <Text className={`mt-3 text-sm ${subtextColor}`}>{t('forum.lockedNotice')}</Text>
       ) : null}
+      {/* Members see a pinned topic first in the list; a moderator sees here what their Pin did. */}
+      {topic.isPinned && isAdmin ? (
+        <Text className={`mt-3 text-sm ${subtextColor}`}>{t('forum.pinnedNotice')}</Text>
+      ) : null}
       {isHealthCategory(topic.category) ? (
         <View className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-3">
           <Text className="text-sm text-amber-900">{t('forum.healthDisclaimer')}</Text>
@@ -382,6 +396,7 @@ export default function ForumTopicScreen() {
         error={editError}
       />
       {moderation.dialog}
+      {admin.dialog}
       {gate.modal}
     </>
   );

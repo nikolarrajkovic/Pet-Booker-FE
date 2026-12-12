@@ -20,6 +20,15 @@ describe('resourcesForNotification', () => {
     }
   });
 
+  it("refreshes the member's reports when a moderator reviewed one, from either transport", () => {
+    for (const type of [NotificationType.ContentReportResolved, 'ContentReportResolved']) {
+      expect(resourcesForNotification({ type })).toEqual(
+        expect.arrayContaining(['content-reports'])
+      );
+      expect(resourcesForNotification({ type })).not.toContain('forum-topics');
+    }
+  });
+
   it('refreshes the health screens when a health item comes due, from either transport', () => {
     for (const type of [NotificationType.HealthRecordDueSoon, 'HealthRecordDueSoon']) {
       expect(resourcesForNotification({ type })).toEqual(

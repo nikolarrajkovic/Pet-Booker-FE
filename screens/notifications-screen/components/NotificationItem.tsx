@@ -112,6 +112,7 @@ const VISUAL_BY_NAME: Record<
   // Community: the forum.
   ForumReplyOnYourTopic: { icon: 'chatbubbles-outline', accent: 'brand' },
   ForumContentHidden: { icon: 'eye-off-outline', accent: 'warning' },
+  ContentReportResolved: { icon: 'shield-checkmark-outline', accent: 'info' },
   AdoptionListingApproved: { icon: 'paw-outline', accent: 'brand' },
   AdoptionListingDeclined: { icon: 'close-circle-outline', accent: 'danger' },
   AdoptionRequestReceived: { icon: 'mail-unread-outline', accent: 'brand' },

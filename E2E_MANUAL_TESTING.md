@@ -403,9 +403,13 @@ Needs BE-F1 on the stack with `COMMUNITY_FORUM_WRITES` on (Docker has it), AuthA
 | 7k.8  | B reports a reply and blocks A                                             | "Report reply" sends; after the block A's topics leave B's list, and A sees "can't reply" on B's topics         |
 | 7k.9  | A reply with a word the filter refuses                                     | The server's message under the field; it clears when the field is edited                                       |
 | 7k.10 | Business login on a topic and on `/community/forum/new`                    | "Posting in the forum needs a personal account." in place of the field and the form                            |
-| 7k.11 | Admin opens a reported topic from `/admin/reports`                         | The topic page; no Report or Block for the admin                                                               |
+| 7k.11 | Admin opens a reported topic from `/admin/reports`                         | The topic page; no Report or Block for the admin, the moderator's actions instead (7k.14)                       |
 | 7k.12 | Delete a reply, then the topic                                             | A confirmation each; the reply goes; the topic page leaves for the list                                        |
 | 7k.13 | 360 and 1440 px, both themes, sr and ru                                    | Phone: the reply field docked at the bottom, above the keyboard; web: under the replies (B24); chips fit        |
+| 7k.14 | Admin on member A's topic opens the menu (needs BE-F2)                     | Hide, Pin to the top, Lock replies, Remove; no Report or Block; on the admin's own topic only Pin and Lock      |
+| 7k.15 | Admin hides it with "Spam", then with a full reason                        | Hide stays off under 10 characters; "Hidden. The author has been told."; A gets 65 with the reason             |
+| 7k.16 | Admin taps Show again, Pin, Lock                                           | Visible again; "Pinned to the top of the forum."; the list pins it; B's reply field says the topic is locked    |
+| 7k.17 | Admin removes a reply, then the topic, each with a reason                  | The reply goes; the topic page leaves for the list; A gets 65 for each; B, who reported, gets "Report reviewed" |
 
 ## 7d. The adoption agreement (Community)
 

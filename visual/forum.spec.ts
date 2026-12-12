@@ -189,6 +189,55 @@ test.describe('forum', () => {
   });
 });
 
+/** An admin session, so the topic page offers the moderator's actions (FE-F2). */
+const ADMIN_ME = {
+  id: 1,
+  userName: 'admin',
+  firstName: 'Admin',
+  lastName: 'PetBooker',
+  email: 'admin@example.com',
+  emailConfirmed: true,
+  roles: ['Admin'],
+  groups: ['Admin'],
+  phone: '',
+  serviceProviderId: null,
+  providerProfileId: 0,
+  preferredLanguage: 'en',
+  preferredCurrency: 'RSD',
+};
+
+/**
+ * A moderator on a member's topic (backend docs/forum.md "Reports and moderation", FE-F2): the
+ * topic's menu with Hide, Pin, Lock and Remove, and the reason prompt a hide asks for.
+ */
+test.describe('forum moderation', () => {
+  async function openAdminTopic(p: Page) {
+    await p.clock.setFixedTime(NOW);
+    await signIn(p);
+    await mockApi(p, {
+      ...FORUM_ROUTES,
+      '/auth/me': ADMIN_ME,
+      '/api/forum-topics/9': topic({ isPinned: true }),
+    });
+    await open(p, '/community/forum/9');
+    await expect(p.getByText('Pinned to the top of the forum.')).toBeVisible();
+    await p.getByLabel('More actions').first().click();
+    await expect(p.getByText('Lock replies')).toBeVisible();
+  }
+
+  test('forum topic, the admin menu', async ({ page: p }, info) => {
+    await openAdminTopic(p);
+    await expect(p).toHaveScreenshot(`forum-admin-menu-${info.project.name}.png`);
+  });
+
+  test('forum topic, the hide prompt', async ({ page: p }, info) => {
+    await openAdminTopic(p);
+    await p.getByText('Hide', { exact: true }).click();
+    await p.getByLabel('Hide this topic').fill('Selling animals is not allowed on the forum.');
+    await expect(p).toHaveScreenshot(`forum-admin-hide-${info.project.name}.png`);
+  });
+});
+
 /** 360 px, the narrowest phone the design is checked at (mobile project only). */
 test.describe('forum at 360 px', () => {
   test.use({ viewport: { width: 360, height: 640 } });

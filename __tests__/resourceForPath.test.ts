@@ -24,6 +24,13 @@ describe('resourceForPath', () => {
     expect(resourceForPath('/api/adoption-requests/9/accept')).toBe('adoption-requests');
   });
 
+  it("maps the forum's moderator actions to the post they change (FE-F2)", () => {
+    expect(resourceForPath('/admin/forum-topics/3/hide')).toBe('forum-topics');
+    expect(resourceForPath('/admin/forum-topics/3/pin')).toBe('forum-topics');
+    expect(resourceForPath('/admin/forum-replies/4/remove')).toBe('forum-replies');
+    expect(resourceForPath('/api/forum-topics/3/read')).toBe('forum-topics');
+  });
+
   it('treats a price quote as a read: it changes nothing', () => {
     expect(resourceForPath('/api/bookings/quote')).toBeNull();
     expect(resourceForPath('/api/bookings/quote?x=1')).toBeNull();
