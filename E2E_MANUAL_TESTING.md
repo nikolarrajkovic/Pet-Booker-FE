@@ -257,11 +257,12 @@ them with a vaccination whose next due date is within a week.
 
 | #    | Step                                                                 | Expected                                                                                                         |
 | ---- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 7c.1 | Signed out, open `/legal/terms`                                      | 11 sections: 9 "Community", 10 "Adoption", 11 "Changes and contact"; the version line reads `2026-12-03-draft-2` |
+| 7c.1 | Signed out, open `/legal/terms`                                      | 11 sections: 9 "Community", 10 "Adoption", 11 "Changes and contact"; the version line reads `2026-12-13-draft` |
 | 7c.2 | Build with `EXPO_PUBLIC_SUPPORT_EMAIL` set                           | Terms 9 and 11 and Privacy 9 name that address; Help & Support shows it                                          |
 | 7c.3 | Build without it                                                     | The same sentences say "Help & Support in Settings"; no `{email}` anywhere                                       |
 | 7c.4 | Switch to Serbian, then Russian, at 360 px                           | Same numbering; Serbian in Latin script, "udomljavanje" (never "usvajanje"), Russian "пристройство"              |
 | 7c.5 | Release check, once the address exists: an OTA update (`eas update`) | Help & Support on the updated build shows the address (`eas update` reads `.env.local`, not `eas.json`)          |
+| 7c.6 | `/legal/terms` and `/legal/privacy`, en, sr and ru (FE-L3)       | Terms 9 and Privacy 2, 4, 5 and 6 name the forum; posts stay as "Deleted member" / "Obrisan član" / "Удалённый участник"; Privacy 6 says a deleted post's text goes 30 days later |
 
 ## 7e. Adoption: the list and a listing (Community)
 
