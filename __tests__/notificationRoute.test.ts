@@ -188,6 +188,18 @@ describe('routeForNotification — one destination per type', () => {
     expect(routeOf(routeForNotification(stored('HealthRecordDueSoon')))).toEqual(['HealthRecords']);
   });
 
+  it('opens the topic of a reply newest first, and of a hidden post as it is, behind the forum', () => {
+    expect(
+      routeForNotification(stored('ForumReplyOnYourTopic', { forumTopicId: 9, forumReplyId: 31 }))
+    ).toEqual([{ name: 'Forum' }, { name: 'ForumTopic', params: { topicId: 9, newest: true } }]);
+    expect(
+      routeForNotification(stored('ForumContentHidden', { forumTopicId: 9, forumReplyId: 0 }))
+    ).toEqual([{ name: 'Forum' }, { name: 'ForumTopic', params: { topicId: 9 } }]);
+    for (const name of ['ForumReplyOnYourTopic', 'ForumContentHidden'] as const) {
+      expect(routeForNotification(stored(name))).toEqual([{ name: 'Forum' }]);
+    }
+  });
+
   it("opens a decision on the member's listing at the listing, behind My listings", () => {
     for (const name of ['AdoptionListingApproved', 'AdoptionListingDeclined'] as const) {
       expect(routeForNotification(stored(name, { adoptionListingId: 12 }))).toEqual([

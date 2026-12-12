@@ -159,6 +159,17 @@ export const NotificationType = {
    */
   HealthRecordDueSoon: 63,
   /**
+   * The forum (Community, FE-F1): another member replied on the member's topic, the first reply
+   * they haven't seen; later replies send nothing until they open the topic. In-app and push,
+   * never e-mailed. Its payload carries `forumTopicId` and `forumReplyId`.
+   */
+  ForumReplyOnYourTopic: 64,
+  /**
+   * A moderator hid or removed the member's topic or reply, with a reason (sent from BE-F2). Its
+   * payload carries `forumTopicId` and `forumReplyId` (0 for a topic).
+   */
+  ForumContentHidden: 65,
+  /**
    * Reports have waited past the moderation deadline (BE-M2, README D28): to every admin, once per
    * report, by push and e-mail. Its data carries the count. Opens the reports queue.
    */
@@ -347,6 +358,9 @@ export type NotificationPayload = {
   /** Adoption (Community): the listing, and the request when the notification is about one. */
   adoptionListingId: number | null;
   adoptionRequestId: number | null;
+  /** The forum (Community): the topic, and the reply when the notification is about one. */
+  forumTopicId: number | null;
+  forumReplyId: number | null;
 };
 
 /** Reads one id out of a payload bag, accepting the numeric strings a push may deliver. */
@@ -374,6 +388,8 @@ function toPayload(
     petHealthRecordId: payloadId(data, 'petHealthRecordId'),
     adoptionListingId: payloadId(data, 'adoptionListingId'),
     adoptionRequestId: payloadId(data, 'adoptionRequestId'),
+    forumTopicId: payloadId(data, 'forumTopicId'),
+    forumReplyId: payloadId(data, 'forumReplyId'),
   };
 }
 

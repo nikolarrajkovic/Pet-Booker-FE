@@ -181,6 +181,22 @@ export function routeForPayload(
     case NotificationType.AdoptionListingRemoved:
       return adoptionRequestRoute('sent', p.adoptionRequestId);
 
+    // ── Forum (Community) ─────────────────────────────────────────────────────────────────
+    // A reply on the member's topic: the topic, newest replies first, with the forum behind it.
+    case NotificationType.ForumReplyOnYourTopic:
+      return p.forumTopicId
+        ? [
+            { name: 'Forum' },
+            { name: 'ForumTopic', params: { topicId: p.forumTopicId, newest: true } },
+          ]
+        : [{ name: 'Forum' }];
+    // A moderator hid or removed a post of theirs: the topic, whose banner says why (a removed
+    // topic lands on its "no longer available" state, which links back to the forum).
+    case NotificationType.ForumContentHidden:
+      return p.forumTopicId
+        ? [{ name: 'Forum' }, { name: 'ForumTopic', params: { topicId: p.forumTopicId } }]
+        : [{ name: 'Forum' }];
+
     // Reports past their deadline: the reports queue.
     case NotificationType.ContentReportOverdue:
       return [{ name: 'AdminContentReports' }];

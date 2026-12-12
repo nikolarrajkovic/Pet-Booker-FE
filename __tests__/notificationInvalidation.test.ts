@@ -6,6 +6,20 @@ import { NotificationType } from '../services/app-notifications';
  * number and a device push as the enum's name; both must refresh the same screens.
  */
 describe('resourcesForNotification', () => {
+  it('refreshes the forum when a reply arrives or a post is hidden, from either transport', () => {
+    for (const type of [
+      NotificationType.ForumReplyOnYourTopic,
+      'ForumReplyOnYourTopic',
+      NotificationType.ForumContentHidden,
+      'ForumContentHidden',
+    ]) {
+      expect(resourcesForNotification({ type })).toEqual(
+        expect.arrayContaining(['forum-topics', 'forum-replies'])
+      );
+      expect(resourcesForNotification({ type })).not.toContain('bookings');
+    }
+  });
+
   it('refreshes the health screens when a health item comes due, from either transport', () => {
     for (const type of [NotificationType.HealthRecordDueSoon, 'HealthRecordDueSoon']) {
       expect(resourcesForNotification({ type })).toEqual(

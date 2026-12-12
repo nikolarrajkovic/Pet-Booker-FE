@@ -90,6 +90,7 @@ documented rule:
 | B21 | A download is a link with the file's address on the web, a plain click opens it through `Linking` and a modified click is left to the browser; a phone press opens it through `Linking` (`responsive/documentDownloads.test.tsx`) |
 | B19 | Each admin moderation tab asks the server for its own status and order, a picked order stays on its tab, the badges are server counts, and the phone pages the same queue as cards (`AdminModerationLists.test.tsx`) |
 | B22 | With Community live, an admin who is also a partner gets five tabs without Community and a Profile-menu tile that opens it; a partner keeps Community as a tab; the sidebar lists it for both (`tabBudget.test.tsx`, `tabBudgetProfile.test.tsx`) |
+| B24 | The forum's reply field sits in the footer on the phone design and in the page, with no footer, on the web (`responsive/forumComposer.test.tsx`) |
 | B16 | Enter advances to the next field and submits from the last; a multiline field gets no submit handler, so Enter inserts a newline; an unknown field name submits **nothing** |
 
 **Screens whose designs differ structurally** get their own test — Home (rails → grid sections),

@@ -50,6 +50,9 @@ import LegalScreen from './screens/legal-screen/containers/LegalScreen';
 import AdoptionAgreementScreen from './screens/adoption-agreement-screen/containers/AdoptionAgreementScreen';
 import AdoptionListScreen from './screens/adoption-screen/containers/AdoptionListScreen';
 import AdoptionListingDetailScreen from './screens/adoption-screen/containers/AdoptionListingDetailScreen';
+import ForumScreen from './screens/forum-screen/containers/ForumScreen';
+import ForumTopicScreen from './screens/forum-screen/containers/ForumTopicScreen';
+import ForumTopicFormScreen from './screens/forum-screen/containers/ForumTopicFormScreen';
 import RequestAdoptionScreen from './screens/adoption-screen/containers/RequestAdoptionScreen';
 import MyAdoptionsScreen from './screens/adoption-screen/containers/MyAdoptionsScreen';
 import AdoptionRequestDetailScreen from './screens/adoption-screen/containers/AdoptionRequestDetailScreen';
@@ -390,6 +393,19 @@ function AppContent() {
                     component={AdoptionListingFormScreen}
                     options={{ animation: 'slide_from_bottom' }}
                   />
+                  {/* The forum (FE-F1): the list, a topic, and one form for a new topic and an edit. */}
+                  <Stack.Screen name="Forum" component={ForumScreen} />
+                  <Stack.Screen name="ForumTopic" component={ForumTopicScreen} />
+                  <Stack.Screen
+                    name="CreateForumTopic"
+                    component={ForumTopicFormScreen}
+                    options={{ animation: 'slide_from_bottom' }}
+                  />
+                  <Stack.Screen
+                    name="EditForumTopic"
+                    component={ForumTopicFormScreen}
+                    options={{ animation: 'slide_from_bottom' }}
+                  />
                   {/* Requests (FE-A5): asking to adopt, My adoptions and one request's page. */}
                   <Stack.Screen
                     name="RequestAdoption"
@@ -503,6 +519,9 @@ function AppContent() {
                     name="AdoptionListingDetail"
                     component={AdoptionListingDetailScreen}
                   />
+                  {/* The forum reads signed out; posting signs a guest in first (FE-F1). */}
+                  <Stack.Screen name="Forum" component={ForumScreen} />
+                  <Stack.Screen name="ForumTopic" component={ForumTopicScreen} />
                   <Stack.Screen name="Help" component={HelpScreen} />
                 </>
               )}
@@ -577,6 +596,10 @@ const SCREEN_TITLE_KEYS: Record<string, TranslationKey> = {
   RequestAdoption: 'adoption.requestPageTitle',
   MyAdoptions: 'adoption.myTitle',
   AdoptionRequestDetail: 'adoption.requestDetailTitle',
+  Forum: 'forum.title',
+  ForumTopic: 'forum.topicFallbackTitle',
+  CreateForumTopic: 'forum.formNewTitle',
+  EditForumTopic: 'forum.formEditTitle',
   Help: 'help.title',
   PaymentMethods: 'payments.methodsTitle',
   NewRequests: 'partnerHub.requests',

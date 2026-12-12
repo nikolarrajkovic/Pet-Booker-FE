@@ -280,6 +280,33 @@ export const linking: LinkingOptions<ReactNavigation.RootParamList> = {
           listing: () => 'undefined',
         },
       },
+      // The forum (Community, FE-F1), readable signed out. `community/forum/new` is a static
+      // segment, so it wins over :topicId; the category and My topics ride as the query string,
+      // and the topic rides along as a head start kept out of the address.
+      Forum: {
+        path: 'community/forum',
+        parse: { category: Number },
+      },
+      CreateForumTopic: {
+        path: 'community/forum/new',
+        parse: { category: Number },
+      },
+      EditForumTopic: {
+        path: 'community/forum/:topicId/edit',
+        parse: { topicId: Number },
+        stringify: {
+          topicId: (id: number | string) => String(id),
+          topic: () => 'undefined',
+        },
+      },
+      ForumTopic: {
+        path: 'community/forum/:topicId',
+        parse: { topicId: Number },
+        stringify: {
+          topicId: (id: number | string) => String(id),
+          topic: () => 'undefined',
+        },
+      },
       Help: 'help',
       PaymentMethods: 'account/payment-methods',
     },

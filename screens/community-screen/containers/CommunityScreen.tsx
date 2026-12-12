@@ -16,6 +16,8 @@ import { CommunityAreaCard, CommunityQuickActions, type CommunityQuickAction } f
 import { useHealthSummary } from '../../health-records-screen/useHealthSummary';
 import { adoptionTileTarget, useAdoptionCounts } from '../../adoption-screen/useAdoptionCounts';
 import { dueWhen } from '../../../components/health/dueWhen';
+import { useForumNewReplies } from '../../forum-screen/useForumNewReplies';
+import { NEW_TOPIC_REPLIES } from '../../forum-screen/forumFormat';
 
 /**
  * The Community tab: one card per live area (adoption, health records, forum) and the shortcuts
@@ -42,6 +44,11 @@ export default function CommunityScreen() {
   const healthLive = isCommunityLive('health') && !isProviderProfile;
   const forumLive = isCommunityLive('forum');
   const anyLive = isCommunityLive();
+
+  // The forum card's line: the member's topics with replies they haven't seen; with any, the card
+  // opens My topics.
+  const forumNew = useForumNewReplies(forumLive);
+  const forumLines = forumNew ? [tPlural(forumNew, NEW_TOPIC_REPLIES)] : undefined;
 
   // The health card's line: the next due item across the member's pets, from the same cached
   // overview the health screens read. Fetched only while health is live and there is a member.
@@ -181,7 +188,8 @@ export default function CommunityScreen() {
                 icon="chatbox-ellipses-outline"
                 title={t('forum.title')}
                 body={t('community.forumBody')}
-                {...linkTo(navigation, 'Forum')}
+                lines={forumLines}
+                {...linkTo(navigation, 'Forum', forumNew ? { view: 'mine' } : undefined)}
               />
             ) : null}
           </ResponsiveGrid>
