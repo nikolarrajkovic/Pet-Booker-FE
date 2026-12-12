@@ -241,8 +241,11 @@ const RESOURCE_FANOUT: Record<string, string[]> = {
   'user-blocks': ['forum-topics', 'forum-replies', 'adoption-listings', 'adoption-requests'],
   // A decision on a report can hide a post, decline a listing or close a request.
   'content-reports': ['forum-topics', 'forum-replies', 'adoption-listings', 'adoption-requests'],
-  // A reply moves its topic's reply count and activity (forum.md §6.2, FE-F1).
-  'forum-replies': ['forum-topics'],
+  // A reply moves its topic's reply count and activity (forum.md §6.2, FE-F1). A moderator's hide
+  // or removal of a post also closes the reports on it, and a topic's removal takes its replies
+  // (FE-F2), so the reports queue and the reply list follow.
+  'forum-replies': ['forum-topics', 'content-reports'],
+  'forum-topics': ['forum-replies', 'content-reports'],
 };
 
 /**

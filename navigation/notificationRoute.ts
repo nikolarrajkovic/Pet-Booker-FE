@@ -200,6 +200,10 @@ export function routeForPayload(
     // Reports past their deadline: the reports queue.
     case NotificationType.ContentReportOverdue:
       return [{ name: 'AdminContentReports' }];
+    // A moderator reviewed the member's report. It names no outcome, and there is no screen of
+    // one's own reports, so it stays on the notifications list.
+    case NotificationType.ContentReportResolved:
+      return [{ name: 'Notifications' }];
 
     // Nobody took the owner's request: their list, where an expired one can be sent again.
     case NotificationType.GroupBookingRequestExpired:

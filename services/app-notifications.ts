@@ -152,6 +152,13 @@ export const NotificationType = {
   /** The lister marked the adoption as done. To the adopter. */
   AdoptionCompleted: 60,
   /**
+   * A moderator decided a case the member reported (BE-F2): one neutral "report reviewed" that
+   * names no outcome, once per decision, on any kind of content. In-app and push, never e-mailed.
+   * Its payload carries `contentReportId`. There is no member screen for one's own reports, so it
+   * opens nothing more than the notifications list.
+   */
+  ContentReportResolved: 62,
+  /**
    * Community (53–73 are the Community plan's numbers). A due item on a pet's health record is a
    * week away; to the pet's owner, once per due date. Names the pet and the date only, never the
    * treatment. Its payload carries `petId` and `petHealthRecordId`. The plan's overdue notice (70)
@@ -165,8 +172,8 @@ export const NotificationType = {
    */
   ForumReplyOnYourTopic: 64,
   /**
-   * A moderator hid or removed the member's topic or reply, with a reason (sent from BE-F2). Its
-   * payload carries `forumTopicId` and `forumReplyId` (0 for a topic).
+   * A moderator hid or removed the member's topic or reply, with a reason (BE-F2). Its payload
+   * carries `forumTopicId` and `forumReplyId` (0 for a topic).
    */
   ForumContentHidden: 65,
   /**
@@ -361,6 +368,8 @@ export type NotificationPayload = {
   /** The forum (Community): the topic, and the reply when the notification is about one. */
   forumTopicId: number | null;
   forumReplyId: number | null;
+  /** Moderation (Community): the member's report a decision closed. */
+  contentReportId: number | null;
 };
 
 /** Reads one id out of a payload bag, accepting the numeric strings a push may deliver. */
@@ -390,6 +399,7 @@ function toPayload(
     adoptionRequestId: payloadId(data, 'adoptionRequestId'),
     forumTopicId: payloadId(data, 'forumTopicId'),
     forumReplyId: payloadId(data, 'forumReplyId'),
+    contentReportId: payloadId(data, 'contentReportId'),
   };
 }
 

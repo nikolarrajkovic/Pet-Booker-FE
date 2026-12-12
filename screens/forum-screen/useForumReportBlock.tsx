@@ -17,7 +17,8 @@ type ReportTarget = { type: CommunityContentTypeValue; id: number; title: string
  * Report and Block on forum posts (backend `docs/community/forum.md` §6.3, FE-F1): the entries of
  * a post's menu for someone other than its author, and the report dialog. Both go through
  * `useCommunityAction`, so a guest signs in first and comes back to the topic. Admins and business
- * logins get none here (moderators' actions come with FE-F2). Render `dialog` once.
+ * logins get none here (a moderator's actions are `useForumAdminActions`, FE-F2). Render `dialog`
+ * once.
  */
 export function useForumReportBlock({
   topicId,

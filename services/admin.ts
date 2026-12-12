@@ -290,3 +290,51 @@ export function dismissContentReport(reportId: number, note?: string | null): Pr
     context: 'dismissContentReport',
   });
 }
+
+// ── Forum moderation (BE-F2, backend docs/forum.md "Reports and moderation") ─────────────────
+// An admin's actions on a forum post without a report. Hide and remove need a reason of 10–1000
+// characters, which the post's author is told (notification 65); any open reports on the post
+// close with the decision and their reporters are told (62). Unhide, pin and lock tell nobody.
+// Every call writes an audit row; a missing or deleted post answers 404. There is no evidence
+// hold (README D25), so a removal takes no "keep evidence" choice.
+
+type ForumPostKind = 'forum-topics' | 'forum-replies';
+type ForumModerationAction = 'hide' | 'remove' | 'unhide' | 'pin' | 'unpin' | 'lock' | 'unlock';
+
+function moderateForumPost(
+  kind: ForumPostKind,
+  id: number,
+  action: ForumModerationAction,
+  reason?: string
+): Promise<void> {
+  return apiVoid(`/admin/${kind}/${id}/${action}`, {
+    method: 'POST',
+    // Body-less actions send nothing: the server reads no body for them.
+    ...(reason !== undefined ? { body: { reason: reason.trim() } } : {}),
+    fallback: 'The moderation action failed.',
+    context: `forum:${action}`,
+  });
+}
+
+/** Hides a topic with the reason its author is told. Hiding it again replaces the reason. */
+export const hideForumTopic = (topicId: number, reason: string) =>
+  moderateForumPost('forum-topics', topicId, 'hide', reason);
+/** Removes a topic with its replies and photos, with the reason its author is told. */
+export const removeForumTopic = (topicId: number, reason: string) =>
+  moderateForumPost('forum-topics', topicId, 'remove', reason);
+/** Shows a hidden topic again, whatever hid it; its open reports stay open. */
+export const unhideForumTopic = (topicId: number) =>
+  moderateForumPost('forum-topics', topicId, 'unhide');
+export const pinForumTopic = (topicId: number) => moderateForumPost('forum-topics', topicId, 'pin');
+export const unpinForumTopic = (topicId: number) =>
+  moderateForumPost('forum-topics', topicId, 'unpin');
+export const lockForumTopic = (topicId: number) =>
+  moderateForumPost('forum-topics', topicId, 'lock');
+export const unlockForumTopic = (topicId: number) =>
+  moderateForumPost('forum-topics', topicId, 'unlock');
+export const hideForumReply = (replyId: number, reason: string) =>
+  moderateForumPost('forum-replies', replyId, 'hide', reason);
+export const removeForumReply = (replyId: number, reason: string) =>
+  moderateForumPost('forum-replies', replyId, 'remove', reason);
+export const unhideForumReply = (replyId: number) =>
+  moderateForumPost('forum-replies', replyId, 'unhide');

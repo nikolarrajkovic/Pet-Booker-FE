@@ -121,8 +121,10 @@ export function resourcesForNotification(notification: { type?: unknown }): stri
       resources.add('forum-replies');
       break;
 
-    // Reports waiting past their deadline: the reports queue and its counts.
+    // Reports waiting past their deadline: the reports queue and its counts. A decision on the
+    // member's report: their reports (the per-caller "already reported" state).
     case NotificationType.ContentReportOverdue:
+    case NotificationType.ContentReportResolved:
       resources.add('content-reports');
       break;
 

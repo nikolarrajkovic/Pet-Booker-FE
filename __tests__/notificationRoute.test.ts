@@ -200,6 +200,15 @@ describe('routeForNotification — one destination per type', () => {
     }
   });
 
+  it('keeps a reviewed report on the notifications list: it names no outcome (FE-F2)', () => {
+    expect(routeForNotification(stored('ContentReportResolved', { contentReportId: 14 }))).toEqual([
+      { name: 'Notifications' },
+    ]);
+    expect(
+      notificationPayload(stored('ContentReportResolved', { contentReportId: 14 })).contentReportId
+    ).toBe(14);
+  });
+
   it("opens a decision on the member's listing at the listing, behind My listings", () => {
     for (const name of ['AdoptionListingApproved', 'AdoptionListingDeclined'] as const) {
       expect(routeForNotification(stored(name, { adoptionListingId: 12 }))).toEqual([
