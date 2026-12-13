@@ -14,6 +14,7 @@ import { getErrorMessage } from '../../../services/http';
 import { ApprovalStatus } from '../../../services/service-providers';
 import {
   AdoptionListingStatus,
+  confirmAdoptionListing,
   deleteAdoptionListing,
   withdrawAdoptionListing,
   type AdoptionListingDto,
@@ -22,7 +23,7 @@ import {
   AdoptionRequestStatus,
   completeAdoptionRequest,
 } from '../../../services/adoption-requests';
-import { readyDate } from '../adoptionFormat';
+import { confirmByDate, confirmDue, isStale, readyDate } from '../adoptionFormat';
 
 type Tone = 'info' | 'warn' | 'success' | 'muted';
 const TONES: Record<Tone, { bg: string; fg: string; icon: keyof typeof Ionicons.glyphMap }> = {
@@ -37,10 +38,16 @@ const showDate = (value: string | null | undefined) => {
   return date ? formatShortDate(date) : '';
 };
 
+const showInstant = (value: string | null | undefined) => {
+  const date = value ? new Date(value) : null;
+  return date && !Number.isNaN(date.getTime()) ? formatShortDate(date) : '';
+};
+
 /** The banner the lister sees above their own listing: its review and adoption state. */
 export function ownerBanner(
   t: ReturnType<typeof useLocale>['t'],
-  listing: AdoptionListingDto
+  listing: AdoptionListingDto,
+  today: string
 ): { tone: Tone; text: string } {
   const name = listing.name || listing.title;
   // The banner ends the sentence itself, so a reason's own full stop would double it.
@@ -69,7 +76,28 @@ export function ownerBanner(
       }),
     };
   }
+  // Unconfirmed for 45 days: off the public list until the lister confirms it (BE-7).
+  if (isStale(listing, today)) return { tone: 'warn', text: t('adoption.bannerStale') };
   return { tone: 'success', text: t('adoption.bannerLive', { name }) };
+}
+
+/**
+ * The line under a live listing's banner (FE-A8): when the lister last confirmed it, or, once
+ * "Still available?" is due, the date by which it leaves the list unless they do. Null where
+ * freshness doesn't apply, and on a stale listing, whose banner already says it.
+ */
+export function freshnessLine(
+  t: ReturnType<typeof useLocale>['t'],
+  listing: AdoptionListingDto,
+  today: string
+): string | null {
+  if (isStale(listing, today)) return null;
+  const by = confirmByDate(listing, today);
+  if (!by) return null;
+  const name = listing.name || listing.title;
+  return confirmDue(listing, today)
+    ? t('adoption.confirmBy', { name, date: formatShortDate(by) })
+    : t('adoption.confirmedOn', { date: showInstant(listing.lastConfirmedAt) });
 }
 
 /**
@@ -93,9 +121,13 @@ export default function OwnerListingPanel({
   const { showError, showSuccess } = useToast();
   const { subtextColor } = useThemeColors();
   const [busy, setBusy] = useState(false);
-  const banner = ownerBanner(t, listing);
+  const banner = ownerBanner(t, listing, today);
   const tone = TONES[banner.tone];
   const name = listing.name || listing.title;
+  const freshness = freshnessLine(t, listing, today);
+  // "Still available" is offered once it is asked for: at 30 days, and on a stale listing first
+  // of all. The server takes it at any time; earlier it would only be a button without a reason.
+  const askConfirm = listing.isMine && (confirmDue(listing, today) || isStale(listing, today));
 
   const closed =
     listing.takenDown ||
@@ -152,6 +184,8 @@ export default function OwnerListingPanel({
       t('adoption.withdrawListing'),
       () => run(() => withdrawAdoptionListing(listing.id), t('adoption.withdrawnToast'))
     );
+  const stillAvailable = () =>
+    run(() => confirmAdoptionListing(listing.id), t('adoption.stillAvailableDone', { name }));
   const remove = () =>
     confirm(
       t('adoption.deleteListingTitle'),
@@ -168,6 +202,15 @@ export default function OwnerListingPanel({
         <Ionicons name={tone.icon} size={18} color={tone.fg} />
         <Text style={{ flex: 1, marginLeft: 8, fontSize: 13, color: tone.fg }}>{banner.text}</Text>
       </View>
+      {freshness ? (
+        <Text testID="owner-listing-freshness" className={`text-xs ${subtextColor}`}>
+          {freshness}
+        </Text>
+      ) : null}
+
+      {askConfirm ? (
+        <Button text={t('adoption.stillAvailable')} disabled={busy} onPress={stillAvailable} />
+      ) : null}
 
       {open ? (
         <Button

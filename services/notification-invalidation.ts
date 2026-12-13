@@ -96,14 +96,19 @@ export function resourcesForNotification(notification: { type?: unknown }): stri
 
     // Adoption: a decision on a listing moves the listing; anything about a request moves the
     // requests (and, by the cache fan-out, their listings: reserved, available, adopted).
+    // "Still available?" (69): the listing's freshness line and My listings' confirm row.
     case NotificationType.AdoptionListingApproved:
     case NotificationType.AdoptionListingDeclined:
+    case NotificationType.AdoptionListingExpiring:
       resources.add('adoption-listings');
       break;
+    // The follow-ups about waiting (67) and accepted (68) requests re-read the requests.
     case NotificationType.AdoptionRequestReceived:
     case NotificationType.AdoptionRequestWithdrawn:
     case NotificationType.AdoptionRequestAccepted:
     case NotificationType.AdoptionRequestDeclined:
+    case NotificationType.AdoptionRequestStale:
+    case NotificationType.AdoptionHandoverReminder:
       resources.add('adoption-requests');
       break;
     case NotificationType.AdoptionListingClosed:

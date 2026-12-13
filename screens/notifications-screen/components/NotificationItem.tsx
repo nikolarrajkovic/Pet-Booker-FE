@@ -122,6 +122,9 @@ const VISUAL_BY_NAME: Record<
   AdoptionListingClosed: { icon: 'lock-closed-outline', accent: 'info' },
   AdoptionCompleted: { icon: 'heart-outline', accent: 'brand' },
   AdoptionListingRemoved: { icon: 'warning-outline', accent: 'danger' },
+  AdoptionRequestStale: { icon: 'hourglass-outline', accent: 'warning' },
+  AdoptionHandoverReminder: { icon: 'help-circle-outline', accent: 'info' },
+  AdoptionListingExpiring: { icon: 'time-outline', accent: 'warning' },
 };
 
 const VISUAL_BY_TYPE = new Map<number, Visual>(

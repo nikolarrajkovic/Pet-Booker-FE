@@ -25,4 +25,20 @@ describe('plural forms', () => {
     expect(translate('ru', 'card.reviewCountFew' as any, { count: 2 })).toBe('2 отзыва');
     expect(translate('sr', 'myServices.activeFew' as any, { count: 3 })).toBe('3 aktivne usluge');
   });
+
+  it("words a request's days without an answer in each form (FE-A8)", () => {
+    const say = (lang: 'sr' | 'ru', base: string, n: number) => {
+      const form = pluralForm(lang, n);
+      const key = form === 'many' ? base : `${base}${form === 'one' ? 'One' : 'Few'}`;
+      return translate(lang, key as any, { n, count: n });
+    };
+    for (const base of ['adoption.noAnswerYet', 'adoption.noAnswerLapsed']) {
+      expect(say('sr', base, 21)).toContain('pre 21 dan,');
+      expect(say('sr', base, 22)).toContain('pre 22 dana,');
+      expect(say('sr', base, 30)).toContain('pre 30 dana,');
+      expect(say('ru', base, 21)).toContain('21 день назад');
+      expect(say('ru', base, 22)).toContain('22 дня назад');
+      expect(say('ru', base, 30)).toContain('30 дней назад');
+    }
+  });
 });

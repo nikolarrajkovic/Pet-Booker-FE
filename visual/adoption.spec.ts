@@ -340,6 +340,71 @@ test.describe('adoption', () => {
       ]),
     });
   });
+
+  // FE-A8: the adoption follow-ups, on the clock above (2026-12-08).
+  test('my adoptions, listings to confirm', async ({ page: p }, info) => {
+    await shoot(p, 'my-adoptions-confirm', info.project.name, '/community/adoption/mine', {
+      '/api/adoption-listings': page([
+        // 35 days since the last confirmation: "Still looking for a home?" under the card.
+        listing({ isMine: true, openRequestCount: 1, lastConfirmedAt: '2026-11-03T10:00:00Z' }),
+        // 54 days: off the public list, "Hidden: confirm it".
+        listing({
+          id: 13,
+          title: 'Rex is looking for a home',
+          name: 'Rex',
+          sex: 1,
+          isMine: true,
+          openRequestCount: 0,
+          lastConfirmedAt: '2026-10-15T10:00:00Z',
+          isUnconfirmed: true,
+          acceptsRequests: false,
+        }),
+      ]),
+    });
+  });
+
+  test('adoption listing, hidden until confirmed', async ({ page: p }, info) => {
+    await shoot(p, 'adoption-detail-stale', info.project.name, '/community/adoption/12', {
+      '/api/adoption-listings/12': listing({
+        isMine: true,
+        openRequestCount: 0,
+        lastConfirmedAt: '2026-10-15T10:00:00Z',
+        confirmBy: '2026-11-29T10:00:00Z',
+        isUnconfirmed: true,
+        acceptsRequests: false,
+      }),
+    });
+  });
+
+  test('my adoptions, requests sent without an answer', async ({ page: p }, info) => {
+    await shoot(p, 'my-adoptions-sent', info.project.name, '/community/adoption/mine?tab=sent', {
+      '/api/adoption-requests': page([
+        // Ten days without an answer.
+        request({
+          status: 0,
+          decidedAt: null,
+          listerContactReply: null,
+          createdAt: '2026-11-28T10:00:00Z',
+          adoptionListing: { ...card, status: 0, reservedAt: null },
+        }),
+        // Paused behind a reservation since 3 December.
+        request({
+          id: 71,
+          status: 0,
+          decidedAt: null,
+          listerContactReply: null,
+          createdAt: '2026-12-01T10:00:00Z',
+          adoptionListing: {
+            ...card,
+            id: 13,
+            title: 'Rex is looking for a home',
+            name: 'Rex',
+            sex: 1,
+          },
+        }),
+      ]),
+    });
+  });
 });
 
 /** 360 px, the narrowest phone the design is checked at (mobile project only). */

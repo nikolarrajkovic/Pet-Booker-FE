@@ -83,6 +83,16 @@ describe.each(Object.entries(DICTIONARIES))('%s legal texts', (lang, dict) => {
     // The purge period the backend keeps (Community:Moderation:DeletedContentPurgeDays).
     expect(legal.privacyS6Body).toMatch(/30/);
   });
+
+  it("states the adoption follow-ups' periods (FE-A8, LAW-21)", () => {
+    // Terms 10: an unconfirmed listing leaves the list (Community:Adoption:UnconfirmedHiddenAfter).
+    expect(legal.termsS10Body).toMatch(/45/);
+    // Privacy 6: a taken-down listing's photos are kept 12 months (TakenDownEvidenceRetention),
+    // beside the request text's 12 months, so the period is named twice.
+    expect(legal.privacyS6Body.match(/12/g)?.length ?? 0).toBeGreaterThanOrEqual(2);
+    const takenDown = { en: /take down/i, sr: /uklone/i, ru: /снятое модераторами/i }[lang]!;
+    expect(legal.privacyS6Body).toMatch(takenDown);
+  });
 });
 
 it('dates the version it is recorded as', () => {

@@ -2186,7 +2186,7 @@ const en = {
       "The Community is where members list animals for adoption, keep health records for their pets and share posts. The community guidelines are part of these terms. You are responsible for what you post, and you confirm you may share it. While your listings, photos and posts are up, you let PetBooker show them to anyone, including people without an account and visitors on the web. PetBooker moderates the Community: it may refuse, hide or remove content, and pause or close accounts that break these terms or the guidelines. You can report content and block other members. In the forum, a post that offers an animal for sale or as a giveaway waits until a moderator has checked it, and when a moderator hides or removes your post, you are told why. Your forum topics and replies stay after you close your account, shown as “Deleted member”: if you want them gone, delete them before you close it. Anyone, also without an account, can report unlawful content to PetBooker support ({email}). Health records are your own notes about your pets, and only you can see them. PetBooker does not check what you write, and a record is not veterinary advice: ask your vet about your pet's health. Don't put other people's personal data in a record, such as someone's identity number (JMBG).",
     termsS10Title: '10. Adoption',
     termsS10Body:
-      "Adoption on PetBooker is always free: no price, fee, deposit or required donation may be asked for or paid (in Serbia, only registered kennels may sell dogs and cats). Givers and adopters must be 18 or older. Follow the animal welfare law: the microchip, the registration and good care. Only companion animals may be listed. PetBooker hosts the listings, reviews each one before it goes public and passes each side's contact to the other once a request is accepted. PetBooker is not a party to any adoption and does not check any animal, person or document. The Responsible Adoption Agreement is a recommended template, not legal advice.",
+      "Adoption on PetBooker is always free: no price, fee, deposit or required donation may be asked for or paid (in Serbia, only registered kennels may sell dogs and cats). Givers and adopters must be 18 or older. Follow the animal welfare law: the microchip, the registration and good care. Only companion animals may be listed. PetBooker hosts the listings, reviews each one before it goes public and passes each side's contact to the other once a request is accepted. A listing its lister hasn't confirmed as still available for 45 days leaves the public list until they confirm it. PetBooker is not a party to any adoption and does not check any animal, person or document. The Responsible Adoption Agreement is a recommended template, not legal advice.",
     termsS11Title: '11. Changes and contact',
     termsS11Body:
       'We may update these terms. We will tell you in the app before an important change takes effect. If you have questions, contact PetBooker support ({email}).',
@@ -2207,7 +2207,7 @@ const en = {
       "The partner you book sees what they need for the service: your name, your pet and the address for that booking. Customers see a partner's public profile. A partner's government ID is seen only by the partner and PetBooker staff. Our email, hosting and payment providers process data for us under confidentiality. Your pets' health records are seen only by you. PetBooker staff can open them only to help with support, and every opening is logged. Partners, other users and the public never see them. Adoption listings and their photos are public while they are up, also to people without an account. When you ask to adopt, the lister sees your message, your answers, your city and how many animals you adopted through PetBooker in the past year; they see your contact only once they accept, and you then see theirs. A report is seen by PetBooker's moderators, never by the member reported. Only you see whom you blocked. Forum topics, replies and their photos are public while they are up, also to people without an account, shown with your first name, the initial of your last name and your profile photo. A post a moderator hides is seen only by you and PetBooker's moderators.",
     privacyS6Title: '6. How long we keep it',
     privacyS6Body:
-      'For as long as your account is open, and after that only what the law requires us to keep, such as payment records. A deleted account is anonymised. A health record you delete is erased at once and cannot be restored. Deleting a pet erases its records, and closing your account erases the records of all your pets. An adoption listing is kept until you delete it or close your account; an adopted one stays visible to its adopter. The text of an adoption request is hidden from the lister 30 days after it ends without an adoption and erased 12 months after it ends, or at once when the person who sent it closes their account. Shared contacts are cleared when either side closes their account. When you or a moderator delete a forum topic or reply, it disappears at once and its photos are deleted within the hour. Its text is erased 30 days later or, if a report about it is still open, once that report is closed. Your forum posts stay after you close your account, shown as “Deleted member”. Reports are kept for 2 years after they are decided, then their details are erased; the record of each moderation decision is kept so that we can answer lawful requests from the authorities. Your blocks and your acceptance of the guidelines are deleted when you close your account. Backup copies are kept for a limited time, then deleted.',
+      'For as long as your account is open, and after that only what the law requires us to keep, such as payment records. A deleted account is anonymised. A health record you delete is erased at once and cannot be restored. Deleting a pet erases its records, and closing your account erases the records of all your pets. An adoption listing is kept until you delete it or close your account; an adopted one stays visible to its adopter. The text of an adoption request is hidden from the lister 30 days after it ends without an adoption and erased 12 months after it ends, or at once when the person who sent it closes their account. Shared contacts are cleared when either side closes their account. A listing moderators take down is kept privately as a record, also after its lister closes their account; its photos are deleted 12 months after the takedown. When you or a moderator delete a forum topic or reply, it disappears at once and its photos are deleted within the hour. Its text is erased 30 days later or, if a report about it is still open, once that report is closed. Your forum posts stay after you close your account, shown as “Deleted member”. Reports are kept for 2 years after they are decided, then their details are erased; the record of each moderation decision is kept so that we can answer lawful requests from the authorities. Your blocks and your acceptance of the guidelines are deleted when you close your account. Backup copies are kept for a limited time, then deleted.',
     privacyS7Title: '7. Your rights',
     privacyS7Body:
       'You can see and correct your data in the app, ask us for a copy, object to how we use it, and delete your account in Settings at any time. A copy of your data includes your Community data.',
@@ -2822,6 +2822,29 @@ const en = {
     requestWithdrawnToast: 'Request withdrawn',
     reservedForOther:
       "{name} is reserved for someone else for now. Your request stays open in case it doesn't work out.",
+    bannerStale:
+      "Hidden from the list: it hasn't been confirmed for 45 days. Confirm it's still available to show it again.",
+    confirmedOn: 'Last confirmed as still available on {date}.',
+    confirmBy:
+      'Is {name} still looking for a home? Confirm it by {date}, or the listing leaves the list until you do.',
+    stillAvailable: 'Still available',
+    stillAvailableDone: 'Thanks: {name} stays in the list.',
+    staleBadge: 'Hidden: confirm it',
+    stillLooking: 'Still looking for a home?',
+    reservedForOtherSince:
+      "{name} has been reserved for someone else since {date}. Your request stays open in case it doesn't work out.",
+    noAnswerYetOne:
+      'Sent {n} day ago, no answer yet. You can withdraw it and ask about another animal.',
+    noAnswerYetFew:
+      'Sent {n} days ago, no answer yet. You can withdraw it and ask about another animal.',
+    noAnswerYet:
+      'Sent {n} days ago, no answer yet. You can withdraw it and ask about another animal.',
+    noAnswerLapsedOne:
+      'Sent {n} day ago, no answer yet. It no longer counts toward your open requests, so you can ask about another animal.',
+    noAnswerLapsedFew:
+      'Sent {n} days ago, no answer yet. It no longer counts toward your open requests, so you can ask about another animal.',
+    noAnswerLapsed:
+      'Sent {n} days ago, no answer yet. It no longer counts toward your open requests, so you can ask about another animal.',
     listingRemovedSafety:
       "Moderators removed this listing. Don't pay anything, and report the giver if you were asked to.",
     listingTakenDownLister: 'Moderators took your listing down, so this request was closed.',

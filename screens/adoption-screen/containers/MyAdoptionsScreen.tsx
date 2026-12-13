@@ -32,7 +32,9 @@ import {
   type AdoptionRequestDto,
 } from '../../../services/adoption-requests';
 import AdoptionRequestCard from '../components/AdoptionRequestCard';
+import ConfirmStillAvailableRow from '../components/ConfirmStillAvailableRow';
 import OwnerListingCard from '../components/OwnerListingCard';
+import { confirmDue } from '../adoptionFormat';
 import { isOpenRequest } from '../requestActions';
 import { useAdoptionCounts } from '../useAdoptionCounts';
 import { useRequestActions } from '../useRequestActions';
@@ -239,6 +241,18 @@ export default function MyAdoptionsScreen() {
             listing={listing}
             today={today}
             {...linkTo(navigation, 'AdoptionListingDetail', { listingId: listing.id, listing })}
+            below={
+              confirmDue(listing, today) ? (
+                <ConfirmStillAvailableRow
+                  listing={listing}
+                  onConfirmed={(updated) =>
+                    listings.setItems((rows) =>
+                      rows.map((row) => (row.id === updated.id ? updated : row))
+                    )
+                  }
+                />
+              ) : undefined
+            }
           />
         ))
       : requests.items.map((request) => (

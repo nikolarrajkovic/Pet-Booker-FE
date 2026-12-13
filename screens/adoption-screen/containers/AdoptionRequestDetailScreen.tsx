@@ -268,7 +268,7 @@ export default function AdoptionRequestDetailScreen() {
               </View>
             }>
             <View style={{ gap: 16 }}>
-              <RequestBanners request={request} onReport={reportFromBanner} />
+              <RequestBanners request={request} today={today} onReport={reportFromBanner} />
               {completedBlock}
               {message ? card(message) : null}
             </View>
@@ -282,7 +282,7 @@ export default function AdoptionRequestDetailScreen() {
             paddingBottom: 32,
             gap: 16,
           }}>
-          <RequestBanners request={request} onReport={reportFromBanner} />
+          <RequestBanners request={request} today={today} onReport={reportFromBanner} />
           {completedBlock}
           {card(
             <View style={{ gap: 16 }}>

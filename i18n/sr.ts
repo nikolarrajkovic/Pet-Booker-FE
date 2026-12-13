@@ -2165,7 +2165,7 @@ const sr: TranslationDict = {
       'Zajednica je deo PetBooker-a u kom članovi objavljuju oglase za udomljavanje, vode zdravstveni karton ljubimaca i dele objave. Pravila zajednice su deo ovih uslova. Odgovorni ste za ono što objavite i potvrđujete da to smete da podelite. Dok su vaši oglasi, fotografije i objave objavljeni, dozvoljavate PetBooker-u da ih prikazuje svima, i ljudima bez naloga i posetiocima na vebu. PetBooker moderira Zajednicu: može da odbije, sakrije ili ukloni sadržaj i da pauzira ili zatvori nalog koji krši ove uslove ili pravila. Sadržaj možete prijaviti, a druge članove blokirati. Na forumu objava koja nudi životinju na prodaju ili na poklon čeka dok je moderator ne pregleda, a kada moderator sakrije ili ukloni vašu objavu, saznaćete zašto. Vaše teme i odgovori na forumu ostaju i nakon što zatvorite nalog, prikazani kao „Obrisan član“: ako želite da ih nema, obrišite ih pre nego što zatvorite nalog. Svako, i bez naloga, može da prijavi nezakonit sadržaj PetBooker podršci ({email}). Zdravstveni karton čine vaše beleške o ljubimcima i vidite ih samo vi. PetBooker ne proverava šta upišete, a zapis nije veterinarski savet: o zdravlju ljubimca pitajte veterinara. U zapis ne unosite tuđe lične podatke, na primer nečiji JMBG.',
     termsS10Title: '10. Udomljavanje',
     termsS10Body:
-      'Udomljavanje na PetBooker-u je uvek besplatno: ne sme se tražiti ni plaćati cena, naknada, depozit ni obavezna donacija (u Srbiji pse i mačke smeju da prodaju samo registrovane odgajivačnice). Davaoci i udomitelji moraju imati najmanje 18 godina. Poštujte propise o dobrobiti životinja: mikročip, registraciju i dobru negu. Oglasi su dozvoljeni samo za kućne ljubimce. PetBooker objavljuje oglase, pregleda svaki pre nego što postane javan i prosleđuje kontakt svake strane drugoj kada se zahtev prihvati. PetBooker nije strana ni u jednom udomljavanju i ne proverava životinje, ljude ni dokumente. Ugovor o odgovornom udomljavanju je preporučeni obrazac, a ne pravni savet.',
+      'Udomljavanje na PetBooker-u je uvek besplatno: ne sme se tražiti ni plaćati cena, naknada, depozit ni obavezna donacija (u Srbiji pse i mačke smeju da prodaju samo registrovane odgajivačnice). Davaoci i udomitelji moraju imati najmanje 18 godina. Poštujte propise o dobrobiti životinja: mikročip, registraciju i dobru negu. Oglasi su dozvoljeni samo za kućne ljubimce. PetBooker objavljuje oglase, pregleda svaki pre nego što postane javan i prosleđuje kontakt svake strane drugoj kada se zahtev prihvati. Oglas čiji davalac 45 dana nije potvrdio da je i dalje aktuelan sklanja se sa javne liste dok ga ne potvrdi. PetBooker nije strana ni u jednom udomljavanju i ne proverava životinje, ljude ni dokumente. Ugovor o odgovornom udomljavanju je preporučeni obrazac, a ne pravni savet.',
     termsS11Title: '11. Izmene i kontakt',
     termsS11Body:
       'Ove uslove možemo menjati. O važnoj izmeni obavestićemo vas u aplikaciji pre nego što stupi na snagu. Za pitanja kontaktirajte PetBooker podršku ({email}).',
@@ -2186,7 +2186,7 @@ const sr: TranslationDict = {
       'Partner kog rezervišete vidi ono što mu je potrebno za uslugu: vaše ime, ljubimca i adresu za tu rezervaciju. Korisnici vide javni profil partnera. Lični dokument partnera vide samo partner i osoblje PetBooker-a. Naši provajderi za imejl, hosting i plaćanja obrađuju podatke za nas uz obavezu poverljivosti. Zdravstveni karton vaših ljubimaca vidite samo vi. Osoblje PetBooker-a može da ga otvori samo radi podrške, i svako otvaranje se beleži. Partneri, drugi korisnici i javnost ga nikada ne vide. Oglasi za udomljavanje i njihove fotografije su javni dok su objavljeni, i za ljude bez naloga. Kada pošaljete zahtev za udomljavanje, davalac vidi vašu poruku, odgovore, grad i koliko ste životinja udomili preko PetBooker-a u poslednjih godinu dana; vaš kontakt vidi tek kada prihvati zahtev, a tada vi vidite njegov. Prijavu vide moderatori PetBooker-a, nikada prijavljeni član. Koga ste blokirali vidite samo vi. Teme, odgovori i fotografije na forumu su javni dok su objavljeni, i za ljude bez naloga, uz vaše ime, početno slovo prezimena i profilnu fotografiju. Objavu koju moderator sakrije vidite samo vi i moderatori PetBooker-a.',
     privacyS6Title: '6. Koliko ih čuvamo',
     privacyS6Body:
-      'Dok je vaš nalog aktivan, a nakon toga samo ono što zakon nalaže, na primer evidenciju plaćanja. Obrisani nalog se anonimizuje. Zapis iz zdravstvenog kartona koji obrišete briše se odmah i ne može se vratiti. Brisanjem ljubimca brišu se njegovi zapisi, a zatvaranjem naloga zapisi svih vaših ljubimaca. Oglas za udomljavanje čuvamo dok ga ne obrišete ili ne zatvorite nalog; oglas za udomljenu životinju ostaje vidljiv udomitelju. Tekst zahteva za udomljavanje skriva se od davaoca 30 dana nakon što se zahtev završi bez udomljavanja, a briše 12 meseci nakon završetka, ili odmah kada pošiljalac zatvori nalog. Podeljeni kontakti brišu se kada bilo koja strana zatvori nalog. Kada vi ili moderator obrišete temu ili odgovor na forumu, objava odmah nestaje, a njene fotografije se brišu u roku od sat vremena. Njen tekst se briše 30 dana kasnije, a ako je prijava za nju još otvorena, tek kada se prijava zatvori. Vaše objave na forumu ostaju i nakon što zatvorite nalog, prikazane kao „Obrisan član“. Prijave čuvamo 2 godine nakon odluke, a zatim brišemo njihove detalje; evidenciju svake odluke moderacije čuvamo da bismo mogli da odgovorimo na zakonite zahteve nadležnih organa. Vaše blokade i prihvatanje pravila brišu se kada zatvorite nalog. Rezervne kopije čuvamo ograničeno vreme, a zatim se brišu.',
+      'Dok je vaš nalog aktivan, a nakon toga samo ono što zakon nalaže, na primer evidenciju plaćanja. Obrisani nalog se anonimizuje. Zapis iz zdravstvenog kartona koji obrišete briše se odmah i ne može se vratiti. Brisanjem ljubimca brišu se njegovi zapisi, a zatvaranjem naloga zapisi svih vaših ljubimaca. Oglas za udomljavanje čuvamo dok ga ne obrišete ili ne zatvorite nalog; oglas za udomljenu životinju ostaje vidljiv udomitelju. Tekst zahteva za udomljavanje skriva se od davaoca 30 dana nakon što se zahtev završi bez udomljavanja, a briše 12 meseci nakon završetka, ili odmah kada pošiljalac zatvori nalog. Podeljeni kontakti brišu se kada bilo koja strana zatvori nalog. Oglas koji moderatori uklone čuvamo privatno kao evidenciju, i nakon što davalac zatvori nalog; njegove fotografije brišu se 12 meseci nakon uklanjanja. Kada vi ili moderator obrišete temu ili odgovor na forumu, objava odmah nestaje, a njene fotografije se brišu u roku od sat vremena. Njen tekst se briše 30 dana kasnije, a ako je prijava za nju još otvorena, tek kada se prijava zatvori. Vaše objave na forumu ostaju i nakon što zatvorite nalog, prikazane kao „Obrisan član“. Prijave čuvamo 2 godine nakon odluke, a zatim brišemo njihove detalje; evidenciju svake odluke moderacije čuvamo da bismo mogli da odgovorimo na zakonite zahteve nadležnih organa. Vaše blokade i prihvatanje pravila brišu se kada zatvorite nalog. Rezervne kopije čuvamo ograničeno vreme, a zatim se brišu.',
     privacyS7Title: '7. Vaša prava',
     privacyS7Body:
       'Svoje podatke možete videti i ispraviti u aplikaciji, tražiti nam kopiju, prigovoriti načinu na koji ih koristimo i obrisati nalog u Podešavanjima u bilo kom trenutku. Kopija vaših podataka obuhvata i podatke iz Zajednice.',
@@ -2805,6 +2805,29 @@ const sr: TranslationDict = {
     requestWithdrawnToast: 'Zahtev je povučen',
     reservedForOther:
       '{name} je za sada rezervisan za nekog drugog. Vaš zahtev ostaje otvoren za slučaj da to ne uspe.',
+    bannerStale:
+      'Sklonjeno sa liste: oglas nije potvrđen 45 dana. Potvrdite da je i dalje aktuelan i ponovo će se prikazati.',
+    confirmedOn: 'Poslednja potvrda da je oglas aktuelan: {date}.',
+    confirmBy:
+      'Da li {name} i dalje traži dom? Potvrdite do {date}, inače oglas nestaje sa liste dok ga ne potvrdite.',
+    stillAvailable: 'I dalje aktuelno',
+    stillAvailableDone: 'Hvala: {name} ostaje na listi.',
+    staleBadge: 'Skriveno: potvrdite',
+    stillLooking: 'I dalje traži dom?',
+    reservedForOtherSince:
+      '{name} je od {date} rezervisan za nekog drugog. Vaš zahtev ostaje otvoren za slučaj da to ne uspe.',
+    noAnswerYetOne:
+      'Poslat pre {n} dan, još nema odgovora. Možete ga povući i pitati za drugu životinju.',
+    noAnswerYetFew:
+      'Poslat pre {n} dana, još nema odgovora. Možete ga povući i pitati za drugu životinju.',
+    noAnswerYet:
+      'Poslat pre {n} dana, još nema odgovora. Možete ga povući i pitati za drugu životinju.',
+    noAnswerLapsedOne:
+      'Poslat pre {n} dan, još nema odgovora. Više se ne računa u vaše otvorene zahteve, pa možete pitati za drugu životinju.',
+    noAnswerLapsedFew:
+      'Poslat pre {n} dana, još nema odgovora. Više se ne računa u vaše otvorene zahteve, pa možete pitati za drugu životinju.',
+    noAnswerLapsed:
+      'Poslat pre {n} dana, još nema odgovora. Više se ne računa u vaše otvorene zahteve, pa možete pitati za drugu životinju.',
     listingRemovedSafety:
       'Moderatori su uklonili ovaj oglas. Ništa ne plaćajte i prijavite davaoca ako je tražio novac.',
     listingTakenDownLister: 'Moderatori su uklonili vaš oglas, pa je ovaj zahtev zatvoren.',

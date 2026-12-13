@@ -165,13 +165,27 @@ export function routeForPayload(
 
     // ── Adoption (Community) ──────────────────────────────────────────────────────────────
     // A decision on the member's listing: the listing, whose panel says what happened.
+    // "Still available?" (69, BE-7) lands there too: the panel's button confirms it.
     case NotificationType.AdoptionListingApproved:
     case NotificationType.AdoptionListingDeclined:
+    case NotificationType.AdoptionListingExpiring:
       return adoptionListingRoute(p.adoptionListingId);
-    // A request on the member's listing arrived or was withdrawn: it, among the received ones.
+    // A request on the member's listing arrived or was withdrawn, or an accepted one still waits
+    // for its handover (68): it, among the received ones.
     case NotificationType.AdoptionRequestReceived:
     case NotificationType.AdoptionRequestWithdrawn:
+    case NotificationType.AdoptionHandoverReminder:
       return adoptionRequestRoute('received', p.adoptionRequestId);
+    // Requests have waited 3 days for an answer (67): the requests received for that listing.
+    case NotificationType.AdoptionRequestStale:
+      return [
+        {
+          name: 'MyAdoptions',
+          params: p.adoptionListingId
+            ? { tab: 'received', listingId: p.adoptionListingId }
+            : { tab: 'received' },
+        },
+      ];
     // An answer to the member's own request, or its listing closed or was removed (66 carries no
     // listing text: the request page's banner says what happened).
     case NotificationType.AdoptionRequestAccepted:

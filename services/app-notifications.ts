@@ -177,15 +177,31 @@ export const NotificationType = {
    */
   ForumContentHidden: 65,
   /**
-   * Reports have waited past the moderation deadline (BE-M2, README D28): to every admin, once per
-   * report, by push and e-mail. Its data carries the count. Opens the reports queue.
-   */
-  /**
    * Moderators took a listing down, or closed a request after a report: a safety notice to the
    * requesters (adoption is free, report anyone who asked for money). It carries no listing text
    * and opens the request page, whose banner says what happened.
    */
   AdoptionListingRemoved: 66,
+  /**
+   * The adoption follow-ups (BE-7), to the lister, in-app and push, never e-mailed, 09:00–20:00:
+   * requests on their listing have waited 3 days for an answer (again at most weekly). Its payload
+   * carries `adoptionListingId`; it opens the requests received for that listing.
+   */
+  AdoptionRequestStale: 67,
+  /**
+   * An accepted request is still open 14 and 28 days later: mark the adoption as done or release
+   * the request. Its payload carries `adoptionListingId` and `adoptionRequestId`.
+   */
+  AdoptionHandoverReminder: 68,
+  /**
+   * The listing hasn't been confirmed as still available for 30 days; at 45 it leaves the public
+   * list until the lister confirms it. Its payload carries `adoptionListingId`.
+   */
+  AdoptionListingExpiring: 69,
+  /**
+   * Reports have waited past the moderation deadline (BE-M2, README D28): to every admin, once per
+   * report, by push and e-mail. Its data carries the count. Opens the reports queue.
+   */
   ContentReportOverdue: 74,
 } as const;
 
