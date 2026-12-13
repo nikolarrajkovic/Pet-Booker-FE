@@ -5,7 +5,7 @@
  * `LEGAL_VERSION` when the text changes: sign-up records the version agreed to
  * (`AcceptedTermsVersion` on the account), so a later change can tell who has seen which.
  */
-export const LEGAL_VERSION = '2026-12-13-draft';
+export const LEGAL_VERSION = '2026-12-13-draft-2';
 
 /** When the current text was last changed (ISO date). */
 export const LEGAL_UPDATED = '2026-12-13';
@@ -17,7 +17,9 @@ export type LegalDoc = 'terms' | 'privacy';
  * "Community" (9) with the health records (Community plan FE-L2, 2026-12-03) and "Adoption" (10)
  * with FE-L1 the same day, so "Changes and contact" is 11; the Privacy Policy is amended in place.
  * The forum (FE-L3, 2026-12-13) adds to Terms 9 and Privacy 2, 4, 5 and 6 without new sections.
+ * The adoption follow-ups (FE-A8, the same day, hence `-draft-2`) add the 45-day confirmation rule
+ * to Terms 10 and the 12-month hold of a taken-down listing's photos to Privacy 6 (LAW-21).
  * The texts are drafts written by the team and listed for the lawyer in the backend's
- * `docs/community/review-later.md` (LAW-1, LAW-4, LAW-7).
+ * `docs/community/review-later.md` (LAW-1, LAW-4, LAW-7, LAW-21).
  */
 export const LEGAL_SECTION_COUNTS: Record<LegalDoc, number> = { terms: 11, privacy: 9 };

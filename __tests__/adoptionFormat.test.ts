@@ -7,6 +7,7 @@ import { tEnumLabel, translate } from '../i18n';
 import { pluralForm } from '../i18n/plural';
 import {
   ageLabel,
+  confirmByDate,
   confirmDue,
   containsContactDetails,
   contactLink,
@@ -319,6 +320,45 @@ describe('freshness and visibility', () => {
         TODAY
       )
     ).toBe(false);
+  });
+
+  it("takes the server's word on staleness when it came with the listing", () => {
+    // A day apart from this device's count either way: the server decides.
+    expect(
+      isStale(mine({ lastConfirmedAt: '2026-10-20T09:00:00Z', isUnconfirmed: true }), TODAY)
+    ).toBe(true);
+    expect(
+      isStale(mine({ lastConfirmedAt: '2026-10-19T09:00:00Z', isUnconfirmed: false }), TODAY)
+    ).toBe(false);
+    // Never for a listing freshness doesn't apply to, whatever the flag says.
+    expect(
+      isStale(
+        mine({
+          status: AdoptionListingStatus.Withdrawn,
+          lastConfirmedAt: '2026-01-01T00:00:00Z',
+          isUnconfirmed: true,
+        }),
+        TODAY
+      )
+    ).toBe(false);
+  });
+
+  it("says by when to confirm: the server's date, else 45 days after the last confirmation", () => {
+    expect(
+      confirmByDate(
+        mine({ lastConfirmedAt: '2026-11-03T09:00:00Z', confirmBy: '2026-12-18T09:00:00Z' }),
+        TODAY
+      )?.toISOString()
+    ).toBe('2026-12-18T09:00:00.000Z');
+    expect(
+      confirmByDate(mine({ lastConfirmedAt: '2026-11-03T09:00:00Z' }), TODAY)?.toISOString()
+    ).toBe('2026-12-18T09:00:00.000Z');
+    expect(
+      confirmByDate(
+        mine({ status: AdoptionListingStatus.Reserved, lastConfirmedAt: '2026-11-03T09:00:00Z' }),
+        TODAY
+      )
+    ).toBeNull();
   });
 
   it('is public only when approved, up, open or adopted, and fresh', () => {

@@ -253,24 +253,55 @@ describe('requestBanner', () => {
     return request;
   };
 
+  // The fixture's request was sent on 2026-12-02.
+  const TODAY = '2026-12-03';
+  const sent = (over: Parameters<typeof requestFixture>[0] = {}) =>
+    requestFixture({ isMine: true, isForMyListing: false, ...over });
+
   it('warns the requester of a taken-down listing and tells the lister', () => {
-    expect(requestBanner({ ...takenDown(), isMine: true, isForMyListing: false })?.key).toBe(
+    expect(requestBanner({ ...takenDown(), isMine: true, isForMyListing: false }, TODAY)?.key).toBe(
       'adoption.listingRemovedSafety'
     );
-    expect(requestBanner(takenDown())?.key).toBe('adoption.listingTakenDownLister');
+    expect(requestBanner(takenDown(), TODAY)?.key).toBe('adoption.listingTakenDownLister');
   });
 
   it('warns both sides of a request moderators closed', () => {
-    expect(requestBanner(requestFixture({ closedByModerator: true }))?.key).toBe(
+    expect(requestBanner(requestFixture({ closedByModerator: true }), TODAY)?.key).toBe(
       'adoption.requestClosedByModerators'
     );
   });
 
-  it('tells a waiting requester the animal is reserved for someone else', () => {
-    const request = requestFixture({ isMine: true, isForMyListing: false });
+  it('tells a waiting requester the animal is reserved for someone else, and since when', () => {
+    const request = sent();
     request.adoptionListing.status = AdoptionListingStatus.Reserved;
-    expect(requestBanner(request)?.key).toBe('adoption.reservedForOther');
-    expect(requestBanner(requestFixture())).toBeNull();
+    expect(requestBanner(request, TODAY)?.key).toBe('adoption.reservedForOther');
+    request.adoptionListing.reservedAt = '2026-12-01T09:00:00Z';
+    const banner = requestBanner(request, TODAY);
+    expect(banner?.key).toBe('adoption.reservedForOtherSince');
+    expect(banner?.date).toBeTruthy();
+    expect(requestBanner(requestFixture(), TODAY)).toBeNull();
+  });
+
+  it('says a request of the member has had no answer from day 7, and from day 30 that it lapsed', () => {
+    expect(requestBanner(sent(), '2026-12-08')).toBeNull();
+    expect(requestBanner(sent(), '2026-12-09')).toEqual({
+      tone: 'info',
+      key: 'adoption.noAnswerYet',
+      days: 7,
+    });
+    expect(requestBanner(sent(), '2027-01-01')).toEqual({
+      tone: 'info',
+      key: 'adoption.noAnswerLapsed',
+      days: 30,
+    });
+    // Not for the lister, an answered request, or one paused behind a reservation.
+    expect(requestBanner(requestFixture(), '2027-01-01')).toBeNull();
+    expect(
+      requestBanner(sent({ status: AdoptionRequestStatus.Accepted }), '2027-01-01')
+    ).toBeNull();
+    const paused = sent();
+    paused.adoptionListing.status = AdoptionListingStatus.Reserved;
+    expect(requestBanner(paused, '2027-01-01')?.key).toBe('adoption.reservedForOther');
   });
 });
 

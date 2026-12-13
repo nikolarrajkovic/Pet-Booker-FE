@@ -47,10 +47,14 @@ jest.mock('@react-navigation/native', () => ({
 const mockWithdraw = jest.fn(async (id: number) => listingFixture({ id, status: 3 }));
 const mockDelete = jest.fn(async (_id: number) => undefined);
 const mockComplete = jest.fn(async (_id: number) => ({}));
+const mockConfirm = jest.fn(async (id: number) =>
+  listingFixture({ id, isMine: true, lastConfirmedAt: '2026-12-06T09:00:00Z' })
+);
 jest.mock('../services/adoption-listings', () => ({
   ...jest.requireActual('../services/adoption-listings'),
   withdrawAdoptionListing: (id: number) => mockWithdraw(id),
   deleteAdoptionListing: (id: number) => mockDelete(id),
+  confirmAdoptionListing: (id: number) => mockConfirm(id),
 }));
 jest.mock('../services/adoption-requests', () => ({
   ...jest.requireActual('../services/adoption-requests'),
@@ -187,6 +191,51 @@ it('shows a taken-down listing as closed for good', () => {
   expect(screen.getByText(/Moderators took this listing down: Sale/)).toBeTruthy();
   expect(screen.queryByText('Edit')).toBeNull();
   expect(screen.queryByText('Delete')).toBeNull();
+});
+
+describe('still available (FE-A8)', () => {
+  it('says when a live listing was last confirmed, and asks nothing before 30 days', () => {
+    renderPanel({ lastConfirmedAt: '2026-11-20T09:00:00Z' });
+
+    expect(screen.getByTestId('owner-listing-freshness')).toHaveTextContent(
+      /^Last confirmed as still available on /
+    );
+    expect(screen.queryByText('Still available')).toBeNull();
+  });
+
+  it('asks from 30 days, with the date it leaves the list, and confirms in one press', async () => {
+    renderPanel({ lastConfirmedAt: '2026-11-05T09:00:00Z', confirmBy: '2026-12-20T09:00:00Z' });
+
+    expect(screen.getByTestId('owner-listing-freshness')).toHaveTextContent(
+      /^Is Mila still looking for a home\? Confirm it by .+, or the listing leaves the list/
+    );
+    await act(async () => {
+      fireEvent.press(screen.getByText('Still available'));
+    });
+
+    expect(mockAlert).not.toHaveBeenCalled();
+    expect(mockConfirm).toHaveBeenCalledWith(12);
+    expect(mockShowSuccess).toHaveBeenCalledWith('Thanks: Mila stays in the list.');
+    expect(onChanged).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 12, lastConfirmedAt: '2026-12-06T09:00:00Z' })
+    );
+  });
+
+  it('says a listing unconfirmed for 45 days is hidden, with the server deciding', () => {
+    renderPanel({ lastConfirmedAt: '2026-10-22T09:00:00Z', isUnconfirmed: true });
+
+    expect(
+      screen.getByText(/^Hidden from the list: it hasn't been confirmed for 45 days/)
+    ).toBeTruthy();
+    expect(screen.queryByTestId('owner-listing-freshness')).toBeNull();
+    expect(screen.getByText('Still available')).toBeTruthy();
+  });
+
+  it('never asks about a reserved listing', () => {
+    reserved({ lastConfirmedAt: '2026-09-01T09:00:00Z' });
+    expect(screen.queryByText('Still available')).toBeNull();
+    expect(screen.queryByTestId('owner-listing-freshness')).toBeNull();
+  });
 });
 
 it('says what went wrong when an action fails', async () => {

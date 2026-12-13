@@ -210,7 +210,12 @@ describe('routeForNotification — one destination per type', () => {
   });
 
   it("opens a decision on the member's listing at the listing, behind My listings", () => {
-    for (const name of ['AdoptionListingApproved', 'AdoptionListingDeclined'] as const) {
+    // 69 ("still available?", FE-A8) too: the owner panel's button confirms it.
+    for (const name of [
+      'AdoptionListingApproved',
+      'AdoptionListingDeclined',
+      'AdoptionListingExpiring',
+    ] as const) {
       expect(routeForNotification(stored(name, { adoptionListingId: 12 }))).toEqual([
         { name: 'MyAdoptions', params: { tab: 'listings' } },
         { name: 'AdoptionListingDetail', params: { listingId: 12 } },
@@ -222,7 +227,12 @@ describe('routeForNotification — one destination per type', () => {
   });
 
   it("opens a request on the member's listing among the received ones", () => {
-    for (const name of ['AdoptionRequestReceived', 'AdoptionRequestWithdrawn'] as const) {
+    // 68 (an accepted request still open 14 and 28 days later, FE-A8) too.
+    for (const name of [
+      'AdoptionRequestReceived',
+      'AdoptionRequestWithdrawn',
+      'AdoptionHandoverReminder',
+    ] as const) {
       expect(
         routeForNotification(stored(name, { adoptionListingId: 12, adoptionRequestId: 70 }))
       ).toEqual([
@@ -230,6 +240,15 @@ describe('routeForNotification — one destination per type', () => {
         { name: 'AdoptionRequestDetail', params: { requestId: 70 } },
       ]);
     }
+  });
+
+  it('opens requests waiting for an answer as the received ones for that listing (67)', () => {
+    expect(routeForNotification(stored('AdoptionRequestStale', { adoptionListingId: 12 }))).toEqual(
+      [{ name: 'MyAdoptions', params: { tab: 'received', listingId: 12 } }]
+    );
+    expect(routeForNotification(stored('AdoptionRequestStale'))).toEqual([
+      { name: 'MyAdoptions', params: { tab: 'received' } },
+    ]);
   });
 
   it("opens news about the member's own request among the sent ones", () => {

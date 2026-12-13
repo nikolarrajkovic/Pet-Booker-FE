@@ -5,11 +5,12 @@ import { PetSpecies, speciesLabel } from '../../services/pets';
 import { ApprovalStatus } from '../../services/service-providers';
 import {
   ADOPTION_CONFIRM_DUE_DAYS,
+  ADOPTION_REQUEST_NUDGE_DAYS,
   ADOPTION_STALE_DAYS,
   AdoptionListingStatus,
   type AdoptionListingDto,
 } from '../../services/adoption-listings';
-import { AdoptionRequestStatus } from '../../services/adoption-requests';
+import { AdoptionRequestStatus, type AdoptionRequestDto } from '../../services/adoption-requests';
 
 /**
  * Display rules for adoption listings and requests, pure and shared by every adoption screen
@@ -308,7 +309,7 @@ export function requestCtaOf(
 
 type FreshnessFields = Pick<
   AdoptionListingDto,
-  'isMine' | 'approvalStatus' | 'status' | 'takenDown' | 'lastConfirmedAt'
+  'isMine' | 'approvalStatus' | 'status' | 'takenDown' | 'lastConfirmedAt' | 'isUnconfirmed'
 >;
 
 /** Days since the lister last confirmed an Available, approved listing; null when it doesn't apply. */
@@ -334,11 +335,47 @@ export function confirmDue(dto: FreshnessFields, today: string): boolean {
 
 /**
  * Unconfirmed for 45 days: the listing has left the public list until its lister confirms it
- * (BE-7). Only the lister and admins can tell (they alone read `lastConfirmedAt`).
+ * (BE-7). Only the lister and admins can tell (they alone read `lastConfirmedAt`). The server's
+ * `isUnconfirmed` decides when it came with the listing; the day count on this device's calendar
+ * is the fallback, and can be a day apart from it.
  */
 export function isStale(dto: FreshnessFields, today: string): boolean {
   const days = daysUnconfirmed(dto, today);
-  return days != null && days >= ADOPTION_STALE_DAYS;
+  if (days == null) return false;
+  if (dto.isUnconfirmed != null) return dto.isUnconfirmed;
+  return days >= ADOPTION_STALE_DAYS;
+}
+
+/**
+ * When the listing leaves the public list unless it is confirmed: the server's `confirmBy`, else
+ * 45 days after `lastConfirmedAt`; null for a listing freshness doesn't apply to.
+ */
+export function confirmByDate(
+  dto: FreshnessFields & Pick<AdoptionListingDto, 'confirmBy'>,
+  today: string
+): Date | null {
+  if (daysUnconfirmed(dto, today) == null) return null;
+  const by = dto.confirmBy
+    ? new Date(dto.confirmBy)
+    : new Date(new Date(dto.lastConfirmedAt!).getTime() + ADOPTION_STALE_DAYS * 86_400_000);
+  return Number.isNaN(by.getTime()) ? null : by;
+}
+
+/**
+ * How many days the member's own request has waited for an answer, once that is 7 or more
+ * (`noAnswerYet`), else null: only a Pending request the member sent, and not while the animal is
+ * reserved for someone else (that banner says why there is no answer).
+ */
+export function unansweredDays(
+  request: Pick<AdoptionRequestDto, 'isMine' | 'status' | 'createdAt' | 'adoptionListing'>,
+  today: string
+): number | null {
+  if (!request.isMine || request.status !== AdoptionRequestStatus.Pending) return null;
+  if (request.adoptionListing.status === AdoptionListingStatus.Reserved) return null;
+  const sent = new Date(request.createdAt);
+  if (Number.isNaN(sent.getTime())) return null;
+  const days = daysBetween(formatDateOnly(sent), today);
+  return days != null && days >= ADOPTION_REQUEST_NUDGE_DAYS ? days : null;
 }
 
 /**

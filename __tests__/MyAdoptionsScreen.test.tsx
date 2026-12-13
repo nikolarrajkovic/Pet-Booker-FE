@@ -81,8 +81,13 @@ const mockAccept = jest.fn(async (id: number, reply: string) =>
 const mockDecline = jest.fn(async (id: number, _reason?: string | null) =>
   requestFixture({ id, status: AdoptionRequestStatus.Declined })
 );
+const daysAgo = (n: number) => new Date(Date.now() - n * 86_400_000).toISOString();
+const mockConfirm = jest.fn(async (id: number) =>
+  listingFixture({ id, isMine: true, openRequestCount: 2, lastConfirmedAt: daysAgo(0) })
+);
 jest.mock('../services/adoption-listings', () => ({
   ...jest.requireActual('../services/adoption-listings'),
+  confirmAdoptionListing: (id: number) => mockConfirm(id),
   getAdoptionListingsPage: async (q: any) => {
     mockListingQueries.push(q);
     return page(mockListings);
@@ -186,6 +191,50 @@ describeBothLayouts('MyAdoptionsScreen', ({ renderScreen }) => {
     renderScreen(<MyAdoptionsScreen />);
     expect(await screen.findByText('Taken down')).toBeTruthy();
     expect(screen.getAllByText('private-image').length).toBeGreaterThan(0);
+  });
+
+  it('asks about a listing unconfirmed for 30 days, and confirms it from under its card', async () => {
+    mockListings = [
+      listingFixture({ isMine: true, openRequestCount: 2, lastConfirmedAt: daysAgo(35) }),
+    ];
+    renderScreen(<MyAdoptionsScreen />);
+
+    expect(await screen.findByText('Still looking for a home?')).toBeTruthy();
+    await act(async () => {
+      fireEvent.press(screen.getByText('Still available'));
+    });
+
+    expect(mockConfirm).toHaveBeenCalledWith(12);
+    expect(mockShowSuccess).toHaveBeenCalledWith('Thanks: Mila stays in the list.');
+    // The card takes the confirmed listing, which asks nothing more.
+    await waitFor(() => expect(screen.queryByText('Still looking for a home?')).toBeNull());
+    expect(screen.getByText('Mila traži dom')).toBeTruthy();
+  });
+
+  it('marks a listing hidden for want of a confirmation', async () => {
+    mockListings = [
+      listingFixture({ isMine: true, lastConfirmedAt: daysAgo(50), isUnconfirmed: true }),
+    ];
+    renderScreen(<MyAdoptionsScreen />);
+
+    expect(await screen.findByText('Hidden: confirm it')).toBeTruthy();
+    expect(screen.getByText('Still available')).toBeTruthy();
+    // Not public, so its photo loads with the session.
+    expect(screen.getAllByText('private-image').length).toBeGreaterThan(0);
+  });
+
+  it('tells the member their request has had no answer for a week', async () => {
+    mockParams = { tab: 'sent' };
+    mockRequests = [
+      requestFixture({ isMine: true, isForMyListing: false, createdAt: daysAgo(10) }),
+    ];
+    renderScreen(<MyAdoptionsScreen />);
+
+    expect(
+      await screen.findByText(
+        'Sent 10 days ago, no answer yet. You can withdraw it and ask about another animal.'
+      )
+    ).toBeTruthy();
   });
 
   it('lists the requests received on one listing', async () => {

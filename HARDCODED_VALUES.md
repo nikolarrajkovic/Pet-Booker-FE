@@ -36,8 +36,9 @@ that the mock fallback is gone. Safe to delete with the `TYPE_META` entries they
 - `ADOPTION_UPLOAD_BATCH_BYTES = 10 MB`: one upload request, under the API edge's 12 MB limit (`docker/Caddyfile`).
 - `ADOPTION_MAX_OPEN_LISTINGS = 5`, `ADOPTION_MAX_OPEN_REQUESTS = 5`: the default caps, used only until the summary has loaded (it carries the caller's own, `maxOpenListings` / `maxOpenRequests`).
 - `ADOPTION_MIN_HANDOVER_DAYS = 56`, `ADOPTION_FOUND_HOLD_DAYS = 15`: dogs and cats leave from 8 weeks; a found animal's reclaim period.
-- `ADOPTION_CONFIRM_DUE_DAYS = 30`, `ADOPTION_STALE_DAYS = 45`: "still available?" and leaving the public list (BE-7).
+- `ADOPTION_CONFIRM_DUE_DAYS = 30`, `ADOPTION_STALE_DAYS = 45`: "still available?" and leaving the public list (BE-7). The server's `isUnconfirmed` and `confirmBy` win when they come with the listing (FE-A8); the 45 is then only the fallback.
 - `ADOPTION_REQUEST_NUDGE_DAYS = 7`: app only, when a waiting request reads "no answer yet".
+- `ADOPTION_REQUEST_LAPSE_DAYS = 30`: a request unanswered this long no longer counts toward the open-request cap (BE-7 `RequestLapsesAfter`); it only words the card, as the summary's `sentOpenTowardCap` already counts it out.
 
 ### 🟠 Forum limits mirrored by hand
 `services/forum.ts` — the `FORUM_*` constants (backend `docs/forum.md`, `Domain/ForumLimits.cs`). Pre-checks only, like adoption's: the server decides.

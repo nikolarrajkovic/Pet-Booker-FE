@@ -9,6 +9,7 @@ import ContentActionsMenu, {
 import { useLocale } from '../../../context/LocaleContext';
 import { useThemeColors } from '../../../hooks/useThemeColors';
 import { formatShortDate } from '../../../i18n/dates';
+import { formatDateOnly } from '../../../services/date-only';
 import { linkTo } from '../../../navigation/links';
 import {
   AdoptionRequestStatus,
@@ -105,7 +106,7 @@ export default function AdoptionRequestCard({
         />
       </View>
 
-      <RequestBanners request={request} />
+      <RequestBanners request={request} today={formatDateOnly(new Date())} />
 
       {!withheld && request.message ? (
         <Text className={`text-sm ${textColor}`} numberOfLines={2}>

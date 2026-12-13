@@ -82,6 +82,12 @@ export const ADOPTION_CONFIRM_DUE_DAYS = 30;
 export const ADOPTION_STALE_DAYS = 45;
 /** App only: a waiting request reads "no answer yet" after this many days. */
 export const ADOPTION_REQUEST_NUDGE_DAYS = 7;
+/**
+ * A request left unanswered this long no longer counts toward the requester's open-request cap
+ * (BE-7, `Community:Adoption:RequestLapsesAfter`); the summary's `sentOpenTowardCap` already
+ * leaves it out, so this only words the card.
+ */
+export const ADOPTION_REQUEST_LAPSE_DAYS = 30;
 
 // ── Read types (adoption-backend.md §6.3) ───────────────────────────────────────────────────
 
@@ -169,6 +175,13 @@ export type AdoptionListingDto = {
   closedAt: string | null;
   /** UTC instant; lister and admins only. */
   lastConfirmedAt: string | null;
+  /**
+   * BE-7, lister and admins only (null for everyone else): when an Available listing leaves the
+   * public list unless it is confirmed (null once it isn't Available), and whether it already has.
+   * The server's word on freshness, which `isStale` prefers to its own day count.
+   */
+  confirmBy?: string | null;
+  isUnconfirmed?: boolean | null;
   /** Approved, Available and not taken down (from BE-7 also confirmed within 45 days). */
   acceptsRequests: boolean;
   isMine: boolean;
