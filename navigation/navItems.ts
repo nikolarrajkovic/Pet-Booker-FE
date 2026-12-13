@@ -272,6 +272,15 @@ export const NAV_ITEMS: NavItem[] = [
     community: 'hub',
   },
   {
+    // The giving ledger (FE-G1): with the other Community admin items, once any area is live.
+    route: 'AdminGiving',
+    labelKey: 'giving.adminTitle',
+    icon: 'gift-outline',
+    group: 'admin',
+    requires: 'admin',
+    community: 'hub',
+  },
+  {
     route: 'AdminBookings',
     labelKey: 'adminBookings.title',
     icon: 'calendar-outline',
@@ -418,6 +427,7 @@ export const NAV_PARENTS: Record<string, string> = {
   MyAdoptions: 'AdoptionList',
   AdoptionRequestDetail: 'AdoptionList',
   AdoptionAgreement: 'AdoptionList',
+  CommunityGiving: 'Community',
   PetHealth: 'HealthRecords',
   PetHealthRecordDetail: 'HealthRecords',
   AddPetHealthRecord: 'HealthRecords',

@@ -88,6 +88,8 @@ import PartnerDetailsScreen from './screens/admin-partners-screen/containers/Par
 import AdminBookingsScreen from './screens/admin-bookings-screen/containers/AdminBookingsScreen';
 import AdminCustomersScreen from './screens/admin-customers-screen/containers/AdminCustomersScreen';
 import AdminPaymentsScreen from './screens/admin-payments-screen/containers/AdminPaymentsScreen';
+import AdminGivingScreen from './screens/admin-giving-screen/containers/AdminGivingScreen';
+import CommunityGivingScreen from './screens/community-giving-screen/containers/CommunityGivingScreen';
 import AdminCustomerDetailsScreen from './screens/admin-customers-screen/containers/AdminCustomerDetailsScreen';
 import TimeOffScreen from './screens/time-off-screen/containers/TimeOffScreen';
 import AdminAddPartnerScreen from './screens/admin-add-partner-screen/containers/AdminAddPartnerScreen';
@@ -377,6 +379,8 @@ function AppContent() {
                   <Stack.Screen name="BlockedUsers" component={BlockedUsersScreen} />
                   <Stack.Screen name="Legal" component={LegalScreen} />
                   <Stack.Screen name="AdoptionAgreement" component={AdoptionAgreementScreen} />
+                  {/* The giving pledge (Community FE-G1), readable signed in or out. */}
+                  <Stack.Screen name="CommunityGiving" component={CommunityGivingScreen} />
                   <Stack.Screen name="AdoptionList" component={AdoptionListScreen} />
                   <Stack.Screen
                     name="AdoptionListingDetail"
@@ -485,6 +489,8 @@ function AppContent() {
                   <Stack.Screen name="AdminBookings" component={AdminBookingsScreen} />
                   <Stack.Screen name="AdminCustomers" component={AdminCustomersScreen} />
                   <Stack.Screen name="AdminPayments" component={AdminPaymentsScreen} />
+                  {/* The giving ledger (Community FE-G1); linked once a Community area is live. */}
+                  <Stack.Screen name="AdminGiving" component={AdminGivingScreen} />
                   <Stack.Screen
                     name="AdminCustomerDetails"
                     component={AdminCustomerDetailsScreen}
@@ -514,6 +520,8 @@ function AppContent() {
                   {/* Readable before an account exists: sign-up links to both. */}
                   <Stack.Screen name="Legal" component={LegalScreen} />
                   <Stack.Screen name="AdoptionAgreement" component={AdoptionAgreementScreen} />
+                  {/* The giving pledge (Community FE-G1), readable signed in or out. */}
+                  <Stack.Screen name="CommunityGiving" component={CommunityGivingScreen} />
                   <Stack.Screen name="AdoptionList" component={AdoptionListScreen} />
                   <Stack.Screen
                     name="AdoptionListingDetail"
@@ -589,6 +597,7 @@ const SCREEN_TITLE_KEYS: Record<string, TranslationKey> = {
   BusinessProfile: 'businessProfile.title',
   Legal: 'legal.termsTitle',
   AdoptionAgreement: 'agreement.title',
+  CommunityGiving: 'giving.title',
   AdoptionList: 'adoption.title',
   AdoptionListingDetail: 'adoption.detailTitle',
   CreateAdoptionListing: 'adoption.formTitleCreate',
@@ -615,6 +624,7 @@ const SCREEN_TITLE_KEYS: Record<string, TranslationKey> = {
   AdminBookings: 'adminBookings.title',
   AdminCustomers: 'adminCustomers.title',
   AdminPayments: 'adminPayments.title',
+  AdminGiving: 'giving.adminTitle',
   AdminCustomerDetails: 'adminCustomers.title',
   TimeOff: 'timeOff.title',
   // Signed out

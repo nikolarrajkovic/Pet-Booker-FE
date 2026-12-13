@@ -18,6 +18,7 @@ import { adoptionTileTarget, useAdoptionCounts } from '../../adoption-screen/use
 import { dueWhen } from '../../../components/health/dueWhen';
 import { useForumNewReplies } from '../../forum-screen/useForumNewReplies';
 import { NEW_TOPIC_REPLIES } from '../../forum-screen/forumFormat';
+import GivingCard from '../../community-giving-screen/components/GivingCard';
 
 /**
  * The Community tab: one card per live area (adoption, health records, forum) and the shortcuts
@@ -192,6 +193,8 @@ export default function CommunityScreen() {
                 {...linkTo(navigation, 'Forum', forumNew ? { view: 'mine' } : undefined)}
               />
             ) : null}
+            {/* The giving pledge (FE-G1): there only while the server shows it. */}
+            <GivingCard />
           </ResponsiveGrid>
           <CommunityQuickActions actions={quickActions} />
         </ScrollView>

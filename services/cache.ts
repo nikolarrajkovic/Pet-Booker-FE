@@ -246,6 +246,8 @@ const RESOURCE_FANOUT: Record<string, string[]> = {
   // (FE-F2), so the reports queue and the reply list follow.
   'forum-replies': ['forum-topics', 'content-reports'],
   'forum-topics': ['forum-replies', 'content-reports'],
+  // An admin's ledger entry moves the giving page and card (`/api/community/giving`, FE-G1).
+  'community-giving-entries': ['community'],
 };
 
 /**

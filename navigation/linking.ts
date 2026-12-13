@@ -200,6 +200,8 @@ export const linking: LinkingOptions<ReactNavigation.RootParamList> = {
       AdminReviews: 'admin/reviews',
       AdminContentReports: 'admin/reports',
       AdminAdoptionListings: 'admin/adoption-listings',
+      // The giving ledger (Community FE-G1).
+      AdminGiving: 'admin/giving',
       AdminAddPartner: 'admin/partners/new',
       // A partner's admin page has its own address (finding 41); the list row rides along as a
       // head start and stays out of the URL.
@@ -232,6 +234,8 @@ export const linking: LinkingOptions<ReactNavigation.RootParamList> = {
       // The adoption agreement (Community), readable signed in or out; `?lang=sr|en|ru` keeps the
       // language. A static path, so it never reads as a listing id under community/adoption.
       AdoptionAgreement: 'community/adoption/agreement',
+      // The giving pledge (Community FE-G1), readable signed in or out.
+      CommunityGiving: 'community/giving',
       // Adoption (Community), readable signed out. The static paths (agreement, and later new,
       // mine, requests) win over :listingId; the listing rides along as a head start and stays
       // out of the address.
