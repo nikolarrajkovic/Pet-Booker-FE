@@ -1,12 +1,17 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, ActivityIndicator, TouchableOpacity } from 'react-native';
-import MapView, { PROVIDER_GOOGLE, Marker, Polyline } from 'react-native-maps';
 import { Ionicons } from '@expo/vector-icons';
 import { GeoPoint } from '../../../services/geocoding';
 import { haversineKm } from '../../../services/distance';
 import { fetchRoutePath } from '../../../services/route-path';
 import { BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
 import { useLocale } from '../../../context/LocaleContext';
+import { DEFAULT_LOCATION } from '../../../hooks/useLocation';
+import OsmMap, {
+  type OsmLine,
+  type OsmMapHandle,
+  type OsmMarker,
+} from '../../../components/shared/OsmMap';
 
 export type LiveDirectionsMapProps = {
   /**
@@ -38,7 +43,10 @@ export type LiveDirectionsMapProps = {
   isDarkMode: boolean;
 };
 
-const EDGE = { top: 50, right: 50, bottom: 50, left: 50 };
+const EDGE = 50;
+/** The moving end: the partner's own position, or the tracked provider's. */
+const ORIGIN_COLOR = '#2563EB';
+const TRAIL_COLOR = 'rgba(37,99,235,0.35)';
 // Re-fetch the driving route only after the partner has moved this far since the
 // last route request — the GPS stream ticks every few seconds, and re-routing on
 // every tick would hammer the OSRM demo server for no visible gain.
@@ -68,8 +76,8 @@ const chipStyle = (bg: string) =>
  * each end. Partner mode routes their own GPS to the selected pickup/drop-off;
  * booker mode routes the provider's streamed position to the booker's location
  * (plus the trail the provider has already covered). The route re-draws when the
- * destination changes and refreshes as the origin moves.
- * (Web build: LiveDirectionsMap.web.tsx.)
+ * destination changes and refreshes as the origin moves. On OpenStreetMap (OsmMap).
+ * (Parked Google version: LiveDirectionsMap.google.tsx. Web build: LiveDirectionsMap.web.tsx.)
  */
 export default function LiveDirectionsMap({
   origin,
@@ -85,7 +93,7 @@ export default function LiveDirectionsMap({
 }: LiveDirectionsMapProps) {
   const { t } = useLocale();
   const { hex } = themeColors(isDarkMode);
-  const mapRef = useRef<MapView>(null);
+  const mapRef = useRef<OsmMapHandle>(null);
   const [route, setRoute] = useState<GeoPoint[] | null>(null);
   // The origin/destination the current route was computed for — used to throttle
   // re-fetches to real destination changes + meaningful origin movement.
@@ -132,9 +140,9 @@ export default function LiveDirectionsMap({
     const pts =
       route && route.length > 1 ? route : ([origin, destination].filter(Boolean) as GeoPoint[]);
     if (pts.length >= 2) {
-      mapRef.current?.fitToCoordinates(pts, { edgePadding: EDGE, animated: true });
+      mapRef.current?.fitTo(pts, EDGE);
     } else if (pts.length === 1) {
-      mapRef.current?.animateCamera({ center: pts[0] });
+      mapRef.current?.setCenter(pts[0]);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [route, destination]);
@@ -144,49 +152,57 @@ export default function LiveDirectionsMap({
   // resolve). Gated on `destination` so it never fights the fit above.
   useEffect(() => {
     if (destination || !origin) return;
-    mapRef.current?.animateCamera({ center: origin }, { duration: 600 });
+    mapRef.current?.setCenter(origin);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [destination, origin?.latitude, origin?.longitude]);
 
-  const center = destination ?? origin;
-  const initialRegion = center
-    ? {
-        latitude: center.latitude,
-        longitude: center.longitude,
-        latitudeDelta: 0.05,
-        longitudeDelta: 0.05,
-      }
-    : undefined;
+  // Where the map opens; the effects above frame the real route as soon as there is one.
+  const [initialCenter] = useState<GeoPoint>(() => destination ?? origin ?? DEFAULT_LOCATION);
+
+  const lines = useMemo<OsmLine[]>(() => {
+    const out: OsmLine[] = [];
+    if (trail && trail.length > 1) {
+      out.push({ id: 'trail', coordinates: trail, color: TRAIL_COLOR, width: 3 });
+    }
+    if (route && route.length > 1) {
+      out.push({ id: 'route', coordinates: route, color: BRAND_GREEN, width: 4 });
+    }
+    return out;
+  }, [trail, route]);
+
+  const markers = useMemo<OsmMarker[]>(() => {
+    const out: OsmMarker[] = [];
+    if (destination) {
+      out.push({
+        id: 'destination',
+        kind: 'pin',
+        color: BRAND_GREEN,
+        ...destination,
+        title: destinationLabel || t('shared.destination'),
+      });
+    }
+    if (origin) {
+      out.push({
+        id: 'origin',
+        kind: 'dot',
+        color: ORIGIN_COLOR,
+        ...origin,
+        title: originLabel || t('shared.youAreHere'),
+      });
+    }
+    return out;
+  }, [destination, origin, destinationLabel, originLabel, t]);
 
   return (
     <View style={{ flex: 1, borderRadius: 16, overflow: 'hidden' }}>
-      <MapView
+      <OsmMap
         ref={mapRef}
-        style={{ flex: 1 }}
-        provider={PROVIDER_GOOGLE}
-        initialRegion={initialRegion}>
-        {trail && trail.length > 1 ? (
-          <Polyline coordinates={trail} strokeColor="rgba(37,99,235,0.35)" strokeWidth={3} />
-        ) : null}
-        {route && route.length > 1 ? (
-          <Polyline coordinates={route} strokeColor={BRAND_GREEN} strokeWidth={4} />
-        ) : null}
-        {destination ? (
-          <Marker
-            coordinate={destination}
-            title={destinationLabel || t('shared.destination')}
-            pinColor={BRAND_GREEN}
-          />
-        ) : null}
-        {origin ? (
-          <Marker
-            coordinate={origin}
-            title={originLabel || t('shared.youAreHere')}
-            pinColor="#2563EB"
-            anchor={{ x: 0.5, y: 0.5 }}
-          />
-        ) : null}
-      </MapView>
+        initialCenter={initialCenter}
+        initialZoom={13}
+        markers={markers}
+        lines={lines}
+        isDarkMode={isDarkMode}
+      />
       {!origin ? (
         <View style={chipStyle(hex.card)}>
           {originFailed ? (

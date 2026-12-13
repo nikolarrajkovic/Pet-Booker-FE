@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, Image, ScrollView } from 'react-native';
-import MapView, { Marker, PROVIDER_GOOGLE } from 'react-native-maps';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { formatMoney } from '../../../services/currency';
@@ -12,6 +11,8 @@ import { BRAND_GREEN } from '../../../hooks/useThemeColors';
 import { useTabBarHeight } from '../../../hooks/useSafeAreaSpacing';
 import { useLocale } from '../../../context/LocaleContext';
 import { serviceDetailParams } from '../../../navigation/linking';
+import OsmMap, { type OsmMarker } from '../../../components/shared/OsmMap';
+
 interface LocationData {
   latitude: number;
   longitude: number;
@@ -34,19 +35,16 @@ interface MapViewComponentProps {
   bottomOffset?: number;
 }
 
-// Hide POI icons/labels and transit clutter so the service pins stand out.
-// Labels-only for POIs keeps park/landscape fills (relevant for walkers).
-const MAP_DECLUTTER_STYLE = [
-  { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] },
-  { featureType: 'transit', stylers: [{ visibility: 'off' }] },
-];
+/** The reader's own position, drawn under the price pills. */
+const YOU_ARE_HERE = 'you';
+const YOU_ARE_HERE_COLOR = '#2563EB';
 
 /**
- * Search results map (native). Tapping a price pin opens a bottom card with the
- * service photo/name/type/rating/price (custom, instead of the default callout
- * — Android callouts render as a static bitmap and won't show async-loaded
- * images); tapping the card goes to ServiceDetail, tapping the map dismisses. Services at the
- * same spot share one pin ("3 · 900 RSD+", see pinGroups.ts) whose card lists them.
+ * Search results map (native), on OpenStreetMap (components/shared/OsmMap). Tapping a price pin
+ * opens a bottom card with the service photo/name/type/rating/price; tapping the card goes to
+ * ServiceDetail, tapping the map dismisses. Services at the same spot share one pin
+ * ("3 · 900 RSD+", see pinGroups.ts) whose card lists them. (Parked Google version:
+ * MapView.google.tsx. Web build: MapView.web.tsx.)
  */
 export default function MapViewComponent({
   services,
@@ -63,13 +61,41 @@ export default function MapViewComponent({
   const [selectedGroup, setSelectedGroup] = useState<PinGroup | null>(null);
   const selectMode = onToggleSelect != null;
   const isPicked = (id: number) => selectedIds?.includes(id) ?? false;
-  const groups = groupByLocation(services);
+  const groups = useMemo(() => groupByLocation(services), [services]);
   // The card shows the one service of a single pin; a shared pin's card lists them instead.
   const selected = selectedGroup?.items.length === 1 ? selectedGroup.items[0] : null;
   const openOrToggle = (item: ServiceSearchItem) =>
     selectMode
       ? onToggleSelect!(item)
       : (navigation as any).navigate('ServiceDetail', serviceDetailParams(item.dto, date));
+
+  // The pills as map markers. Rebuilt only when a label or highlight can change, so a re-render
+  // for another reason sends the page nothing new.
+  const markers = useMemo<OsmMarker[]>(
+    () => [
+      {
+        id: YOU_ARE_HERE,
+        kind: 'dot',
+        color: YOU_ARE_HERE_COLOR,
+        latitude: location.latitude,
+        longitude: location.longitude,
+        title: t('shared.youAreHere'),
+      },
+      ...groups.map((group): OsmMarker => {
+        const label = pinLabel(group, selectMode, isPicked);
+        return {
+          id: group.key,
+          kind: 'pill',
+          latitude: group.latitude,
+          longitude: group.longitude,
+          label: label.text,
+          highlighted: selectedGroup?.key === group.key || (selectMode && label.filled),
+        };
+      }),
+    ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [groups, selectMode, selectedIds, selectedGroup?.key, location.latitude, location.longitude, t]
+  );
 
   if (location.loading) {
     return (
@@ -81,57 +107,17 @@ export default function MapViewComponent({
 
   return (
     <View className="flex-1 overflow-hidden">
-      <MapView
-        style={{ flex: 1 }}
-        provider={PROVIDER_GOOGLE}
-        initialRegion={{
-          latitude: location.latitude,
-          longitude: location.longitude,
-          latitudeDelta: 0.0922,
-          longitudeDelta: 0.0421,
+      <OsmMap
+        initialCenter={{ latitude: location.latitude, longitude: location.longitude }}
+        initialZoom={12}
+        markers={markers}
+        isDarkMode={isDarkMode}
+        onMarkerPress={(id) => {
+          const group = groups.find((g) => g.key === id);
+          if (group) setSelectedGroup(group);
         }}
-        showsUserLocation={true}
-        showsMyLocationButton={true}
-        showsPointsOfInterest={false}
-        customMapStyle={MAP_DECLUTTER_STYLE}
-        onPress={() => setSelectedGroup(null)}>
-        {/* Current location marker */}
-        <Marker
-          coordinate={{
-            latitude: location.latitude,
-            longitude: location.longitude,
-          }}
-          title={t('shared.youAreHere')}
-          pinColor={BRAND_GREEN}
-        />
-
-        {/* Service markers — one per spot; only services with a location get a pin */}
-        {groups.map((group) => {
-          const label = pinLabel(group, selectMode, isPicked);
-          const highlighted = selectedGroup?.key === group.key || (selectMode && label.filled);
-          return (
-            <Marker
-              key={group.key}
-              coordinate={{ latitude: group.latitude, longitude: group.longitude }}
-              onPress={(e) => {
-                e.stopPropagation();
-                setSelectedGroup(group);
-              }}>
-              <View className="items-center">
-                <View
-                  className={`rounded-full border px-3 py-1.5 shadow-lg ${
-                    highlighted ? 'border-brand-600 bg-brand-500' : 'border-gray-200 bg-white'
-                  }`}>
-                  <Text
-                    className={`text-xs font-bold ${highlighted ? 'text-white' : 'text-gray-900'}`}>
-                    {label.text}
-                  </Text>
-                </View>
-              </View>
-            </Marker>
-          );
-        })}
-      </MapView>
+        onMapPress={() => setSelectedGroup(null)}
+      />
 
       {/* Selected-service card — replaces the default marker callout */}
       {selected && (

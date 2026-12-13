@@ -30,11 +30,10 @@ interface MapViewComponentProps {
   bottomOffset?: number;
 }
 
-// Google only: hide POI icons/labels and transit clutter so the service pins stand out.
-// Labels-only for POIs keeps park/landscape fills (relevant for walkers).
-// Inline `styles` are only honored on a map WITHOUT a mapId — which is why this
-// map asks for classic markers (SVG icons) instead of AdvancedMarkerElement
-// (that requires a mapId, and the dev DEMO_MAP_ID can't be styled from code).
+// Read only by the parked Google adapter (services/web-map.google.ts); the OpenStreetMap map in
+// use ignores it. Hides POI labels and transit clutter so the service pins stand out, keeping
+// park fills (relevant for walkers). Google honours inline `styles` only on a map WITHOUT a mapId,
+// which is why this map asks it for classic markers rather than AdvancedMarkerElement.
 const MAP_DECLUTTER_STYLE = [
   { featureType: 'poi', elementType: 'labels', stylers: [{ visibility: 'off' }] },
   { featureType: 'transit', stylers: [{ visibility: 'off' }] },
@@ -322,8 +321,7 @@ function buildGroupCard(
 }
 
 /**
- * Search results map (web) — a Google Map (OpenStreetMap via Leaflet when Google is
- * unavailable, see services/web-map.ts) with the user's location dot and a green
+ * Search results map (web) — an OpenStreetMap map (Leaflet, see services/web-map.ts) with the user's location dot and a green
  * price-pill marker per service. Clicking a pin opens a styled popup card
  * (photo / name / type / rating / price) that navigates to ServiceDetail. Services at the same
  * spot share one pin ("3 · 900 RSD+", see pinGroups.ts) that opens a list of them.

@@ -5,16 +5,17 @@ import type { ConfigContext, ExpoConfig } from 'expo/config';
  * lives in `app.json` and is handed to this file as `config`; everything here is a value that
  * either comes from the environment or depends on which build profile is running.
  *
- * ## Why the Maps keys are not in app.json
+ * ## The Google Maps keys are parked
  *
- * This repo is public, so a native Google Maps key committed to `app.json` would be scraped
- * within days. The keys are read from the environment instead — locally from `.env.local`, and
- * on EAS from that profile's environment variables (see `ANDROID_BUILD.md`). They still end up
- * inside the built APK, as they must for the Maps SDK to read them: what protects them is the
- * key restriction in Google Cloud (package name + signing SHA-1), not secrecy of the binary.
+ * The phone maps are OpenStreetMap in a WebView (`components/shared/OsmMap`) and need no key.
+ * Google Maps is parked (owner's decision 2026-12-13): the react-native-maps versions are the
+ * `*.google.tsx` files nothing imports. Leave EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY and
+ * EXPO_PUBLIC_GOOGLE_MAPS_IOS_KEY unset, and nothing below adds a key to the build.
  *
- * When a key is absent the whole `config.googleMaps` block is omitted rather than shipping a
- * placeholder string, so the failure mode is a blank map rather than a rejected key.
+ * Should Google come back, these keys are read from the environment rather than app.json, because
+ * this repo is public: locally from `.env.local`, on EAS from the profile's environment variables.
+ * They end up inside the APK, as the Maps SDK needs; what protects them is the key restriction in
+ * Google Cloud (package name + signing SHA-1).
  *
  * ## Why cleartext HTTP is profile-dependent
  *

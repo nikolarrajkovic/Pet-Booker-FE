@@ -50,7 +50,7 @@ needs no registrar, no DNS record and no wait. Caddy obtains its certificate aut
 `EXPO_PUBLIC_*` values are **inlined into the JavaScript bundle** by Metro. The backend URL ends
 up as a string literal inside `AppEntry-<hash>.js`; nothing reads it at runtime.
 
-So: **changing the API URL or the Maps key means `up -d --build`, never `restart`.** Setting them
+So: **changing the API URL means `up -d --build`, never `restart`.** Setting them
 as `environment:` in compose would do nothing at all, silently. They are build args for that
 reason, and the Dockerfile greps the finished bundle for the URL so a failure to inline it breaks
 the build instead of shipping a white screen.
@@ -135,8 +135,8 @@ Then in a browser, because these are the parts curl cannot answer:
 ## Security headers
 
 `docker/web.Caddyfile` sends a **Content-Security-Policy** (plus `X-Frame-Options: DENY`,
-`nosniff`, a referrer policy): scripts only from the bundle and Google Maps, connections only to
-the API and its hubs, Google Maps, Nominatim and OSRM, and no framing. On the web the login
+`nosniff`, a referrer policy): scripts only from the bundle, connections only to the API and its
+hubs, Nominatim and OSRM, images from any https origin (the OpenStreetMap tiles), and no framing. On the web the login
 tokens live in `localStorage`, so this is the main guard against injected script. The API origin
 in it is the `EXPO_PUBLIC_API_BASE_URL` build-arg (`API_ORIGIN` in the image; the `wss://` form is
 derived when the container starts, since Chrome does not let an `https://` source cover the hubs).
@@ -174,12 +174,11 @@ docker builder prune -f
 
 ## Known limits
 
-**Google Maps needs its origin allowed.** The four web map surfaces (search map, address picker,
-directions modal, live-session map) use a referrer-restricted key. The development key is
-restricted to `localhost:8081` and will not work here — add `https://app.<ip>.sslip.io/*` to the
-key's HTTP referrer restrictions in Google Cloud, and keep it restricted to the Maps JavaScript
-API. The key ships inside a public bundle, so that restriction is the only thing protecting it.
-Leaving the key out entirely is supported: maps render blank, nothing else changes.
+**The maps are OpenStreetMap's public tiles.** Free and keyless, with no SLA and a usage policy
+(attribution shown, no heavy traffic). Google Maps is parked and nothing in the build loads it; an
+`EXPO_PUBLIC_GOOGLE_MAPS_WEB_KEY` left in an old `.env.web` is ignored. If traffic outgrows the
+public server, point `OSM_TILE_URL` (`services/map-tiles.ts`) at another tile server. See "Maps" in
+CLAUDE.md.
 
 **No device push on the web.** `services/push-registration.ts` no-ops off-device by design, so web
 users get in-app notifications, SignalR and email — but nothing reaches them with the tab closed.
@@ -200,6 +199,6 @@ Point an A record at the VM, then change three values and rebuild:
 | `.env.web` here | `EXPO_PUBLIC_API_BASE_URL` |
 | `eas.json` | `EXPO_PUBLIC_API_BASE_URL` for the preview/production profiles |
 
-Plus the referrer restriction on the Maps key. Nothing else moves.
+Nothing else moves.
 
 **Before adoption or the forum goes live**, the support address becomes required in every build: set `EXPO_PUBLIC_SUPPORT_EMAIL` in `.env.web` here, change its line in `docker-compose.web.yml` to `"${EXPO_PUBLIC_SUPPORT_EMAIL:?set EXPO_PUBLIC_SUPPORT_EMAIL in .env.web}"`, and add it to the `env` block of every `eas.json` profile (and to `.env.local` for `eas update`, which reads the environment it runs in). The Terms name it for notices about unlawful content. `__tests__/communityGoLiveGates.test.ts` refuses the go-live switch until all of that is done. Until then it is optional, and the texts point to Help & Support instead.

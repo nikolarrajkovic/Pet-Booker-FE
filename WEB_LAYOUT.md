@@ -63,7 +63,7 @@ const { isMobile, isTablet, isDesktop, isWebLayout, mode, width } = useResponsiv
 Reach for `isDesktop` only when tablet genuinely needs the mobile treatment.
 
 **Never branch on `Platform.OS === 'web'` for layout.** That is for *capability* differences —
-`SecureStore` vs `localStorage`, `react-native-maps` vs the Maps JS API — and those already live
+`SecureStore` vs `localStorage`, the WebView map vs Leaflet in the page — and those already live
 behind `.web.tsx` files and the service layer. Using it for layout is what produces a sidebar on
 a phone browser.
 
@@ -221,7 +221,7 @@ can be right in one design and broken in the other, so each one is a test case.
 | B4 | Modals | Full-screen sheet; dismissed by the header X | Centred dialog; dismissed by X or scrim click. **Esc** is keyed on the *platform*, not the width — a narrow browser window draws the sheet but still honours Esc, and native attaches no key listener at all |
 | B5 | Keyboard avoidance | `KeyboardAvoidingView` shrinks the body | No on-screen keyboard; the avoidance path is inert |
 | B6 | `StickyFooter` | Pinned overlay, unmounts while the keyboard is up | In-flow inside the content column; no keyboard behaviour |
-| B7 | Maps | `react-native-maps` | Maps JS API via `services/google-maps.ts` (`.web.tsx`) |
+| B7 | Maps | OpenStreetMap in a WebView (`components/shared/OsmMap`) | OpenStreetMap via Leaflet (`services/web-map.ts`, `.web.tsx`) |
 | B8 | Location permission | OS prompt via `expo-location` | Browser prompt via `navigator.geolocation`; denial resolves `null` |
 | B9 | Pull-to-refresh | `RefreshControl` | Not available — every list that refreshes needs a visible refresh affordance on web |
 | B10 | File & photo picking | `expo-image-picker` / `expo-document-picker` | Browser file input |

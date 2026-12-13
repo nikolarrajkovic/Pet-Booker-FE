@@ -1,21 +1,19 @@
 // WEB-ONLY. Import from .web.tsx files only (it pulls in Leaflet and its stylesheet).
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { loadGoogleMaps, DEV_MAP_ID } from './google-maps';
+import { OSM_ATTRIBUTION, OSM_MAX_ZOOM, OSM_TILE_URL } from './map-tiles';
 
 /**
- * One map API for the four web maps, backed by Google Maps when it loads and by Leaflet +
- * OpenStreetMap tiles when it does not.
+ * One map API for the web maps (Search, the address picker, the live session), on Leaflet with
+ * OpenStreetMap tiles: free, keyless, nothing billed.
  *
- * Every web map used to talk to Google directly and render "Map failed to load" whenever the
- * Maps key was missing (a placeholder in `.env`), restricted to another origin, or blocked — so a
- * developer machine, a preview build on a new host, or an ad-blocked browser got no map at all,
- * on Search, in the address picker (which a booking or a group request may require) and in the
- * live session. Leaflet needs no key; it is already a dependency, and OpenStreetMap's tiles are
- * free for this volume with attribution, which the Leaflet control shows.
+ * Google Maps used to be the first choice, with Leaflet as the fallback when its script couldn't
+ * load. It is parked now (owner's decision, 2026-12-13): `web-map.google.ts` keeps the Google
+ * adapter, but nothing imports it, so no web bundle loads Google. The phone maps draw the same
+ * Leaflet map in a WebView (`components/shared/OsmMap`).
  *
- * Callers describe markers, lines and camera moves in this small vocabulary and never touch either
- * library, so the two backends cannot drift per screen. `createWebMap` decides once per map.
+ * Callers describe markers, lines and camera moves in this small vocabulary and never touch the
+ * library, so a provider can be swapped here without touching a screen.
  */
 
 export type LatLng = { lat: number; lng: number };
@@ -42,6 +40,7 @@ export interface WebMapLine {
 }
 
 export interface WebMap {
+  /** Always 'leaflet' today; 'google' only if the parked adapter is switched back on. */
   readonly provider: 'google' | 'leaflet';
   addMarker(opts: {
     position: LatLng;
@@ -75,8 +74,8 @@ export type CreateWebMapOptions = {
   language?: string;
   isDarkMode?: boolean;
   /**
-   * Google only. Classic (styleable) markers with these declutter styles instead of a mapId with
-   * Advanced Markers — inline styles are ignored once a mapId is set.
+   * Read only by the parked Google adapter (`web-map.google.ts`): classic (styleable) markers with
+   * these declutter styles instead of a mapId with Advanced Markers. Leaflet ignores it.
    */
   classicStyles?: unknown[];
 };
@@ -92,10 +91,11 @@ export const USER_DOT_VISUAL: MarkerVisual = {
     '</svg>',
 };
 
-const svgUrl = (svg: string) => 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+export const svgUrl = (svg: string) =>
+  'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
 
-/** A teardrop pin, the Leaflet stand-in for Google's PinElement. */
-function pinSvg(color: string): string {
+/** A teardrop pin (also what the parked Google adapter draws for a coloured pin). */
+export function pinSvg(color: string): string {
   return (
     '<svg xmlns="http://www.w3.org/2000/svg" width="30" height="40" viewBox="0 0 30 40">' +
     `<path d="M15 1C7.3 1 1 7.2 1 14.9 1 25.3 15 39 15 39s14-13.7 14-24.1C29 7.2 22.7 1 15 1z" fill="${color}" stroke="white" stroke-width="2"/>` +
@@ -103,9 +103,7 @@ function pinSvg(color: string): string {
   );
 }
 
-const DEFAULT_PIN = '#00C870';
-
-// ── Leaflet ─────────────────────────────────────────────────────────────────────────────────
+export const DEFAULT_PIN = '#00C870';
 
 function leafletIcon(visual: MarkerVisual | undefined): L.Icon | L.DivIcon {
   const v = visual ?? { kind: 'pin' };
@@ -162,10 +160,7 @@ function createLeafletMap(container: HTMLElement, opts: CreateWebMapOptions): We
     [opts.center.lat, opts.center.lng],
     opts.zoom
   );
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19,
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  }).addTo(map);
+  L.tileLayer(OSM_TILE_URL, { maxZoom: OSM_MAX_ZOOM, attribution: OSM_ATTRIBUTION }).addTo(map);
   if (opts.isDarkMode) {
     // OSM has no dark tiles; dim them so the map does not glare out of a dark screen.
     const pane = map.getPane('tilePane');
@@ -247,164 +242,13 @@ function createLeafletMap(container: HTMLElement, opts: CreateWebMapOptions): We
   };
 }
 
-// ── Google ──────────────────────────────────────────────────────────────────────────────────
-
-function createGoogleMap(maps: any, container: HTMLElement, opts: CreateWebMapOptions): WebMap {
-  const classic = opts.classicStyles != null;
-  const map = new maps.Map(container, {
-    center: opts.center,
-    zoom: opts.zoom,
-    disableDefaultUI: true,
-    zoomControl: true,
-    // Google's default zoom position is bottom-right; keep the top-left placement.
-    zoomControlOptions: { position: maps.ControlPosition.LEFT_TOP },
-    clickableIcons: false,
-    ...(classic
-      ? { styles: opts.classicStyles }
-      : {
-          mapId: DEV_MAP_ID,
-          colorScheme: opts.isDarkMode ? maps.ColorScheme?.DARK : maps.ColorScheme?.LIGHT,
-        }),
-  });
-
-  const classicIcon = (v: MarkerVisual | undefined) => {
-    if (v?.kind === 'svg') {
-      return {
-        url: svgUrl(v.svg),
-        scaledSize: new maps.Size(v.width, v.height),
-        anchor: new maps.Point(v.width / 2, v.height / 2),
-      };
-    }
-    if (v?.kind === 'pin' && v.color) {
-      return {
-        url: svgUrl(pinSvg(v.color)),
-        scaledSize: new maps.Size(30, 40),
-        anchor: new maps.Point(15, 40),
-      };
-    }
-    return undefined; // Google's default red pin
-  };
-
-  const advancedContent = (v: MarkerVisual | undefined): HTMLElement | undefined => {
-    if (!v) return undefined;
-    if (v.kind === 'element') return v.element;
-    if (v.kind === 'svg') {
-      const img = document.createElement('img');
-      img.src = svgUrl(v.svg);
-      img.width = v.width;
-      img.height = v.height;
-      img.style.transform = 'translateY(50%)'; // centre-anchored like the classic icon
-      return img;
-    }
-    return new maps.marker.PinElement({
-      background: v.color ?? DEFAULT_PIN,
-      borderColor: '#00A85A',
-      glyphColor: '#ffffff',
-    }).element;
-  };
-
-  const native = new WeakMap<WebMapMarker, any>();
-  let info: any = null;
-
-  return {
-    provider: 'google',
-    addMarker({ position, visual, title, onClick }) {
-      const marker = classic
-        ? new maps.Marker({ map, position, title, icon: classicIcon(visual) })
-        : new maps.marker.AdvancedMarkerElement({
-            map,
-            position,
-            title,
-            content: advancedContent(visual),
-          });
-      if (onClick) marker.addListener(classic ? 'click' : 'gmp-click', onClick);
-      const handle: WebMapMarker = {
-        setPosition: (p) => (classic ? marker.setPosition(p) : (marker.position = p)),
-        setVisual: (v) =>
-          classic ? marker.setIcon(classicIcon(v)) : (marker.content = advancedContent(v)),
-        setTitle: (t) => (classic ? marker.setTitle(t) : (marker.title = t)),
-        remove: () => (classic ? marker.setMap(null) : (marker.map = null)),
-      };
-      native.set(handle, marker);
-      return handle;
-    },
-    addLine({ path, color, weight, opacity, dashed }) {
-      const line = new maps.Polyline(
-        dashed
-          ? {
-              map,
-              path,
-              strokeOpacity: 0,
-              icons: [
-                {
-                  icon: {
-                    path: 'M 0,-1 0,1',
-                    strokeOpacity: opacity ?? 1,
-                    strokeColor: color,
-                    strokeWeight: weight,
-                    scale: 2,
-                  },
-                  offset: '0',
-                  repeat: '12px',
-                },
-              ],
-            }
-          : { map, path, strokeColor: color, strokeWeight: weight, strokeOpacity: opacity ?? 1 }
-      );
-      return { setPath: (next) => line.setPath(next), remove: () => line.setMap(null) };
-    },
-    openPopup(marker, content) {
-      const m = native.get(marker);
-      if (!m) return;
-      info = info ?? new maps.InfoWindow();
-      info.setContent(content);
-      info.open({ map, anchor: m });
-    },
-    fitBounds(points, padding = 50) {
-      if (points.length === 0) return;
-      const bounds = new maps.LatLngBounds();
-      points.forEach((p) => bounds.extend(p));
-      map.fitBounds(bounds, padding);
-    },
-    setCenter: (p, zoom) => {
-      map.setCenter(p);
-      if (zoom != null) map.setZoom(zoom);
-    },
-    panTo: (p) => map.panTo(p),
-    setZoom: (zoom) => map.setZoom(zoom),
-    getCenter: () => {
-      const c = map.getCenter();
-      return c ? { lat: c.lat(), lng: c.lng() } : opts.center;
-    },
-    onIdle: (fn) => {
-      map.addListener('idle', fn);
-    },
-    destroy: () => {
-      info?.close();
-    },
-  };
-}
-
-let warned = false;
-
 /**
- * A map in `container`: Google when the Maps API loads, otherwise Leaflet + OpenStreetMap. Never
- * rejects for a missing or failing Google key — that is the case the fallback exists for.
+ * A map in `container`, on OpenStreetMap. Async so a caller is ready for a provider that has to
+ * load a script first (the parked Google adapter); Leaflet itself is in the bundle.
  */
 export async function createWebMap(
   container: HTMLElement,
   opts: CreateWebMapOptions
 ): Promise<WebMap> {
-  try {
-    const maps = await loadGoogleMaps(opts.language);
-    return createGoogleMap(maps, container, opts);
-  } catch (e) {
-    if (!warned) {
-      warned = true;
-      console.info(
-        `[map] Google Maps unavailable (${e instanceof Error ? e.message : String(e)}) — using OpenStreetMap.`
-      );
-    }
-    return createLeafletMap(container, opts);
-  }
+  return createLeafletMap(container, opts);
 }

@@ -1,6 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, View, Text, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
-import MapView, { PROVIDER_GOOGLE, Region } from 'react-native-maps';
 import { Ionicons } from '@expo/vector-icons';
 import { BRAND_GREEN, themeColors } from '../../hooks/useThemeColors';
 import { useTopInset } from '../../hooks/useSafeAreaSpacing';
@@ -16,6 +15,7 @@ import {
   cleanAddressDetails,
 } from '../../services/geocoding';
 import AddressDetailsInputs from './AddressDetailsInputs';
+import OsmMap, { type OsmMapHandle, type OsmMarker } from './OsmMap';
 import { AddressDto } from '../../services/service-providers';
 
 export type MapAddressPickerProps = {
@@ -40,13 +40,15 @@ export type MapAddressPickerProps = {
   onSelect: (address: AddressDto, label: string) => void;
 };
 
-const DELTA = { latitudeDelta: 0.01, longitudeDelta: 0.01 };
+/** A street-level view: close enough to put the pin on the right building. */
+const PICK_ZOOM = 16;
 
 /**
- * Full-screen map picker. The user can type an address to jump to it, or pan the
- * map under a fixed centre pin; on confirm the centre coordinate is
+ * Full-screen map picker, on OpenStreetMap (OsmMap). The user can type an address to jump to it,
+ * or pan the map under a fixed centre pin; on confirm the centre coordinate is
  * reverse-geocoded into the AddressDto the booking endpoint needs. Opens centred
- * on the user's current location when available. (Web build: .web.tsx.)
+ * on the user's current location when available. (Parked Google version:
+ * MapAddressPicker.google.tsx. Web build: .web.tsx.)
  */
 export default function MapAddressPicker({
   visible,
@@ -62,8 +64,10 @@ export default function MapAddressPicker({
   const { t } = useLocale();
   const { hex } = themeColors(isDarkMode);
   const topInset = useTopInset();
-  const mapRef = useRef<MapView>(null);
+  const mapRef = useRef<OsmMapHandle>(null);
   const [center, setCenter] = useState<GeoPoint>(initialRegion);
+  // Where the device is, once known: a blue dot, as the Google map drew it.
+  const [device, setDevice] = useState<GeoPoint | null>(null);
   const [query, setQuery] = useState('');
   const [searching, setSearching] = useState(false);
   const [results, setResults] = useState<AddressSuggestion[] | null>(null);
@@ -72,12 +76,26 @@ export default function MapAddressPicker({
   );
   const [busy, setBusy] = useState(false);
 
-  const region: Region = { ...initialRegion, ...DELTA };
-
   const recenter = (p: GeoPoint) => {
     setCenter(p);
-    mapRef.current?.animateToRegion({ ...p, ...DELTA }, 500);
+    mapRef.current?.setCenter(p, PICK_ZOOM);
   };
+
+  const markers = useMemo<OsmMarker[]>(
+    () =>
+      device
+        ? [
+            {
+              id: 'device',
+              kind: 'dot',
+              color: '#2563EB',
+              ...device,
+              title: t('shared.youAreHere'),
+            },
+          ]
+        : [],
+    [device, t]
+  );
 
   // Centre on the user's current location when the picker opens (unless told where to open).
   useEffect(() => {
@@ -86,8 +104,9 @@ export default function MapAddressPicker({
     (async () => {
       const p = await getCurrentPosition();
       if (!active || !p) return;
+      setDevice(p);
       setCenter(p);
-      mapRef.current?.animateToRegion({ ...p, ...DELTA }, 500);
+      mapRef.current?.setCenter(p, PICK_ZOOM);
     })();
     return () => {
       active = false;
@@ -115,7 +134,9 @@ export default function MapAddressPicker({
 
   const locateMe = async () => {
     const p = await getCurrentPosition();
-    if (p) recenter(p);
+    if (!p) return;
+    setDevice(p);
+    recenter(p);
   };
 
   const confirm = async () => {
@@ -247,15 +268,13 @@ export default function MapAddressPicker({
               )}
             </View>
           ) : null}
-          <MapView
+          <OsmMap
             ref={mapRef}
-            style={{ flex: 1 }}
-            provider={PROVIDER_GOOGLE}
-            initialRegion={region}
-            onRegionChangeComplete={(r) =>
-              setCenter({ latitude: r.latitude, longitude: r.longitude })
-            }
-            showsUserLocation
+            initialCenter={initialRegion}
+            initialZoom={PICK_ZOOM}
+            markers={markers}
+            isDarkMode={isDarkMode}
+            onMoveEnd={(c) => setCenter(c)}
           />
           <View
             pointerEvents="none"
