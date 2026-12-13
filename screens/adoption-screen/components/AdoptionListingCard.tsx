@@ -6,7 +6,13 @@ import { useLocale } from '../../../context/LocaleContext';
 import { useThemeColors } from '../../../hooks/useThemeColors';
 import { speciesLabel } from '../../../services/pets';
 import type { AdoptionListingDto } from '../../../services/adoption-listings';
-import { ageLabel, listingBadges, type BadgeTone } from '../adoptionFormat';
+import {
+  ageLabel,
+  fosterProvisionLabels,
+  isFosterListing,
+  listingBadges,
+  type BadgeTone,
+} from '../adoptionFormat';
 import BadgePill from './BadgePill';
 
 type Props = {
@@ -36,11 +42,33 @@ export default function AdoptionListingCard({ listing, today, href, onPress }: P
     listing.size != null ? tEnum('adoptionSize', listing.size, '') : '',
   ].filter(Boolean);
   const place = [listing.city, listing.municipality].filter(Boolean).join(', ');
+  // A foster listing says how long and what the lister provides (fostering.md §5.2).
+  const foster = isFosterListing(listing)
+    ? {
+        weeks:
+          listing.fosterWeeks != null
+            ? locale.tPlural(
+                listing.fosterWeeks,
+                {
+                  one: 'adoption.fosterNeedsWeeksOne',
+                  few: 'adoption.fosterNeedsWeeksFew',
+                  many: 'adoption.fosterNeedsWeeks',
+                },
+                { n: listing.fosterWeeks }
+              )
+            : '',
+        provides: fosterProvisionLabels(locale, listing.fosterProvides ?? 0),
+      }
+    : null;
   const label = [
     listing.name ?? listing.title,
     ...kind,
     ...age,
     place,
+    foster?.weeks ?? '',
+    foster?.provides.length
+      ? locale.t('adoption.fosterProvidesLine', { list: foster.provides.join(', ') })
+      : '',
     ...badges.map((b) => b.label),
   ]
     .filter(Boolean)
@@ -87,6 +115,22 @@ export default function AdoptionListingCard({ listing, today, href, onPress }: P
             <Ionicons name="location-outline" size={14} color="#9CA3AF" />
             <Text className={`ml-1 flex-1 text-sm ${subtextColor}`} numberOfLines={1}>
               {place}
+            </Text>
+          </View>
+        ) : null}
+        {foster?.weeks ? (
+          <View className="mt-1 flex-row items-start">
+            <Ionicons name="time-outline" size={14} color="#9CA3AF" />
+            <Text className={`ml-1 flex-1 text-sm ${textColor}`} numberOfLines={2}>
+              {foster.weeks}
+            </Text>
+          </View>
+        ) : null}
+        {foster?.provides.length ? (
+          <View className="mt-1 flex-row items-start">
+            <Ionicons name="checkmark-circle-outline" size={14} color="#9CA3AF" />
+            <Text className={`ml-1 flex-1 text-sm ${subtextColor}`} numberOfLines={2}>
+              {locale.t('adoption.fosterProvidesLine', { list: foster.provides.join(', ') })}
             </Text>
           </View>
         ) : null}

@@ -272,3 +272,86 @@ describeBothLayouts('AdoptionListingFormScreen', ({ renderScreen }) => {
     ).toBeGreaterThan(0);
   });
 });
+
+// FE-FO1 (backend docs/community/fostering.md §5.2): the purpose and a foster listing's details.
+describeBothLayouts('AdoptionListingFormScreen — fostering', ({ renderScreen }) => {
+  it('asks what the animal needs, a new home by default, and shows no foster details for it', async () => {
+    renderScreen(<AdoptionListingFormScreen />);
+
+    expect(await screen.findByText(/What does the animal need\?/)).toBeTruthy();
+    expect(screen.getByRole('radio', { name: 'A new home' }).props.accessibilityState.checked).toBe(
+      true
+    );
+    expect(screen.queryByLabelText('For about how many weeks?')).toBeNull();
+  });
+
+  it('starts on "a temporary home" from the Foster tab and asks for its details', async () => {
+    mockRoute = { name: 'CreateAdoptionListing', params: { purpose: 'foster' } };
+    renderScreen(<AdoptionListingFormScreen />);
+
+    expect(await screen.findByLabelText('For about how many weeks?')).toBeTruthy();
+    expect(
+      screen.getByRole('radio', { name: 'A temporary home' }).props.accessibilityState.checked
+    ).toBe(true);
+    expect(screen.getByText('A litter is listed with its mother as one listing.')).toBeTruthy();
+    expect(screen.getByLabelText('Requirements for the carer')).toBeTruthy();
+
+    fireEvent.press(screen.getByText('Send for review'));
+    expect(
+      (await screen.findAllByText('Say for how many weeks the animal needs a home (1 to 52).'))
+        .length
+    ).toBeGreaterThan(0);
+    expect(
+      screen.getAllByText('Say whether the carer may keep the animal at the end.').length
+    ).toBeGreaterThan(0);
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  it('keeps the purpose of a listing that exists, and saves its foster details', async () => {
+    mockListing = listingFixture({
+      isMine: true,
+      openRequestCount: 0,
+      purpose: 1,
+      fosterWeeks: 6,
+      fosterProvides: 1,
+      fosterMayAdopt: false,
+    });
+    edit();
+    renderScreen(<AdoptionListingFormScreen />);
+
+    expect(await screen.findByText(/This listing looks for a temporary home/)).toBeTruthy();
+    expect(screen.queryByText(/What does the animal need\?/)).toBeNull();
+    fireEvent.changeText(screen.getByLabelText('For about how many weeks?'), '10');
+    expect(screen.getByText('Save and send for review')).toBeTruthy();
+
+    fireEvent.press(screen.getByText('Save and send for review'));
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(1));
+    expect(mockUpdate).toHaveBeenCalledWith(
+      12,
+      expect.objectContaining({
+        purpose: 1,
+        fosterWeeks: 10,
+        fosterProvides: 1,
+        fosterMayAdopt: false,
+      })
+    );
+  });
+
+  it('locks what a moderator reviewed while the animal is in a temporary home', async () => {
+    mockListing = listingFixture({
+      isMine: true,
+      openRequestCount: 0,
+      purpose: 1,
+      fosterWeeks: 6,
+      fosterProvides: 1,
+      fosterMayAdopt: false,
+      status: AdoptionListingStatus.Fostered,
+    });
+    edit();
+    renderScreen(<AdoptionListingFormScreen />);
+
+    expect(await screen.findByText(/While the animal is in a temporary home/)).toBeTruthy();
+    expect(screen.getByLabelText('Title').props.editable).toBe(false);
+    expect(screen.getByLabelText('For about how many weeks?').props.editable).toBe(false);
+  });
+});

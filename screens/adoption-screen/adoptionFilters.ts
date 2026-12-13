@@ -1,5 +1,9 @@
 import { PetSpecies, isOfferedSpecies } from '../../services/pets';
-import { AdoptionListingStatus, type AdoptionListingQuery } from '../../services/adoption-listings';
+import {
+  AdoptionListingPurpose,
+  AdoptionListingStatus,
+  type AdoptionListingQuery,
+} from '../../services/adoption-listings';
 
 /**
  * The adoption list's filters (backend `docs/community/adoption-frontend.md` §6.3.1). **Every
@@ -16,7 +20,19 @@ export type AdoptionFilterValues = {
   city: string;
   /** "Available now only": `Status=0` (otherwise Reserved ones show too). */
   availableOnly: boolean;
+  /** Foster tab only (fostering.md §5.2): "How long can you help?", in weeks; null = any. */
+  maxFosterWeeks: number | null;
 };
+
+/** The "How long can you help?" choices, in weeks (fostering.md §5.2). */
+export const FOSTER_WEEK_FILTERS: readonly number[] = [4, 12, 26];
+
+/** Which list a tab shows: `?purpose=foster` is the Foster tab, anything else the Adopt tab. */
+export type AdoptionListTab = 'adopt' | 'foster';
+export const purposeOfTab = (tab: AdoptionListTab) =>
+  tab === 'foster' ? AdoptionListingPurpose.Foster : AdoptionListingPurpose.Adoption;
+export const tabOfParam = (param: unknown): AdoptionListTab =>
+  param === 'foster' ? 'foster' : 'adopt';
 
 export const EMPTY_ADOPTION_FILTERS: AdoptionFilterValues = {
   species: [],
@@ -25,6 +41,7 @@ export const EMPTY_ADOPTION_FILTERS: AdoptionFilterValues = {
   size: null,
   city: '',
   availableOnly: false,
+  maxFosterWeeks: null,
 };
 
 /** The species the filter offers, in the app's order (every offered one, Other included). */
@@ -50,8 +67,14 @@ export function withSpecies(values: AdoptionFilterValues, species: number[]): Ad
   return { ...values, species, ageBand: showsAgeFilter(species) ? values.ageBand : null };
 }
 
-/** How many filters are on (the "Filters (n)" button). */
-export function activeAdoptionFilterCount(values: AdoptionFilterValues): number {
+/**
+ * How many filters are on (the "Filters (n)" button). The weeks filter counts on the Foster tab
+ * only, where it applies.
+ */
+export function activeAdoptionFilterCount(
+  values: AdoptionFilterValues,
+  tab: AdoptionListTab = 'adopt'
+): number {
   return [
     values.species.length > 0,
     values.sex != null,
@@ -59,11 +82,19 @@ export function activeAdoptionFilterCount(values: AdoptionFilterValues): number 
     values.size != null,
     values.city.trim().length > 0,
     values.availableOnly,
+    tab === 'foster' && values.maxFosterWeeks != null,
   ].filter(Boolean).length;
 }
 
-/** The filters as the listing search's query (the public view; the list adds the order and page). */
-export function toListingQuery(values: AdoptionFilterValues): AdoptionListingQuery {
+/**
+ * The filters as the listing search's query (the public view; the list adds the order and page).
+ * The purpose is always sent, so the Adopt tab is the adoption list on purpose, not by the server's
+ * default.
+ */
+export function toListingQuery(
+  values: AdoptionFilterValues,
+  tab: AdoptionListTab = 'adopt'
+): AdoptionListingQuery {
   return {
     species: values.species.reduce((mask, bit) => mask | bit, 0) || undefined,
     sex: values.sex ?? undefined,
@@ -71,5 +102,7 @@ export function toListingQuery(values: AdoptionFilterValues): AdoptionListingQue
     size: values.size ?? undefined,
     city: values.city.trim() || undefined,
     status: values.availableOnly ? AdoptionListingStatus.Available : undefined,
+    purpose: purposeOfTab(tab),
+    maxFosterWeeks: tab === 'foster' ? (values.maxFosterWeeks ?? undefined) : undefined,
   };
 }

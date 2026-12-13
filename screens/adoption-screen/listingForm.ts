@@ -4,6 +4,7 @@ import { addToDateOnly } from '../pet-health-record-form-screen/healthDates';
 import {
   ADOPTION_FOUND_HOLD_DAYS,
   ADOPTION_MIN_HANDOVER_DAYS,
+  AdoptionListingPurpose,
   AdoptionSituation,
   type AdoptionListingDraft,
   type AdoptionListingDto,
@@ -13,9 +14,18 @@ import {
 /**
  * The listing form's values and the mappers around them (backend
  * `docs/community/adoption-frontend.md` §2.4). Dates are "YYYY-MM-DD"; tri-states are
- * `boolean | null` (null = not tested / unknown).
+ * `boolean | null` (null = not tested / unknown). Fostering (FE-FO1, `fostering.md` §5.2): the
+ * purpose, chosen on create and fixed after it, and a foster listing's three details.
  */
 export type ListingFormValues = {
+  /** `AdoptionListingPurpose`. */
+  purpose: number;
+  /** As typed: the number of weeks (1–52) for a foster listing. */
+  fosterWeeks: string;
+  /** `FosterProvision` bits. */
+  fosterProvides: number;
+  /** "The carer may keep the animal at the end"; null = not answered yet. */
+  fosterMayAdopt: boolean | null;
   petId: number | null;
   title: string;
   name: string;
@@ -48,6 +58,10 @@ export type ListingFormValues = {
 };
 
 export const EMPTY_LISTING_FORM: ListingFormValues = {
+  purpose: AdoptionListingPurpose.Adoption,
+  fosterWeeks: '',
+  fosterProvides: 0,
+  fosterMayAdopt: null,
   petId: null,
   title: '',
   name: '',
@@ -88,8 +102,16 @@ export const isMixedBreed = (breed: string | null | undefined) =>
 
 const day = (value: string | null | undefined) => (value ? value.slice(0, 10) : null);
 
+/** A foster listing's values (the purpose decides which details the form shows and sends). */
+export const isFosterValues = (values: Pick<ListingFormValues, 'purpose'>) =>
+  values.purpose === AdoptionListingPurpose.Foster;
+
 function fromDto(dto: AdoptionListingDto, photos: ListingPhotoInput[]): ListingFormValues {
   return {
+    purpose: dto.purpose ?? AdoptionListingPurpose.Adoption,
+    fosterWeeks: dto.fosterWeeks != null ? String(dto.fosterWeeks) : '',
+    fosterProvides: dto.fosterProvides ?? 0,
+    fosterMayAdopt: dto.fosterMayAdopt ?? null,
     petId: dto.petId,
     title: dto.title,
     name: dto.name ?? '',
@@ -194,10 +216,13 @@ export type AvailableFromRule = {
  * When "ready to go to a new home from" is required, and its earliest date (the later minimum
  * wins): a dog or cat younger than 56 days, from its birth date + 56 days; a stored found-animal
  * hold, from that date, whatever the situation says now; a found animal without one, from today
- * + 15 days. At most a year ahead.
+ * + 15 days. At most a year ahead. A foster listing keeps the 8-week rule only: the found-animal
+ * hold stops a new owner, not a temporary home meanwhile (fostering.md §3.2).
  */
 export function availableFromRule(
-  values: Pick<ListingFormValues, 'species' | 'birthDate' | 'situation'>,
+  values: Pick<ListingFormValues, 'species' | 'birthDate' | 'situation'> & {
+    purpose?: number;
+  },
   today: string,
   foundHoldUntil?: string | null
 ): AvailableFromRule {
@@ -206,9 +231,10 @@ export function availableFromRule(
     const ready = addToDateOnly(values.birthDate, { days: ADOPTION_MIN_HANDOVER_DAYS });
     if (ready > today) mins.push({ date: ready, reason: 'young' });
   }
-  const hold = day(foundHoldUntil);
+  const foster = values.purpose === AdoptionListingPurpose.Foster;
+  const hold = foster ? null : day(foundHoldUntil);
   if (hold) mins.push({ date: hold, reason: 'hold' });
-  else if (values.situation === AdoptionSituation.FoundStray) {
+  else if (!foster && values.situation === AdoptionSituation.FoundStray) {
     mins.push({ date: addToDateOnly(today, { days: ADOPTION_FOUND_HOLD_DAYS }), reason: 'found' });
   }
   const latest = mins.sort((a, b) => (a.date < b.date ? 1 : -1))[0];
@@ -270,6 +296,10 @@ export function rereviewedFieldsChanged(
   if (draft.species !== original.species) return true;
   if (draft.birthDate !== day(original.birthDate)) return true;
   if (draft.situation !== original.situation) return true;
+  // A foster listing's details are what people offer on, so a moderator sees them again (BE-FO1).
+  if (draft.fosterWeeks !== (original.fosterWeeks ?? null)) return true;
+  if (draft.fosterProvides !== (original.fosterProvides ?? 0)) return true;
+  if (draft.fosterMayAdopt !== (original.fosterMayAdopt ?? null)) return true;
   const files = (keys: string[]) => [...keys].sort().join('|');
   return (
     files(photoKey(values.photos)) !==
@@ -285,7 +315,15 @@ export function toListingDraft(
   original?: AdoptionListingDto,
   language: 'en' | 'sr' | 'ru' = 'en'
 ): AdoptionListingDraft {
+  // The purpose is fixed once the listing exists; an adoption listing sends no foster details.
+  const purpose = original ? (original.purpose ?? AdoptionListingPurpose.Adoption) : values.purpose;
+  const foster = purpose === AdoptionListingPurpose.Foster;
+  const weeks = Number.parseInt(values.fosterWeeks.trim(), 10);
   return {
+    purpose,
+    fosterWeeks: foster && Number.isFinite(weeks) ? weeks : null,
+    fosterProvides: foster ? values.fosterProvides : 0,
+    fosterMayAdopt: foster ? values.fosterMayAdopt : null,
     petId: values.petId,
     title: values.title.trim(),
     name: textOrNull(values.name),

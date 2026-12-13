@@ -23,7 +23,7 @@ import {
   AdoptionRequestStatus,
   completeAdoptionRequest,
 } from '../../../services/adoption-requests';
-import { confirmByDate, confirmDue, isStale, readyDate } from '../adoptionFormat';
+import { confirmByDate, confirmDue, isFosterListing, isStale, readyDate } from '../adoptionFormat';
 
 type Tone = 'info' | 'warn' | 'success' | 'muted';
 const TONES: Record<Tone, { bg: string; fg: string; icon: keyof typeof Ionicons.glyphMap }> = {
@@ -68,17 +68,32 @@ export function ownerBanner(
   if (listing.approvalStatus === ApprovalStatus.Pending) {
     return { tone: 'info', text: t('adoption.bannerPending') };
   }
+  const foster = isFosterListing(listing);
+  // Fostering (FE-FO1): the animal is in a temporary home until the stay's end date.
+  if (listing.status === AdoptionListingStatus.Fostered) {
+    const carer = listing.acceptedRequest?.requester?.displayName ?? t('community.deletedMember');
+    const date = showDate(listing.stayUntil);
+    return {
+      tone: 'info',
+      text: date
+        ? t('adoption.bannerFostered', { name, carer, date })
+        : t('adoption.bannerFosteredNoDate', { name, carer }),
+    };
+  }
   if (listing.status === AdoptionListingStatus.Reserved) {
     return {
       tone: 'info',
-      text: t('adoption.bannerReserved', {
+      text: t(foster ? 'adoption.bannerReservedFoster' : 'adoption.bannerReserved', {
         requester: listing.acceptedRequest?.requester?.displayName ?? '',
       }),
     };
   }
   // Unconfirmed for 45 days: off the public list until the lister confirms it (BE-7).
   if (isStale(listing, today)) return { tone: 'warn', text: t('adoption.bannerStale') };
-  return { tone: 'success', text: t('adoption.bannerLive', { name }) };
+  return {
+    tone: 'success',
+    text: t(foster ? 'adoption.bannerLiveFoster' : 'adoption.bannerLive', { name }),
+  };
 }
 
 /**
@@ -103,7 +118,9 @@ export function freshnessLine(
 /**
  * The lister's panel on their own listing (backend `docs/community/adoption-frontend.md` §4.1,
  * §4.2): where it stands, and Edit, See requests, Mark as adopted, Withdraw, Delete and List
- * again, each offered only where the API would take it.
+ * again, each offered only where the API would take it. On a foster listing (FE-FO1) "Mark as
+ * adopted" is the move-in, and while the animal is in a temporary home the panel opens the stay and
+ * offers no Withdraw or Delete (the server refuses both during a stay).
  */
 export default function OwnerListingPanel({
   listing,
@@ -134,15 +151,21 @@ export default function OwnerListingPanel({
     listing.status === AdoptionListingStatus.Adopted ||
     listing.status === AdoptionListingStatus.Withdrawn;
   const open = !closed;
+  const foster = isFosterListing(listing);
+  const fostered = listing.status === AdoptionListingStatus.Fostered;
   const accepted =
     listing.acceptedRequest?.status === AdoptionRequestStatus.Accepted
       ? listing.acceptedRequest
       : null;
+  const stay = fostered ? listing.acceptedRequest : null;
   const ready = readyDate(listing);
   const notReadyYet = !!ready && ready > today;
   const requests = listing.openRequestCount ?? 0;
   const canDelete =
-    listing.status !== AdoptionListingStatus.Adopted && !listing.takenDown && requests === 0;
+    listing.status !== AdoptionListingStatus.Adopted &&
+    !fostered &&
+    !listing.takenDown &&
+    requests === 0;
 
   const run = async (action: () => Promise<unknown>, done: string, after?: () => void) => {
     setBusy(true);
@@ -164,16 +187,21 @@ export default function OwnerListingPanel({
       { text: label, style: 'destructive', onPress: onYes },
     ]);
 
+  // On a foster listing completing the accepted request is the move-in: the stay starts.
   const markAdopted = () =>
     accepted &&
     confirm(
-      t('adoption.markAdoptedTitle'),
-      t('adoption.markAdoptedMsg', { name, requester: accepted.requester?.displayName ?? '' }),
-      t('adoption.markAdopted'),
+      t(foster ? 'adoption.markMovedInTitle' : 'adoption.markAdoptedTitle'),
+      t(foster ? 'adoption.markMovedInMsg' : 'adoption.markAdoptedMsg', {
+        name,
+        requester: accepted.requester?.displayName ?? '',
+        n: listing.fosterWeeks ?? 0,
+      }),
+      t(foster ? 'adoption.markMovedIn' : 'adoption.markAdopted'),
       () =>
         run(
           () => completeAdoptionRequest(accepted.id),
-          t('adoption.completedToast'),
+          t(foster ? 'adoption.movedInToast' : 'adoption.completedToast'),
           () => navigation.replace('AdoptionRequestDetail', { requestId: accepted.id })
         )
     );
@@ -222,16 +250,23 @@ export default function OwnerListingPanel({
       ) : null}
       {open && requests > 0 ? (
         <Button
-          text={t('adoption.seeRequests', { n: requests })}
+          text={t(foster ? 'adoption.seeOffers' : 'adoption.seeRequests', { n: requests })}
           variant="outline"
           disabled={busy}
           {...linkTo(navigation, 'MyAdoptions', { tab: 'received', listingId: listing.id })}
         />
       ) : null}
+      {stay ? (
+        <Button
+          text={t('adoption.openTheStay')}
+          disabled={busy}
+          {...linkTo(navigation, 'AdoptionRequestDetail', { requestId: stay.id })}
+        />
+      ) : null}
       {open && accepted ? (
         <View>
           <Button
-            text={t('adoption.markAdopted')}
+            text={t(foster ? 'adoption.markMovedIn' : 'adoption.markAdopted')}
             disabled={busy || notReadyYet}
             onPress={markAdopted}
           />
@@ -244,11 +279,11 @@ export default function OwnerListingPanel({
             accessibilityRole="link"
             {...linkTo(navigation, 'AdoptionRequestDetail', { requestId: accepted.id })}
             className="mt-2 text-sm font-semibold text-brand-600">
-            {t('adoption.openAcceptedRequest')}
+            {t(foster ? 'adoption.openAcceptedOffer' : 'adoption.openAcceptedRequest')}
           </Text>
         </View>
       ) : null}
-      {open ? (
+      {open && !fostered ? (
         <Button
           text={t('adoption.withdrawListing')}
           variant="ghost"

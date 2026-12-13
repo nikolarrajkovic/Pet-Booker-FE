@@ -248,3 +248,62 @@ it('says what went wrong when an action fails', async () => {
   expect(mockShowError).toHaveBeenCalled();
   expect(onChanged).not.toHaveBeenCalled();
 });
+
+// FE-FO1 (backend docs/community/fostering.md §5.2): a foster listing's panel.
+describe('OwnerListingPanel — fostering', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('marks the move-in on a reserved foster listing, without waiting for a found-animal hold', async () => {
+    renderPanel({
+      purpose: 1,
+      fosterWeeks: 6,
+      fosterMayAdopt: true,
+      status: AdoptionListingStatus.Reserved,
+      foundHoldUntil: '2026-12-20',
+      openRequestCount: 1,
+      acceptedRequest: {
+        id: 40,
+        status: AdoptionRequestStatus.Accepted,
+        decidedAt: null,
+        requester: { id: 9, displayName: 'Iva K.', avatarUrl: null },
+      },
+    });
+
+    expect(screen.getByText('Reserved for Iva K. — new offers are paused.')).toBeTruthy();
+    expect(screen.getByText('See offers (1)')).toBeTruthy();
+    fireEvent.press(screen.getByText('Mark as moved in'));
+    expect(mockAlert.mock.calls.at(-1)![0]).toBe('Has the animal moved in?');
+    await pressAlertButton('Mark as moved in');
+    expect(mockComplete).toHaveBeenCalledWith(40);
+    expect(mockShowSuccess).toHaveBeenCalledWith('The stay has started');
+  });
+
+  it('says where the animal is staying, opens the stay, and offers no Withdraw or Delete', () => {
+    renderPanel({
+      name: 'Maza',
+      purpose: 1,
+      fosterWeeks: 6,
+      fosterMayAdopt: true,
+      status: AdoptionListingStatus.Fostered,
+      stayUntil: '2027-01-24',
+      acceptedRequest: {
+        id: 41,
+        status: AdoptionRequestStatus.Completed,
+        decidedAt: null,
+        requester: { id: 9, displayName: 'Iva K.', avatarUrl: null },
+      },
+    });
+
+    expect(screen.getByText(/Maza is staying with Iva K\. until/)).toBeTruthy();
+    expect(screen.getByText('Open the stay')).toBeTruthy();
+    expect(screen.getByText('Edit')).toBeTruthy();
+    expect(screen.queryByText('Withdraw')).toBeNull();
+    expect(screen.queryByText('Delete')).toBeNull();
+    expect(screen.queryByText('Mark as moved in')).toBeNull();
+  });
+
+  it('words a live foster listing as an offer of a temporary home', () => {
+    renderPanel({ name: 'Maza', purpose: 1, fosterWeeks: 6, fosterMayAdopt: true });
+    expect(screen.getByText('Live: people can offer a temporary home (Maza).')).toBeTruthy();
+  });
+});

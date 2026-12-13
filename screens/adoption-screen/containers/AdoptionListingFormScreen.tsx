@@ -15,7 +15,7 @@ import FormCard from '../../../components/shared/FormCard';
 import FormIssues from '../../../components/shared/FormIssues';
 import SpeciesPicker from '../../../components/shared/SpeciesPicker';
 import LegalDocumentModal from '../../../components/shared/LegalDocumentModal';
-import { ChoiceChips } from '../../../components/shared/ChoiceChips';
+import { ChoiceChips, MultiChoiceChips } from '../../../components/shared/ChoiceChips';
 import { LoadingState, MessageState } from '../../../components/shared/ListState';
 import Avatar from '../../../components/shared/Avatar';
 import { useAuth } from '../../../context/AuthContext';
@@ -34,9 +34,12 @@ import type { LegalDoc } from '../../../services/legal';
 import { PetSpecies, getPets } from '../../../services/pets';
 import { getUser } from '../../../services/users';
 import {
+  ADOPTION_MAX_FOSTER_WEEKS,
+  AdoptionListingPurpose,
   AdoptionListingStatus,
   AdoptionSituation,
   AdoptionSize,
+  FOSTER_PROVISIONS,
   createAdoptionListing,
   getAdoptionListing,
   getAdoptionSummary,
@@ -55,6 +58,7 @@ import {
   EMPTY_LISTING_FORM,
   availableFromRule,
   birthDateFromAge,
+  isFosterValues,
   listingValuesFromListing,
   listingValuesFromPet,
   rereviewedFieldsChanged,
@@ -77,7 +81,11 @@ const today = () => formatDateOnly(new Date());
  * One container for `CreateAdoptionListing` (`community/adoption/new`, optional `fromPetId`,
  * `fromListingId`) and `EditAdoptionListing` (`community/adoption/:listingId/edit`). Photos upload at
  * submit. An edit of reviewed content on an approved listing sends it back to review (§4.5); while
- * people wait for an answer those fields are locked.
+ * people wait for an answer those fields are locked. Fostering (FE-FO1, `fostering.md` §5.2): the
+ * first question on create is "a new home" or "a temporary home" (`?purpose=foster` starts on the
+ * second), fixed afterwards; a foster listing adds its weeks, what the lister provides and whether
+ * the carer may keep the animal, and while the animal is in a temporary home only the free details
+ * can change.
  */
 export default function AdoptionListingFormScreen() {
   const route = useRoute<any>();
@@ -89,6 +97,10 @@ export default function AdoptionListingFormScreen() {
   const listingId = Number(route.params?.listingId);
   const fromListingId = Number(route.params?.fromListingId);
   const fromPetId = Number(route.params?.fromPetId);
+  const startPurpose =
+    route.params?.purpose === 'foster'
+      ? AdoptionListingPurpose.Foster
+      : AdoptionListingPurpose.Adoption;
   const headStart: AdoptionListingDto | undefined = route.params?.listing;
   const userId = currentUser?.id ?? 0;
   const enabled = !isProviderProfile && userId > 0;
@@ -179,7 +191,11 @@ export default function AdoptionListingFormScreen() {
     if (editing) return toListingFormValues(editing);
     if (relist.data) return listingValuesFromListing(relist.data);
     const pet = pets.data?.find((p) => Number(p.id) === fromPetId);
-    const base = { ...EMPTY_LISTING_FORM, city: user.data?.address?.city ?? '' };
+    const base = {
+      ...EMPTY_LISTING_FORM,
+      purpose: startPurpose,
+      city: user.data?.address?.city ?? '',
+    };
     return pet ? listingValuesFromPet(pet, base) : base;
     // Seeded once per source; the form owns its values after that.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -248,7 +264,10 @@ function ListingForm({
 
   const isCreate = !original;
   const now = today();
-  const locked = (original?.openRequestCount ?? 0) > 0;
+  // While the animal is in a temporary home only the free details may change (fostering.md §3.4).
+  const fostered = original?.status === AdoptionListingStatus.Fostered;
+  const locked = (original?.openRequestCount ?? 0) > 0 || fostered;
+  const foster = isFosterValues(values);
   const allErrors = validateListing(values, {
     today: now,
     isCreate,
@@ -425,7 +444,7 @@ function ListingForm({
         paddingBottom: 32,
       }}>
       <FormCard>
-        {note(t('adoption.freeRule'))}
+        {note(foster ? t('adoption.freeRuleFoster') : t('adoption.freeRule'))}
 
         {isCreate && pets.length > 0 ? (
           <View style={{ marginBottom: 16 }}>
@@ -480,9 +499,27 @@ function ListingForm({
           </View>
         ) : null}
 
-        {original && locked ? note(t('adoption.lockedWhileRequests'), 'warn') : null}
+        {original && fostered ? note(t('adoption.lockedWhileFostered'), 'warn') : null}
+        {original && locked && !fostered ? note(t('adoption.lockedWhileRequests'), 'warn') : null}
         {original && declinedNeedsChanges ? note(t('adoption.declinedResubmitNote'), 'warn') : null}
         {original && !locked && requeues ? note(t('adoption.editRequeuesWarning'), 'warn') : null}
+
+        {isCreate ? (
+          <ChoiceChips
+            label={t('adoption.purposeQuestion')}
+            required
+            options={[
+              { value: AdoptionListingPurpose.Adoption, label: t('adoption.purposeAdoption') },
+              { value: AdoptionListingPurpose.Foster, label: t('adoption.purposeFoster') },
+            ]}
+            value={values.purpose}
+            onChange={(purpose) => set('purpose', purpose ?? AdoptionListingPurpose.Adoption)}
+          />
+        ) : (
+          <View style={{ marginBottom: 16 }}>
+            {note(foster ? t('adoption.purposeFixedFoster') : t('adoption.purposeFixedAdoption'))}
+          </View>
+        )}
 
         <ListingPhotosField
           photos={values.photos}
@@ -744,14 +781,83 @@ function ListingForm({
           {t('adoption.locationPrivacy')}
         </Text>
 
+        {foster ? (
+          <View>
+            {heading('adoption.fosterSection')}
+            <View style={{ marginBottom: 16 }}>
+              <Text style={{ fontSize: 14, fontWeight: '600', color: hex.text, marginBottom: 8 }}>
+                {t('adoption.fosterWeeksLabel')}
+                <Text style={{ color: '#EF4444' }}> *</Text>
+              </Text>
+              <TextInput
+                accessibilityLabel={t('adoption.fosterWeeksLabel')}
+                accessibilityHint={locked ? t('adoption.lockedWhileRequests') : undefined}
+                value={values.fosterWeeks}
+                editable={!locked}
+                onChangeText={(v) => set('fosterWeeks', v.replace(/[^\d]/g, ''))}
+                keyboardType="number-pad"
+                maxLength={2}
+                placeholder={t('adoption.fosterWeeksPlaceholder')}
+                placeholderTextColor={placeholderColor}
+                style={locked ? { opacity: 0.6 } : undefined}
+                className={`${inputBg} rounded-xl border px-4 py-3 ${inputText} ${err('fosterWeeks') ? 'border-red-500' : borderColor}`}
+              />
+              <Text style={{ fontSize: 12, color: hex.subtext, marginTop: 4 }}>
+                {t('adoption.fosterWeeksHint', { max: ADOPTION_MAX_FOSTER_WEEKS })}
+              </Text>
+              {err('fosterWeeks') ? (
+                <Text className="mt-1 text-xs text-red-500" accessibilityLiveRegion="polite">
+                  {err('fosterWeeks')}
+                </Text>
+              ) : null}
+            </View>
+            <View
+              pointerEvents={locked ? 'none' : 'auto'}
+              style={locked ? { opacity: 0.6 } : undefined}>
+              <MultiChoiceChips
+                label={t('adoption.fosterProvidesQuestion')}
+                options={FOSTER_PROVISIONS.map((bit) => ({
+                  value: bit,
+                  label: tEnum('fosterProvision', bit, ''),
+                }))}
+                value={FOSTER_PROVISIONS.filter((bit) => (values.fosterProvides & bit) === bit)}
+                onChange={(bits) =>
+                  set(
+                    'fosterProvides',
+                    bits.reduce((mask, bit) => mask | bit, 0)
+                  )
+                }
+              />
+              <ChoiceChips
+                label={t('adoption.fosterMayKeepQuestion')}
+                required
+                options={[
+                  { value: 1, label: t('adoption.triYes') },
+                  { value: 0, label: t('adoption.triNo') },
+                ]}
+                value={values.fosterMayAdopt == null ? null : values.fosterMayAdopt ? 1 : 0}
+                onChange={(v) => set('fosterMayAdopt', v == null ? null : v === 1)}
+                error={err('fosterMayAdopt')}
+              />
+            </View>
+            <Text style={{ fontSize: 12, color: hex.subtext, marginBottom: 12 }}>
+              {t('adoption.fosterLitterNote')}
+            </Text>
+          </View>
+        ) : null}
+
         {heading('adoption.conditionsSection')}
-        {text('adopterRequirements', t('adoption.adopterRequirements'), {
-          max: 2000,
-          multiline: true,
-          placeholder: t('adoption.adopterRequirementsPlaceholder'),
-          disabled: locked,
-          counter: true,
-        })}
+        {text(
+          'adopterRequirements',
+          t(foster ? 'adoption.carerRequirements' : 'adoption.adopterRequirements'),
+          {
+            max: 2000,
+            multiline: true,
+            placeholder: t('adoption.adopterRequirementsPlaceholder'),
+            disabled: locked,
+            counter: true,
+          }
+        )}
 
         {isCreate ? (
           <View style={{ marginBottom: 12 }}>

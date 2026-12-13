@@ -267,3 +267,60 @@ describeBothLayouts('AdoptionListingDetailScreen', ({ renderScreen }) => {
     expect(screen.queryByText('Report listing')).toBeNull();
   });
 });
+
+// FE-FO1 (backend docs/community/fostering.md §5.2): a foster listing's page.
+describeBothLayouts('AdoptionListingDetailScreen — fostering', ({ renderScreen }) => {
+  const fosterListing = (over: Partial<AdoptionListingDto> = {}) =>
+    listingFixture({
+      title: 'Maza traži privremeni smeštaj',
+      name: 'Maza',
+      species: 2,
+      purpose: 1,
+      fosterWeeks: 8,
+      fosterProvides: 3,
+      fosterMayAdopt: true,
+      ...over,
+    });
+
+  it('says how long, what is provided and whether the carer may keep the animal', async () => {
+    mockListing = async () => fosterListing();
+    renderScreen(<AdoptionListingDetailScreen />);
+
+    expect(await screen.findByText('About 8 weeks')).toBeTruthy();
+    expect(screen.getAllByText('Temporary home').length).toBeGreaterThan(0);
+    expect(screen.getByText('Food, Vet costs')).toBeTruthy();
+    expect(screen.getByText('The carer may keep the animal at the end')).toBeTruthy();
+    // No fostering agreement exists: its own reminder instead of the agreement card.
+    expect(
+      screen.getByText(
+        "Write down together what you agree: how long, who pays for what, and what happens if it doesn't work out."
+      )
+    ).toBeTruthy();
+    expect(screen.queryByText('Responsible Adoption Agreement')).toBeNull();
+  });
+
+  it('asks for an offer of a temporary home', async () => {
+    mockListing = async () => fosterListing();
+    renderScreen(<AdoptionListingDetailScreen />);
+    fireEvent.press(await screen.findByText('Offer a temporary home'));
+    expect(mockNavigate).toHaveBeenCalledWith(
+      'RequestAdoption',
+      expect.objectContaining({ listingId: 12 })
+    );
+    expect(screen.queryByText('Request adoption')).toBeNull();
+  });
+
+  it('opens the stay for its carer while the animal is with them', async () => {
+    mockListing = async () =>
+      fosterListing({
+        status: AdoptionListingStatus.Fostered,
+        acceptsRequests: false,
+        myRequest: { id: 44, status: AdoptionRequestStatus.Completed, decidedAt: null },
+      });
+    renderScreen(<AdoptionListingDetailScreen />);
+
+    expect(await screen.findByText('Maza is staying with you.')).toBeTruthy();
+    fireEvent.press(screen.getByText('Open the stay'));
+    expect(mockNavigate).toHaveBeenCalledWith('AdoptionRequestDetail', { requestId: 44 });
+  });
+});
