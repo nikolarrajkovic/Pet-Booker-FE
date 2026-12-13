@@ -47,7 +47,9 @@ export function cardIsPublic(card: AdoptionListingCardDto): boolean {
   return (
     card.approvalStatus === ApprovalStatus.Approved &&
     !card.takenDown &&
-    card.status !== AdoptionListingStatus.Withdrawn
+    card.status !== AdoptionListingStatus.Withdrawn &&
+    // A foster listing whose animal is in a temporary home is not public (fostering.md §3.6).
+    card.status !== AdoptionListingStatus.Fostered
   );
 }
 

@@ -6,7 +6,7 @@ import { useThemeColors } from '../../../hooks/useThemeColors';
 import { parseDateOnly } from '../../../services/date-only';
 import { formatShortDate } from '../../../i18n/dates';
 import type { AdoptionListingDto } from '../../../services/adoption-listings';
-import type { RequestCta } from '../adoptionFormat';
+import { isFosterListing, type RequestCta } from '../adoptionFormat';
 
 type Props = {
   cta: RequestCta;
@@ -30,12 +30,16 @@ export default function RequestCtaPanel({ cta, listing, onRequest, onViewRequest
     status: cta.kind === 'viewRequest' ? tEnum('adoptionRequestStatus', cta.requestStatus, '') : '',
   };
   const reason = 'reason' in cta ? t(cta.reason, params) : null;
+  // A foster listing asks for an offer of a temporary home (fostering.md §5.2).
+  const askLabel = isFosterListing(listing)
+    ? t('adoption.offerTemporaryHome')
+    : t('adoption.requestAdoption');
 
   if (cta.kind === 'request') {
     const ready = cta.readyFrom ? parseDateOnly(cta.readyFrom) : null;
     return (
       <View>
-        <Button text={t('adoption.requestAdoption')} onPress={onRequest} />
+        <Button text={askLabel} onPress={onRequest} />
         {ready ? (
           <Text className={`mt-2 text-center text-xs ${subtextColor}`}>
             {t('adoption.readyFromLine', { date: formatShortDate(ready) })}
@@ -50,7 +54,7 @@ export default function RequestCtaPanel({ cta, listing, onRequest, onViewRequest
       <View>
         <Text className={`mb-2 text-sm ${textColor}`}>{reason}</Text>
         <Button
-          text={t('adoption.viewMyRequest')}
+          text={cta.stay ? t('adoption.openTheStay') : t('adoption.viewMyRequest')}
           variant="outline"
           onPress={() => onViewRequest(cta.requestId)}
         />
@@ -64,7 +68,7 @@ export default function RequestCtaPanel({ cta, listing, onRequest, onViewRequest
       {cta.kind === 'disabled' ? (
         <View className="mt-2">
           <Button
-            text={t('adoption.requestAdoption')}
+            text={askLabel}
             onPress={() => undefined}
             disabled
             accessibilityHint={reason ?? undefined}

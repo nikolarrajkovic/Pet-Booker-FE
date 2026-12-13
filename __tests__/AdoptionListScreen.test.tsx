@@ -36,10 +36,17 @@ jest.mock('../hooks/useCommunityAction', () => ({
 }));
 
 const mockNavigate = jest.fn();
+const mockSetParams = jest.fn();
+let mockRouteParams: Record<string, unknown> = {};
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
-  useNavigation: () => ({ navigate: mockNavigate, canGoBack: () => false, goBack: jest.fn() }),
-  useRoute: () => ({ name: 'AdoptionList', key: 'k', params: {} }),
+  useNavigation: () => ({
+    navigate: mockNavigate,
+    setParams: mockSetParams,
+    canGoBack: () => false,
+    goBack: jest.fn(),
+  }),
+  useRoute: () => ({ name: 'AdoptionList', key: 'k', params: mockRouteParams }),
   useFocusEffect: jest.fn(),
 }));
 
@@ -88,6 +95,7 @@ beforeEach(() => {
     listingFixture({ id: 13, title: 'Luna', name: 'Luna', species: 2 }),
   ];
   mockFail = false;
+  mockRouteParams = {};
 });
 
 afterEach(() => setPlatform('web'));
@@ -179,5 +187,69 @@ describe('the filters (B20)', () => {
     fireEvent.press(screen.getByText('Show results'));
     await waitFor(() => expect(lastQuery()).toMatchObject({ species: 2 }));
     expect(await screen.findByText('Filters (1)')).toBeTruthy();
+  });
+});
+
+// FE-FO1 (backend docs/community/fostering.md §5.2): the Adopt and Foster tabs.
+describeBothLayouts('AdoptionListScreen — fostering', ({ renderScreen }) => {
+  it('shows the adoption list on the Adopt tab, asking for the purpose by name', async () => {
+    renderScreen(<AdoptionListScreen />);
+    await screen.findByText('Mila traži dom');
+    expect(lastQuery()).toMatchObject({ purpose: 0 });
+    expect(lastQuery().maxFosterWeeks).toBeUndefined();
+
+    fireEvent.press(screen.getByRole('tab', { name: /Foster/ }));
+    expect(mockSetParams).toHaveBeenCalledWith({ purpose: 'foster' });
+  });
+
+  it('shows foster listings on the Foster tab, with how long and what is provided', async () => {
+    mockRouteParams = { purpose: 'foster' };
+    mockItems = [
+      listingFixture({
+        id: 21,
+        title: 'Maza traži privremeni smeštaj',
+        name: 'Maza',
+        species: 2,
+        purpose: 1,
+        fosterWeeks: 8,
+        fosterProvides: 3,
+        fosterMayAdopt: true,
+      }),
+    ];
+    renderScreen(<AdoptionListScreen />);
+
+    expect(await screen.findByText('Maza traži privremeni smeštaj')).toBeTruthy();
+    expect(lastQuery()).toMatchObject({ purpose: 1 });
+    expect(screen.getByText('For about 8 weeks')).toBeTruthy();
+    expect(screen.getByText('Provided: Food, Vet costs')).toBeTruthy();
+    expect(screen.getAllByText('Temporary home').length).toBeGreaterThan(0);
+
+    fireEvent.press(screen.getByRole('tab', { name: /Adopt/ }));
+    expect(mockSetParams).toHaveBeenCalledWith({ purpose: undefined });
+  });
+
+  it('adds a foster listing from the Foster tab, resuming on "a temporary home"', async () => {
+    mockRouteParams = { purpose: 'foster' };
+    mockItems = [];
+    renderScreen(<AdoptionListScreen />);
+    expect(await screen.findByText('No animals need a temporary home right now.')).toBeTruthy();
+
+    fireEvent.press(screen.getAllByText(/Add a listing|Find a temporary home/)[0]);
+    expect(mockCommunityAction.mock.calls[0][1]).toEqual({
+      resumePath: 'community/adoption/new?purpose=foster',
+    });
+    expect(mockNavigate).toHaveBeenCalledWith('CreateAdoptionListing', { purpose: 'foster' });
+  });
+});
+
+describe('AdoptionListScreen — the Foster tab on the web rail', () => {
+  it('asks the server for "How long can you help?"', async () => {
+    mockRouteParams = { purpose: 'foster' };
+    const { renderDesktop } = require('./test-utils');
+    renderDesktop(<AdoptionListScreen />);
+    await screen.findByText('Mila traži dom');
+
+    fireEvent.press(screen.getByRole('radio', { name: 'Up to 4 weeks' }));
+    await waitFor(() => expect(lastQuery()).toMatchObject({ purpose: 1, maxFosterWeeks: 4 }));
   });
 });

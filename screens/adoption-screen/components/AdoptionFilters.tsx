@@ -7,27 +7,53 @@ import { speciesLabel } from '../../../services/pets';
 import { AdoptionAgeBand, AdoptionSize } from '../../../services/adoption-listings';
 import {
   ADOPTION_FILTER_SPECIES,
+  FOSTER_WEEK_FILTERS,
   showsAgeFilter,
   withSpecies,
   type AdoptionFilterValues,
+  type AdoptionListTab,
 } from '../adoptionFilters';
 
 type Props = {
   value: AdoptionFilterValues;
   onChange: (next: AdoptionFilterValues) => void;
+  /** The Foster tab adds "How long can you help?" (fostering.md §5.2). */
+  tab?: AdoptionListTab;
 };
 
 /**
  * The adoption filter controls, used by the web rail (applied on change) and the phone sheet (a
  * draft, applied by its button). Everything is a server filter (`toListingQuery`).
  */
-export default function AdoptionFilters({ value, onChange }: Props) {
-  const { t, tEnum } = useLocale();
+export default function AdoptionFilters({ value, onChange, tab = 'adopt' }: Props) {
+  const { t, tEnum, tPlural } = useLocale();
   const { hex, inputBg, inputText, borderColor, placeholderColor } = useThemeColors();
   const set = (patch: Partial<AdoptionFilterValues>) => onChange({ ...value, ...patch });
 
   return (
     <View>
+      {tab === 'foster' ? (
+        <ChoiceChips
+          label={t('adoption.filterFosterWeeks')}
+          options={[
+            { value: -1, label: t('adoption.filterAnyLength') },
+            ...FOSTER_WEEK_FILTERS.map((weeks) => ({
+              value: weeks,
+              label: tPlural(
+                weeks,
+                {
+                  one: 'adoption.filterUpToWeeksOne',
+                  few: 'adoption.filterUpToWeeksFew',
+                  many: 'adoption.filterUpToWeeks',
+                },
+                { n: weeks }
+              ),
+            })),
+          ]}
+          value={value.maxFosterWeeks ?? -1}
+          onChange={(weeks) => set({ maxFosterWeeks: weeks == null || weeks < 0 ? null : weeks })}
+        />
+      ) : null}
       <MultiChoiceChips
         label={t('adoption.filterSpecies')}
         options={ADOPTION_FILTER_SPECIES.map((s) => ({

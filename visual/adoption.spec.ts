@@ -407,6 +407,98 @@ test.describe('adoption', () => {
   });
 });
 
+/**
+ * Fostering (FE-FO1, backend `docs/community/fostering.md` §5.2): the Foster tab, a foster listing,
+ * the form on "a temporary home", and the lister's page while the animal is in a temporary home.
+ */
+const fosterListing = (over: Record<string, unknown> = {}) =>
+  listing({
+    id: 21,
+    title: 'Maza needs a temporary home',
+    name: 'Maza',
+    species: 2,
+    breed: null,
+    size: null,
+    situation: 0,
+    description:
+      'A calm cat who needs a quiet home while her owner is in hospital. Food and vet costs are covered.',
+    adopterRequirements: 'A home without dogs, for the weeks of the treatment.',
+    purpose: 1,
+    fosterWeeks: 8,
+    fosterProvides: 3,
+    fosterMayAdopt: true,
+    ...over,
+  });
+
+const FOSTER_LISTINGS = [
+  fosterListing(),
+  fosterListing({
+    id: 22,
+    title: 'Čupko needs a place for a few weeks',
+    name: 'Čupko',
+    species: 1,
+    size: 0,
+    sex: 1,
+    fosterWeeks: 3,
+    fosterProvides: 15,
+    fosterMayAdopt: false,
+    city: 'Belgrade',
+    municipality: 'Vračar',
+    listedBy: MARKO,
+  }),
+];
+
+const PROFILE = {
+  id: 1,
+  userName: 'test_user',
+  firstName: 'Test',
+  lastName: 'User',
+  email: 'test@example.com',
+  phone: '+381641234567',
+  dateOfBirth: '1990-01-01',
+  address: { city: 'Novi Sad' },
+};
+
+test.describe('fostering', () => {
+  test('foster list', async ({ page: p }, info) => {
+    await shoot(
+      p,
+      'foster-list',
+      info.project.name,
+      '/community/adoption?purpose=foster',
+      { '/api/adoption-listings': page(FOSTER_LISTINGS) },
+      { signedIn: false }
+    );
+  });
+
+  test('foster listing', async ({ page: p }, info) => {
+    await shoot(p, 'foster-detail', info.project.name, '/community/adoption/21', {
+      '/api/adoption-listings/21': fosterListing(),
+    });
+  });
+
+  test('foster listing form', async ({ page: p }, info) => {
+    await shoot(p, 'foster-new', info.project.name, '/community/adoption/new?purpose=foster', {
+      '/api/users/1': PROFILE,
+    });
+  });
+
+  test('foster listing, staying with the carer', async ({ page: p }, info) => {
+    await shoot(p, 'foster-detail-fostered', info.project.name, '/community/adoption/21', {
+      '/api/adoption-listings/21': fosterListing({
+        isMine: true,
+        status: 4,
+        acceptsRequests: false,
+        stayUntil: '2027-01-24',
+        openRequestCount: 0,
+        pendingRequestCount: 0,
+        lastConfirmedAt: '2026-12-01T10:00:00Z',
+        acceptedRequest: { id: 71, status: 5, decidedAt: '2026-12-05T10:00:00Z', requester: MARKO },
+      }),
+    });
+  });
+});
+
 /** 360 px, the narrowest phone the design is checked at (mobile project only). */
 test.describe('adoption at 360 px', () => {
   test.use({ viewport: { width: 360, height: 640 } });

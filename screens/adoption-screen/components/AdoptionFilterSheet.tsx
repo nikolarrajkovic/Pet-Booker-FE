@@ -7,11 +7,16 @@ import { useLocale } from '../../../context/LocaleContext';
 import { useThemeColors } from '../../../hooks/useThemeColors';
 import { useBottomInset, useTopInset } from '../../../hooks/useSafeAreaSpacing';
 import AdoptionFilters from './AdoptionFilters';
-import { EMPTY_ADOPTION_FILTERS, type AdoptionFilterValues } from '../adoptionFilters';
+import {
+  EMPTY_ADOPTION_FILTERS,
+  type AdoptionFilterValues,
+  type AdoptionListTab,
+} from '../adoptionFilters';
 
 type Props = {
   visible: boolean;
   value: AdoptionFilterValues;
+  tab?: AdoptionListTab;
   onApply: (next: AdoptionFilterValues) => void;
   onClose: () => void;
 };
@@ -20,7 +25,7 @@ type Props = {
  * The phone's filters (B20): a full-screen sheet holding a draft, so the list asks the server once,
  * on "Show results", rather than at every tap.
  */
-export default function AdoptionFilterSheet({ visible, value, onApply, onClose }: Props) {
+export default function AdoptionFilterSheet({ visible, value, tab, onApply, onClose }: Props) {
   const { t } = useLocale();
   const { cardBg, textColor, borderColor, isDarkMode } = useThemeColors();
   const topInset = useTopInset();
@@ -48,7 +53,7 @@ export default function AdoptionFilterSheet({ visible, value, onApply, onClose }
         </TouchableOpacity>
       </View>
       <ScrollView className="flex-1" contentContainerStyle={{ padding: 16 }}>
-        <AdoptionFilters value={draft} onChange={setDraft} />
+        <AdoptionFilters value={draft} onChange={setDraft} tab={tab} />
       </ScrollView>
       <View
         className={`flex-row gap-3 border-t px-4 pt-3 ${borderColor} ${cardBg}`}

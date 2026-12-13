@@ -1,13 +1,14 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import { RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import ScreenLayout from '../../../components/shared/ScreenLayout';
 import ListState from '../../../components/shared/ListState';
 import LoadMoreFooter, { isNearBottom } from '../../../components/shared/LoadMoreFooter';
 import ResponsiveGrid from '../../../components/shared/ResponsiveGrid';
 import TwoColumn from '../../../components/shared/TwoColumn';
 import Button from '../../../components/shared/Button';
+import FilterTabs, { type FilterTab } from '../../../components/shared/FilterTabs';
 import AdoptionAgreementCard from '../../../components/shared/AdoptionAgreementCard';
 import { useAuth } from '../../../context/AuthContext';
 import { useLocale } from '../../../context/LocaleContext';
@@ -34,20 +35,44 @@ import AdoptionListingCard from '../components/AdoptionListingCard';
 import {
   EMPTY_ADOPTION_FILTERS,
   activeAdoptionFilterCount,
+  tabOfParam,
   toListingQuery,
   type AdoptionFilterValues,
+  type AdoptionListTab,
 } from '../adoptionFilters';
 
 const PAGE_SIZE = 20;
+
+/** "Adopt" and "Foster" (fostering.md §5.2): which purpose the list shows. */
+const TABS: readonly FilterTab<AdoptionListTab>[] = [
+  {
+    key: 'adopt',
+    labelKey: 'adoption.tabAdopt',
+    icon: 'home-outline',
+    activeColor: BRAND_GREEN,
+    activeBg: '#D1FAE5',
+  },
+  {
+    key: 'foster',
+    labelKey: 'adoption.tabFoster',
+    icon: 'time-outline',
+    activeColor: '#1D4ED8',
+    activeBg: '#DBEAFE',
+  },
+];
 
 /**
  * Animals looking for a home (`/community/adoption`, backend `docs/community/adoption-frontend.md`
  * §6.3.1): the public list, newest first, filtered by the server. Readable signed out; listing an
  * animal signs a guest in first and resumes the form. Phone: a filter sheet holding a draft. Web:
- * a filter rail applying on change (B20).
+ * a filter rail applying on change (B20). Two tabs (FE-FO1, `fostering.md` §5.2): Adopt, and
+ * Foster (`?purpose=foster`), animals that need a temporary home, with "How long can you help?".
  */
 export default function AdoptionListScreen() {
   const navigation = useNavigation<any>();
+  const route = useRoute<any>();
+  const tab = tabOfParam(route.params?.purpose);
+  const isFoster = tab === 'foster';
   const { goUp } = useAppNavigation();
   const { isLoggedIn, isProviderProfile, currentUser } = useAuth();
   const { t } = useLocale();
@@ -66,13 +91,13 @@ export default function AdoptionListScreen() {
     () => (isWebLayout ? { ...filters, city: debouncedCity } : filters),
     [isWebLayout, filters, debouncedCity]
   );
-  const appliedKey = JSON.stringify(toListingQuery(applied));
-  const activeCount = activeAdoptionFilterCount(filters);
+  const appliedKey = JSON.stringify(toListingQuery(applied, tab));
+  const activeCount = activeAdoptionFilterCount(filters, tab);
 
   const fetchPage = useCallback(
     (page: number) =>
       getAdoptionListingsPage({
-        ...toListingQuery(applied),
+        ...toListingQuery(applied, tab),
         order: SubmissionOrder.NewestFirst,
         page,
         perPage: PAGE_SIZE,
@@ -87,10 +112,17 @@ export default function AdoptionListScreen() {
   });
   const listRef = useNearBottomLoader(true, list.loadMore);
 
+  // From the Foster tab the form starts on "A temporary home".
   const addListing = () =>
-    communityAction(() => navigation.navigate('CreateAdoptionListing'), {
-      resumePath: 'community/adoption/new',
-    });
+    communityAction(
+      () =>
+        isFoster
+          ? navigation.navigate('CreateAdoptionListing', { purpose: 'foster' })
+          : navigation.navigate('CreateAdoptionListing'),
+      { resumePath: isFoster ? 'community/adoption/new?purpose=foster' : 'community/adoption/new' }
+    );
+  const setTab = (next: AdoptionListTab) =>
+    navigation.setParams({ purpose: next === 'foster' ? 'foster' : undefined });
   const canAdd = !isProviderProfile;
   const showMine = isLoggedIn && !isProviderProfile;
 
@@ -100,8 +132,20 @@ export default function AdoptionListScreen() {
       error={list.error}
       isEmpty={list.items.length === 0}
       emptyIcon="heart-outline"
-      emptyMessage={activeCount > 0 ? t('adoption.emptyFiltered') : t('adoption.emptyTitle')}
-      emptyHint={activeCount > 0 ? undefined : t('adoption.emptyHint')}
+      emptyMessage={
+        activeCount > 0
+          ? t('adoption.emptyFiltered')
+          : isFoster
+            ? t('adoption.emptyFosterTitle')
+            : t('adoption.emptyTitle')
+      }
+      emptyHint={
+        activeCount > 0
+          ? undefined
+          : isFoster
+            ? t('adoption.emptyFosterHint')
+            : t('adoption.emptyHint')
+      }
       emptyAction={
         activeCount > 0
           ? { label: t('adoption.clearFilters'), onPress: () => setFilters(EMPTY_ADOPTION_FILTERS) }
@@ -157,7 +201,7 @@ export default function AdoptionListScreen() {
       <ScreenLayout
         headerVariant="standard"
         headerTitle={t('adoption.title')}
-        headerSubtitle={t('adoption.subtitle')}
+        headerSubtitle={isFoster ? t('adoption.fosterSubtitle') : t('adoption.subtitle')}
         webHeaderRight={webActions}>
         <View style={{ paddingHorizontal: gutter.value, paddingBottom: 32 }}>
           <TwoColumn
@@ -165,7 +209,7 @@ export default function AdoptionListScreen() {
             asideWidth={280}
             aside={
               <View>
-                <AdoptionFilters value={filters} onChange={setFilters} />
+                <AdoptionFilters value={filters} onChange={setFilters} tab={tab} />
                 <View
                   style={{
                     flexDirection: 'row',
@@ -194,10 +238,18 @@ export default function AdoptionListScreen() {
               </View>
             }>
             <View ref={listRef}>
-              <Text className={`mb-3 text-sm ${subtextColor}`}>{t('adoption.freeNotice')}</Text>
-              <View style={{ marginBottom: 16 }}>
-                <AdoptionAgreementCard variant="list" />
+              <View style={{ marginHorizontal: -gutter.value, marginTop: -20 }}>
+                <FilterTabs tabs={TABS} activeKey={tab} onChange={setTab} />
               </View>
+              <Text className={`mb-3 text-sm ${subtextColor}`}>
+                {isFoster ? t('adoption.fosterIntro') : t('adoption.freeNotice')}
+              </Text>
+              {/* No fostering agreement exists, so the Foster tab has no agreement card. */}
+              {isFoster ? null : (
+                <View style={{ marginBottom: 16 }}>
+                  <AdoptionAgreementCard variant="list" />
+                </View>
+              )}
               {/* The giving pledge (FE-G1): there only while the server shows it. */}
               <GivingCard />
               {states}
@@ -214,7 +266,7 @@ export default function AdoptionListScreen() {
       showBackButton
       onBackPress={() => goUp('Community')}
       headerTitle={t('adoption.title')}
-      headerSubtitle={t('adoption.subtitle')}
+      headerSubtitle={isFoster ? t('adoption.fosterSubtitle') : t('adoption.subtitle')}
       rightAction={addPill}>
       <ScrollView
         contentContainerStyle={{
@@ -225,6 +277,9 @@ export default function AdoptionListScreen() {
         scrollEventThrottle={16}
         onScroll={(e) => (isNearBottom(e) ? list.loadMore() : undefined)}
         refreshControl={<RefreshControl refreshing={list.isRefreshing} onRefresh={list.reload} />}>
+        <View style={{ marginHorizontal: -gutter.value, marginTop: -20 }}>
+          <FilterTabs tabs={TABS} activeKey={tab} onChange={setTab} />
+        </View>
         <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
           <View style={{ flex: 1 }}>
             <Button
@@ -250,10 +305,13 @@ export default function AdoptionListScreen() {
         <AdoptionIntroCard
           onAdd={canAdd ? addListing : undefined}
           businessLogin={isProviderProfile}
+          foster={isFoster}
         />
-        <View style={{ marginBottom: 12 }}>
-          <AdoptionAgreementCard variant="list" />
-        </View>
+        {isFoster ? null : (
+          <View style={{ marginBottom: 12 }}>
+            <AdoptionAgreementCard variant="list" />
+          </View>
+        )}
         {/* The giving pledge (FE-G1): there only while the server shows it. */}
         <GivingCard />
         {states}
@@ -261,6 +319,7 @@ export default function AdoptionListScreen() {
       <AdoptionFilterSheet
         visible={sheetOpen}
         value={filters}
+        tab={tab}
         onApply={(next) => {
           setFilters(next);
           setSheetOpen(false);

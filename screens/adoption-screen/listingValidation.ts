@@ -1,9 +1,13 @@
 import type { TranslationKey } from '../../i18n';
 import { PetSpecies } from '../../services/pets';
-import { ADOPTION_MAX_PHOTOS, ADOPTION_MAX_PHOTO_BYTES } from '../../services/adoption-listings';
+import {
+  ADOPTION_MAX_FOSTER_WEEKS,
+  ADOPTION_MAX_PHOTOS,
+  ADOPTION_MAX_PHOTO_BYTES,
+} from '../../services/adoption-listings';
 import { uploadSizeOf } from '../../services/files';
 import { addToDateOnly } from '../pet-health-record-form-screen/healthDates';
-import { availableFromRule, type ListingFormValues } from './listingForm';
+import { availableFromRule, isFosterValues, type ListingFormValues } from './listingForm';
 
 export type ListingField =
   | 'photos'
@@ -17,7 +21,9 @@ export type ListingField =
   | 'description'
   | 'situation'
   | 'city'
-  | 'confirmsAdult';
+  | 'confirmsAdult'
+  | 'fosterWeeks'
+  | 'fosterMayAdopt';
 
 export type ListingErrors = Partial<Record<ListingField, TranslationKey>>;
 
@@ -77,6 +83,16 @@ export function validateListing(
   if (values.situation == null) errors.situation = 'adoption.errSituation';
   if (!values.city.trim()) errors.city = 'adoption.errCity';
   if (options.isCreate && !values.confirmsAdult) errors.confirmsAdult = 'adoption.errAdult';
+
+  // A foster listing's details (fostering.md §3.4).
+  if (isFosterValues(values)) {
+    const raw = values.fosterWeeks.trim();
+    const weeks = Number(raw);
+    if (!/^\d+$/.test(raw) || weeks < 1 || weeks > ADOPTION_MAX_FOSTER_WEEKS) {
+      errors.fosterWeeks = 'adoption.errFosterWeeks';
+    }
+    if (values.fosterMayAdopt == null) errors.fosterMayAdopt = 'adoption.errFosterMayAdopt';
+  }
 
   return errors;
 }

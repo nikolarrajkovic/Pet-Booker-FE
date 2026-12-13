@@ -20,9 +20,23 @@ export const AdoptionListingStatus = {
   Reserved: 1,
   Adopted: 2,
   Withdrawn: 3,
+  /** A foster listing whose animal is in a temporary home (fostering.md §2.1). Not open, not public. */
+  Fostered: 4,
 } as const;
 export type AdoptionListingStatusValue =
   (typeof AdoptionListingStatus)[keyof typeof AdoptionListingStatus];
+
+/** What a listing asks for: a new home, or a temporary one (fostering, `fostering.md` §2.1). */
+export const AdoptionListingPurpose = { Adoption: 0, Foster: 1 } as const;
+export type AdoptionListingPurposeValue =
+  (typeof AdoptionListingPurpose)[keyof typeof AdoptionListingPurpose];
+
+/** What the lister provides during a foster stay (bits; none = 0). */
+export const FosterProvision = { Food: 1, VetCosts: 2, Supplies: 4, Transport: 8 } as const;
+export const FOSTER_PROVISIONS: readonly number[] = Object.values(FosterProvision);
+
+/** How a foster stay ended. `Closed` is the server's (an account closure, a takedown). */
+export const FosterEndOutcome = { Returned: 0, KeptByCarer: 1, Closed: 2 } as const;
 
 /** Dogs and cats only: under 6 months, 6–24 months, 2–8 years, over 8 years. */
 export const AdoptionAgeBand = { Baby: 0, Young: 1, Adult: 2, Senior: 3 } as const;
@@ -80,6 +94,12 @@ export const ADOPTION_FOUND_HOLD_DAYS = 15;
 export const ADOPTION_CONFIRM_DUE_DAYS = 30;
 /** An Available listing unconfirmed this long leaves the public list (BE-7). */
 export const ADOPTION_STALE_DAYS = 45;
+/** Fostering: the longest a foster listing may ask for, an offer may offer, and a stay last from its start. */
+export const ADOPTION_MAX_FOSTER_WEEKS = 52;
+/** Fostering: the most one extension of a stay may add, in weeks. */
+export const ADOPTION_MAX_FOSTER_EXTENSION_WEEKS = 26;
+/** Fostering: a stay "ends soon" this many days before its end date (notification 73, the hub count). */
+export const ADOPTION_FOSTER_ENDING_SOON_DAYS = 7;
 /** App only: a waiting request reads "no answer yet" after this many days. */
 export const ADOPTION_REQUEST_NUDGE_DAYS = 7;
 /**
@@ -154,6 +174,16 @@ export type AdoptionListingDto = {
   city: string;
   municipality: string | null;
   adopterRequirements: string | null;
+  /** Fostering (BE-FO1): what the listing asks for; set on create, never changed. */
+  purpose: number;
+  /** A foster listing: for about how many weeks the animal needs a home (1–52); null otherwise. */
+  fosterWeeks: number | null;
+  /** A foster listing: `FosterProvision` bits; 0 otherwise. */
+  fosterProvides: number;
+  /** A foster listing: whether the carer may keep the animal at the end; null otherwise. */
+  fosterMayAdopt: boolean | null;
+  /** Lister and admins: the end date ("YYYY-MM-DD") of the stay in progress, while Fostered. */
+  stayUntil?: string | null;
   photos: AdoptionPhotoDto[];
   /** The cover photo. */
   photoUrl: string | null;
@@ -213,6 +243,11 @@ export type AdoptionSummaryDto = {
   sentOpenTowardCap: number;
   maxOpenListings: number | null;
   maxOpenRequests: number | null;
+  /** Fostering (BE-FO1): the caller's stays in progress as carer and as lister. */
+  fosteringNow?: number;
+  fosteredOut?: number;
+  /** Stays on either side ending within 7 days, or already past their end date. */
+  staysEndingSoon?: number;
 };
 
 // ── Write types (adoption-backend.md §6.2) ──────────────────────────────────────────────────
@@ -258,6 +293,12 @@ export type AdoptionListingWrite = {
   city: string;
   municipality: string | null;
   adopterRequirements: string | null;
+  /** Fostering: chosen on create; the stored one on update (the server refuses a change). */
+  purpose: number;
+  /** Foster listings only (null, null and 0 on an adoption listing, as the server requires). */
+  fosterWeeks: number | null;
+  fosterProvides: number;
+  fosterMayAdopt: boolean | null;
   /** The box on create; true on edit (the server ignores false there). */
   confirmsAdult: boolean;
   /** The full set; [] on an update whose photos did not change. */
@@ -298,6 +339,13 @@ export type AdoptionListingQuery = {
   flagged?: boolean;
   /** `SubmissionOrder`; a missing one is oldest first, so lists pass NewestFirst. */
   order?: number;
+  /**
+   * `AdoptionListingPurpose`. On the public view a missing one means Adoption (the server's rule,
+   * so older builds never list a foster listing); on Mine and All it means both.
+   */
+  purpose?: number;
+  /** Foster listings needing a home for at most this many weeks; sent only with the Foster purpose. */
+  maxFosterWeeks?: number;
   page?: number;
   perPage?: number;
 };
@@ -314,6 +362,8 @@ const listingQuery = (q: AdoptionListingQuery) => ({
   ApprovalStatus: q.approvalStatus,
   Flagged: q.flagged,
   Order: q.order,
+  Purpose: q.purpose,
+  MaxFosterWeeks: q.purpose === AdoptionListingPurpose.Foster ? q.maxFosterWeeks : undefined,
   Page: q.page ?? 1,
   PerPage: q.perPage ?? 20,
 });

@@ -30,6 +30,7 @@ import {
   type AdoptionListingDto,
 } from '../../../services/adoption-listings';
 import {
+  isFosterListing,
   isUnder18,
   listingBadges,
   listingIsPublic,
@@ -128,6 +129,8 @@ export default function AdoptionListingDetailScreen() {
   }
 
   const isPublic = listingIsPublic(listing, today);
+  // A foster listing (FE-FO1): no agreement card, its own notice instead (fostering.md §5.2).
+  const foster = isFosterListing(listing);
   const photoAccess = isPublic ? 'public' : listing.isMine || isAdmin ? 'private' : 'hidden';
   const cta = requestCtaOf(listing, {
     signedIn: isLoggedIn,
@@ -215,7 +218,7 @@ export default function AdoptionListingDetailScreen() {
                   {managePanel ? <View className="mt-4">{managePanel}</View> : null}
                   {ctaPanel ? <View className="mt-4">{ctaPanel}</View> : null}
                 </View>
-                <AdoptionAgreementCard variant="listing" />
+                {foster ? null : <AdoptionAgreementCard variant="listing" />}
                 {shareable ? (
                   <Text
                     accessibilityRole="button"
@@ -232,7 +235,7 @@ export default function AdoptionListingDetailScreen() {
               <ListingGallery photos={listing.photos} access={photoAccess} />
               <View className="mt-4">
                 <ListingBody listing={listing} today={today} />
-                <ListingNotices />
+                <ListingNotices foster={foster} />
               </View>
             </View>
           </TwoColumn>
@@ -273,8 +276,8 @@ export default function AdoptionListingDetailScreen() {
           <View className="mb-4">{statusCard}</View>
           {managePanel ? <View className="mb-4">{managePanel}</View> : null}
           <ListingBody listing={listing} today={today} />
-          <ListingNotices />
-          <AdoptionAgreementCard variant="listing" />
+          <ListingNotices foster={foster} />
+          {foster ? null : <AdoptionAgreementCard variant="listing" />}
           <View style={{ marginTop: 16 }}>
             <NoticeContactLine />
           </View>

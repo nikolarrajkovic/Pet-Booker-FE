@@ -33,6 +33,10 @@ export const listingFixture = (over: Partial<AdoptionListingDto> = {}): Adoption
   city: 'Novi Sad',
   municipality: null,
   adopterRequirements: null,
+  purpose: 0,
+  fosterWeeks: null,
+  fosterProvides: 0,
+  fosterMayAdopt: null,
   photos: [
     { id: 1, src: '/files/mila.jpg', fileUploadId: 5, isSelected: true, alt: '', name: 'mila.jpg' },
   ],

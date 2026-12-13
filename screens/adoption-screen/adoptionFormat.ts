@@ -7,7 +7,9 @@ import {
   ADOPTION_CONFIRM_DUE_DAYS,
   ADOPTION_REQUEST_NUDGE_DAYS,
   ADOPTION_STALE_DAYS,
+  AdoptionListingPurpose,
   AdoptionListingStatus,
+  FOSTER_PROVISIONS,
   type AdoptionListingDto,
 } from '../../services/adoption-listings';
 import { AdoptionRequestStatus, type AdoptionRequestDto } from '../../services/adoption-requests';
@@ -84,6 +86,23 @@ export function ageLabel(
 const isDogOrCat = (species: number) => species === PetSpecies.Dog || species === PetSpecies.Cat;
 
 /**
+ * A listing for a temporary home (fostering, `fostering.md`). A listing with no purpose, from a
+ * server before fostering, is an adoption listing.
+ */
+export const isFosterListing = (dto: { purpose?: number | null }) =>
+  dto.purpose === AdoptionListingPurpose.Foster;
+
+/** What a foster listing's lister provides, as labels in the app's order (none: an empty list). */
+export function fosterProvisionLabels(
+  locale: Pick<AdoptionLocale, 'tEnum'>,
+  bits: number
+): string[] {
+  return FOSTER_PROVISIONS.filter((bit) => (bits & bit) === bit).map((bit) =>
+    locale.tEnum('fosterProvision', bit, '')
+  );
+}
+
+/**
  * The short facts of a listing, in reading order: the kind of animal (an Other animal's own
  * words), breed, sex, age, the age band (dogs and cats only), size, colour. Empty ones are left out.
  */
@@ -120,11 +139,15 @@ export function listingFacts(
 export type BadgeTone = 'amber' | 'blue' | 'brand' | 'grey' | 'green' | 'red';
 export type AdoptionBadge = { key: string; tone: BadgeTone; label: string };
 
-/** The later of the ready date and a found animal's hold date, or null: when it may leave. */
+/**
+ * The later of the ready date and a found animal's hold date, or null: when it may leave. A foster
+ * listing's move-in waits for the ready date only: the hold stops a found animal getting a new
+ * owner, not a temporary home meanwhile (fostering.md §3.2).
+ */
 export function readyDate(
-  dto: Pick<AdoptionListingDto, 'availableFrom' | 'foundHoldUntil'>
+  dto: Pick<AdoptionListingDto, 'availableFrom' | 'foundHoldUntil'> & { purpose?: number | null }
 ): string | null {
-  const dates = [dto.availableFrom, dto.foundHoldUntil]
+  const dates = [dto.availableFrom, isFosterListing(dto) ? null : dto.foundHoldUntil]
     .map((d) => d?.slice(0, 10))
     .filter((d): d is string => !!d);
   if (dates.length === 0) return null;
@@ -137,18 +160,25 @@ const showDate = (value: string) => {
 };
 
 /**
- * The badges a public card shows: Reserved (amber), Adopted (blue), Requested (brand, while the
- * viewer's request is open) and "Ready from {date}" (grey, while the ready date is ahead).
+ * The badges a public card shows: "Temporary home" (green, a foster listing), Reserved (amber),
+ * Adopted or In a temporary home (blue), Requested (brand, while the viewer's request is open) and
+ * "Ready from {date}" (grey, while the ready date is ahead).
  */
 export function listingBadges(
   locale: AdoptionLocale,
-  dto: Pick<AdoptionListingDto, 'status' | 'myRequest' | 'availableFrom'>,
+  dto: Pick<AdoptionListingDto, 'status' | 'myRequest' | 'availableFrom'> & {
+    purpose?: number | null;
+  },
   today: string
 ): AdoptionBadge[] {
   const badges: AdoptionBadge[] = [];
+  if (isFosterListing(dto)) {
+    badges.push({ key: 'foster', tone: 'green', label: locale.t('adoption.fosterBadge') });
+  }
   if (
     dto.status === AdoptionListingStatus.Reserved ||
-    dto.status === AdoptionListingStatus.Adopted
+    dto.status === AdoptionListingStatus.Adopted ||
+    dto.status === AdoptionListingStatus.Fostered
   ) {
     badges.push({
       key: 'status',
@@ -250,8 +280,17 @@ export type AdoptionViewer = {
 export type RequestCta =
   /** "Request adoption": a guest signs in first. `readyFrom` adds "Ready to go … from {date}". */
   | { kind: 'request'; requiresSignIn: boolean; readyFrom: string | null }
-  /** "View your request", with `adoption.requestedLine`. */
-  | { kind: 'viewRequest'; requestId: number; requestStatus: number; reason: TranslationKey }
+  /**
+   * "View your request", with `adoption.requestedLine` (`offeredLine` on a foster listing); a carer
+   * whose stay is in progress gets "Open the stay" (`stay`).
+   */
+  | {
+      kind: 'viewRequest';
+      requestId: number;
+      requestStatus: number;
+      reason: TranslationKey;
+      stay?: boolean;
+    }
   /** The lister sees the owner panel instead. */
   | { kind: 'owner' }
   /** No button, only the reason. */
@@ -263,7 +302,7 @@ export function requestCtaOf(
   dto: Pick<
     AdoptionListingDto,
     'isMine' | 'myRequest' | 'status' | 'acceptsRequests' | 'availableFrom'
-  >,
+  > & { purpose?: number | null },
   viewer: AdoptionViewer
 ): RequestCta {
   const ready = dto.availableFrom?.slice(0, 10);
@@ -283,14 +322,30 @@ export function requestCtaOf(
       kind: 'viewRequest',
       requestId: mine.id,
       requestStatus: mine.status,
-      reason: 'adoption.requestedLine',
+      reason: isFosterListing(dto) ? 'adoption.offeredLine' : 'adoption.requestedLine',
     };
+  }
+  // Fostering: the animal is in a temporary home. Its carer opens the stay; anyone else is told.
+  if (dto.status === AdoptionListingStatus.Fostered) {
+    if (mine?.status === AdoptionRequestStatus.Completed) {
+      return {
+        kind: 'viewRequest',
+        requestId: mine.id,
+        requestStatus: mine.status,
+        reason: 'adoption.fosterStayingWithYou',
+        stay: true,
+      };
+    }
+    return { kind: 'hidden', reason: 'adoption.blockFostered' };
   }
   if (mine?.status === AdoptionRequestStatus.Declined) {
     return { kind: 'disabled', reason: 'adoption.blockDeclinedBefore' };
   }
   if (dto.status === AdoptionListingStatus.Reserved) {
-    return { kind: 'disabled', reason: 'adoption.blockReserved' };
+    return {
+      kind: 'disabled',
+      reason: isFosterListing(dto) ? 'adoption.blockReservedFoster' : 'adoption.blockReserved',
+    };
   }
   if (dto.status === AdoptionListingStatus.Adopted) {
     return { kind: 'hidden', reason: 'adoption.blockAdopted' };
@@ -380,14 +435,16 @@ export function unansweredDays(
 
 /**
  * Whether the listing is public, so its photos load as plain images for anyone: Approved, not
- * taken down, not Withdrawn and not stale. Otherwise only its lister and admins can load them
- * (`PrivateImage`), and anyone else gets a placeholder.
+ * taken down, not Withdrawn, not Fostered (the animal is in someone's home) and not stale.
+ * Otherwise only its lister and admins can load them (`PrivateImage`), and anyone else gets a
+ * placeholder.
  */
 export function listingIsPublic(dto: FreshnessFields, today: string): boolean {
   return (
     dto.approvalStatus === ApprovalStatus.Approved &&
     !dto.takenDown &&
     dto.status !== AdoptionListingStatus.Withdrawn &&
+    dto.status !== AdoptionListingStatus.Fostered &&
     !isStale(dto, today)
   );
 }

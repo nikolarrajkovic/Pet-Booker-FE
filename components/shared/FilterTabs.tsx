@@ -23,8 +23,8 @@ export interface FilterTabsProps<K extends string> {
   tabs: readonly FilterTab<K>[];
   activeKey: K;
   onChange: (key: K) => void;
-  /** Row count per tab, shown in the trailing badge. */
-  counts: Record<K, number>;
+  /** Row count per tab, shown in the trailing badge; without it the pills have no badge. */
+  counts?: Record<K, number>;
 }
 
 /**
@@ -76,26 +76,28 @@ export default function FilterTabs<K extends string>({
           }}>
           {t(tab.labelKey as any)}
         </Text>
-        <View
-          style={{
-            marginLeft: 5,
-            backgroundColor: isActive ? tab.activeColor : hex.chipBg,
-            borderRadius: 8,
-            minWidth: 18,
-            height: 18,
-            alignItems: 'center',
-            justifyContent: 'center',
-            paddingHorizontal: 4,
-          }}>
-          <Text
+        {counts ? (
+          <View
             style={{
-              color: isActive ? 'white' : hex.subtext,
-              fontSize: 10,
-              fontWeight: '700',
+              marginLeft: 5,
+              backgroundColor: isActive ? tab.activeColor : hex.chipBg,
+              borderRadius: 8,
+              minWidth: 18,
+              height: 18,
+              alignItems: 'center',
+              justifyContent: 'center',
+              paddingHorizontal: 4,
             }}>
-            {counts[tab.key]}
-          </Text>
-        </View>
+            <Text
+              style={{
+                color: isActive ? 'white' : hex.subtext,
+                fontSize: 10,
+                fontWeight: '700',
+              }}>
+              {counts[tab.key]}
+            </Text>
+          </View>
+        ) : null}
       </TouchableOpacity>
     );
   });

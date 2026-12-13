@@ -104,6 +104,15 @@ describe('listing searches', () => {
     ]);
   });
 
+  it('sends the purpose, and the weeks only with the Foster purpose (FE-FO1)', async () => {
+    await getAdoptionListingsPage({ purpose: 1, maxFosterWeeks: 12 });
+    expect(last().url.searchParams.get('Purpose')).toBe('1');
+    expect(last().url.searchParams.get('MaxFosterWeeks')).toBe('12');
+    await getAdoptionListingsPage({ purpose: 0, maxFosterWeeks: 12 });
+    expect(last().url.searchParams.get('Purpose')).toBe('0');
+    expect(last().url.searchParams.has('MaxFosterWeeks')).toBe(false);
+  });
+
   it("asks for the caller's own open listings and the admin's flagged view by name", async () => {
     await getAdoptionListingsPage({ view: AdoptionListingView.Mine, isOpen: true });
     expect(params(last())).toEqual(
@@ -175,6 +184,10 @@ const draft = (over: Partial<AdoptionListingDraft> = {}): AdoptionListingDraft =
   city: 'Novi Sad',
   municipality: null,
   adopterRequirements: null,
+  purpose: 0,
+  fosterWeeks: null,
+  fosterProvides: 0,
+  fosterMayAdopt: null,
   confirmsAdult: true,
   photosChanged: true,
   photos: [
@@ -222,6 +235,19 @@ describe('listing writes', () => {
       expect(body).not.toHaveProperty(key);
     }
     expect(body.confirmsAdult).toBe(true);
+  });
+
+  it('sends a foster listing with its purpose and details (FE-FO1)', async () => {
+    respond = () => ({ id: 6 });
+    await createAdoptionListing(
+      draft({ purpose: 1, fosterWeeks: 6, fosterProvides: 3, fosterMayAdopt: true })
+    );
+    expect(last().body).toMatchObject({
+      purpose: 1,
+      fosterWeeks: 6,
+      fosterProvides: 3,
+      fosterMayAdopt: true,
+    });
   });
 
   it('makes exactly one photo the cover: the first one marked, else the first', async () => {

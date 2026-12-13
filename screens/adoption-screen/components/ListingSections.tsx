@@ -6,7 +6,7 @@ import { useThemeColors } from '../../../hooks/useThemeColors';
 import type { TranslationKey } from '../../../i18n';
 import { PetSpecies } from '../../../services/pets';
 import { AdoptionSituation, type AdoptionListingDto } from '../../../services/adoption-listings';
-import { listingFacts } from '../adoptionFormat';
+import { fosterProvisionLabels, isFosterListing, listingFacts } from '../adoptionFormat';
 
 /** A section of the listing page: a header and its body. */
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -94,6 +94,54 @@ const EXOTIC: readonly number[] = [
   PetSpecies.Other,
 ];
 
+/**
+ * A foster listing's own section (fostering.md §5.2): for about how long, what the lister provides,
+ * and whether the carer may keep the animal at the end.
+ */
+export function FosterSection({ listing }: { listing: AdoptionListingDto }) {
+  const locale = useLocale();
+  const { t } = locale;
+  const { textColor, subtextColor } = useThemeColors();
+  if (!isFosterListing(listing)) return null;
+  const provides = fosterProvisionLabels(locale, listing.fosterProvides ?? 0);
+  const row = (label: string, value: string) => (
+    <View className="flex-row items-start justify-between" style={{ gap: 12 }}>
+      <Text className={`text-sm ${subtextColor}`}>{label}</Text>
+      <Text className={`flex-1 text-right text-sm font-semibold ${textColor}`}>{value}</Text>
+    </View>
+  );
+  return (
+    <Section title={t('adoption.fosterSection')}>
+      <View style={{ gap: 6 }}>
+        {listing.fosterWeeks != null
+          ? row(
+              t('adoption.fosterHowLong'),
+              locale.tPlural(
+                listing.fosterWeeks,
+                {
+                  one: 'adoption.fosterAboutWeeksOne',
+                  few: 'adoption.fosterAboutWeeksFew',
+                  many: 'adoption.fosterAboutWeeks',
+                },
+                { n: listing.fosterWeeks }
+              )
+            )
+          : null}
+        {row(
+          t('adoption.fosterProvidesLabel'),
+          provides.length ? provides.join(', ') : t('adoption.fosterProvidesNothing')
+        )}
+        {listing.fosterMayAdopt != null
+          ? row(
+              t('adoption.fosterMayKeepLabel'),
+              listing.fosterMayAdopt ? t('adoption.triYes') : t('adoption.triNo')
+            )
+          : null}
+      </View>
+    </Section>
+  );
+}
+
 /** Everything the listing says about the animal, in reading order. */
 export function ListingBody({ listing, today }: { listing: AdoptionListingDto; today: string }) {
   const { t, tEnum } = useLocale();
@@ -106,6 +154,7 @@ export function ListingBody({ listing, today }: { listing: AdoptionListingDto; t
   return (
     <View>
       <ListingFacts listing={listing} today={today} />
+      <FosterSection listing={listing} />
       <Section title={t('adoption.about')}>{text(listing.description)}</Section>
       <Section title={t('adoption.temperament')}>
         <TriStateRows
@@ -153,12 +202,19 @@ export function ListingBody({ listing, today }: { listing: AdoptionListingDto; t
   );
 }
 
-/** The two standing reminders: a commitment for life, and never pay anything. */
-export function ListingNotices() {
+/**
+ * The two standing reminders: a commitment for life (on a foster listing: write down together what
+ * you agree, as no fostering agreement exists), and never pay anything.
+ */
+export function ListingNotices({ foster = false }: { foster?: boolean }) {
   const { t } = useLocale();
   return (
     <View>
-      <Notice icon="heart-outline" text={t('adoption.responsibleNotice')} />
+      {foster ? (
+        <Notice icon="document-text-outline" text={t('adoption.fosterAgreeNotice')} />
+      ) : (
+        <Notice icon="heart-outline" text={t('adoption.responsibleNotice')} />
+      )}
       <Notice icon="shield-checkmark-outline" text={t('adoption.noPaymentNotice')} />
     </View>
   );
