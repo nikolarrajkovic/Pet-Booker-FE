@@ -40,8 +40,8 @@ export type MapAddressPickerProps = {
 };
 
 /**
- * Web map picker — a Google Map rendered into a plain div (OpenStreetMap via Leaflet when
- * Google is unavailable, see services/web-map.ts). The user can type an
+ * Web map picker — an OpenStreetMap map (Leaflet, see services/web-map.ts) rendered into a
+ * plain div. The user can type an
  * address to jump to it, or pan the map under a fixed centre pin. On confirm the
  * centre is reverse-geocoded (Nominatim) into the booking AddressDto. Opens
  * centred on the user's current location when available.

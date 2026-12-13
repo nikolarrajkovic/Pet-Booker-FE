@@ -6,7 +6,7 @@
 send to anyone. They download it, tap it, allow "install unknown apps" once, and it runs.
 
 **Nobody needs Expo.** Expo Go is a development sandbox and this project can't use it anyway
-(`react-native-maps`, `expo-secure-store` and SignalR need custom native code). A Play Store
+(`react-native-webview`, `expo-secure-store` and SignalR need custom native code). A Play Store
 release is built from the same config as an `.aab` and installs like any other app — nothing in it
 reveals which toolchain built it.
 
@@ -42,28 +42,15 @@ This creates the project on your account and writes `extra.eas.projectId` into `
 that change — it is not a secret, and **push notifications need it**: without a project id
 `getExpoPushToken()` returns null and device push silently stays off.
 
-### 3. Google Maps key for Android
+### 3. Maps: nothing to set
 
-The native maps (`react-native-maps`) need their own key — the web key is restricted by HTTP
-referrer, which does not apply to an app. Without one, every native map renders as a blank grey
-grid; nothing else breaks.
+The phone maps are OpenStreetMap in a WebView (`components/shared/OsmMap`): free, keyless, no
+Google. Leave `EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY` unset (delete it from the EAS environment if it
+was created): Google Maps is parked, and `app.config.ts` only adds that key for a build that
+switches it back on (see "Maps" in CLAUDE.md, and the billing that comes with it).
 
-1. Google Cloud Console → the same project as the web key → enable **Maps SDK for Android**.
-2. Create an API key, restrict it to **Android apps**, package name `com.petbooker.app`.
-3. It also wants the signing certificate's SHA-1, which EAS only generates on the first build.
-   Either run one build first and read it from `eas credentials -p android` (Keystore → SHA-1
-   Fingerprint), or leave the key restricted only to the Maps SDK for Android API until you have
-   it.
-4. Store it where the build can see it — **not** in a committed file, this repo is public:
-
-```bash
-eas env:create --name EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY --value YOUR_KEY --environment preview --visibility sensitive
-```
-
-For local `expo run:android` builds, put the same variable in `.env.local` instead.
-
-`app.config.ts` reads it and injects it into the native manifest; when it is unset the whole block
-is omitted, so a build never ships a placeholder key.
+The OpenStreetMap maps arrived with app version 1.1.0: an APK built before it still has the Google
+map and gets no update for this, so rebuild.
 
 ### 4. Push notifications (optional — skip for the first test build)
 
@@ -129,7 +116,7 @@ That takes about a minute. The update goes to the `preview` **channel**, which i
 follow the `production` channel and are untouched until you publish there too.
 
 **Native changes — a new build.** A dependency with native code, anything in `app.json` /
-`app.config.ts` (permissions, plugins, package name, Maps key, cleartext), the icon or splash, or
+`app.config.ts` (permissions, plugins, package name, cleartext), the icon or splash, or
 an Expo SDK bump. An OTA update cannot add native code to an already-installed binary.
 
 ### The rule that bites people
@@ -181,7 +168,7 @@ needs a paid Apple Developer account ($99/yr) and `eas build -p ios --profile pr
 | Every screen errors, nothing loads         | `EXPO_PUBLIC_API_BASE_URL` unreachable from the phone, or `https` with an invalid/self-signed certificate                                       |
 | Works on Wi-Fi at home only                | The URL is a LAN address; the phone must be on the same network, and the backend bound to `0.0.0.0` with the Windows firewall open on that port |
 | Requests fail only in a `production` build | Cleartext HTTP is disabled there on purpose — the host must be HTTPS                                                                            |
-| Maps are blank grey                        | Missing `EXPO_PUBLIC_GOOGLE_MAPS_ANDROID_KEY`, or its package/SHA-1 restriction doesn't match this build's keystore                             |
+| Maps show "Map failed to load."            | No internet, or both Leaflet CDNs (unpkg, jsDelivr) blocked on that network                                                                     |
 | Live chat/notifications don't arrive       | SignalR hubs not exposed through the host, or WebSocket upgrade not enabled on the proxy                                                        |
 | Push never arrives when the app is closed  | FCM V1 credentials not set up (step 4)                                                                                                          |
 | Need the crash reason                      | Build page → Logs, or `adb logcat` while reproducing                                                                                            |

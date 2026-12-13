@@ -66,7 +66,7 @@ export type Responsive = {
  * Width rather than `Platform.OS === 'web'` because a phone browser must get the phone design —
  * shared booking links are opened on phones, and a sidebar at 390px is unusable. `Platform.OS`
  * stays the right check for *capability* differences (SecureStore vs localStorage,
- * react-native-maps vs the Maps JS API); using it for layout is exactly what produces a sidebar
+ * the WebView map vs Leaflet in the page); using it for layout is exactly what produces a sidebar
  * on a handset.
  *
  * Backed by `useWindowDimensions`, so dragging a browser window across a breakpoint switches

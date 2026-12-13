@@ -51,7 +51,7 @@ export const SERVICE_TYPE_COLORS: Record<number, string> = {
  *   in `className` props.
  * - **`placeholderColor`** as a raw hex string for `placeholderTextColor`.
  * - **`hex`** — raw hex values for `style={}` props and native components
- *   (react-native-maps, pickers, etc.) that cannot take Tailwind classes.
+ *   (the WebView map, pickers, etc.) that cannot take Tailwind classes.
  * - **`isDarkMode`** so callers can still branch on it for one-off styling
  *   without a second `useTheme()` call.
  *

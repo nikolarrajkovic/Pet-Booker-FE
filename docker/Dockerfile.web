@@ -29,20 +29,16 @@ RUN npm ci
 
 COPY . .
 
-# Build inputs. Both are baked into the bundle; see the note above.
+# Build inputs, baked into the bundle; see the note above. The maps need none: they are
+# OpenStreetMap, free and keyless (the Google Maps key that used to be passed here is gone with
+# Google; see "Maps" in CLAUDE.md).
 #   EXPO_PUBLIC_API_BASE_URL        the backend origin the app calls (no trailing slash)
-#   EXPO_PUBLIC_GOOGLE_MAPS_WEB_KEY Maps JavaScript API key for the four web map surfaces.
-#                                   Absent is a supported build: maps render blank, the rest of
-#                                   the app is unaffected. The key must allow this deployment's
-#                                   origin as an HTTP referrer or Google blocks it at runtime.
 #   EXPO_PUBLIC_SUPPORT_EMAIL /     The support contact shown to partners and in Settings. Optional:
 #   EXPO_PUBLIC_SUPPORT_PHONE       unset hides those surfaces instead of showing a made-up one.
 ARG EXPO_PUBLIC_API_BASE_URL
-ARG EXPO_PUBLIC_GOOGLE_MAPS_WEB_KEY
 ARG EXPO_PUBLIC_SUPPORT_EMAIL
 ARG EXPO_PUBLIC_SUPPORT_PHONE
 ENV EXPO_PUBLIC_API_BASE_URL=${EXPO_PUBLIC_API_BASE_URL}
-ENV EXPO_PUBLIC_GOOGLE_MAPS_WEB_KEY=${EXPO_PUBLIC_GOOGLE_MAPS_WEB_KEY}
 ENV EXPO_PUBLIC_SUPPORT_EMAIL=${EXPO_PUBLIC_SUPPORT_EMAIL}
 ENV EXPO_PUBLIC_SUPPORT_PHONE=${EXPO_PUBLIC_SUPPORT_PHONE}
 

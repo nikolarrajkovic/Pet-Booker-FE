@@ -74,9 +74,8 @@ const youDot = (): MarkerVisual => ({
 const DEST_PIN: MarkerVisual = { kind: 'pin', color: BRAND_GREEN };
 
 /**
- * Inline live-session directions map (web), shared by both sides of a booking: a
- * Google Map (OpenStreetMap via Leaflet when Google is unavailable, see
- * services/web-map.ts) built ONCE and mutated in place — the moving marker follows the
+ * Inline live-session directions map (web), shared by both sides of a booking: an
+ * OpenStreetMap map (Leaflet, see services/web-map.ts) built ONCE and mutated in place — the moving marker follows the
  * origin (the partner's own GPS, or the tracked provider's position for the
  * booker), the destination pin marks the route end, and the driving route (OSRM,
  * with a straight-line fallback) is re-pathed as things change. Mutating in place

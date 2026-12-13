@@ -167,6 +167,8 @@ describe('dialogs can be dismissed with Esc', () => {
     // Full-screen map pickers with an explicit confirm/cancel — Esc mid-pin-drop would discard
     // the address the user just placed.
     'components/shared/MapAddressPicker.tsx': 'map picker with explicit confirm',
+    'components/shared/MapAddressPicker.google.tsx':
+      'the parked Google version of the map picker: imported by nothing',
     'components/shared/MapAddressPicker.web.tsx': 'map picker with explicit confirm',
   };
 
