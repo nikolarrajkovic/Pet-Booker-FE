@@ -33,7 +33,7 @@ const SCHEME = 'petbooker://';
  * guest was held and bounced to the sign-in page.
  */
 const GUEST_PATH =
-  /^(search|profile|services\/\d+|providers\/\d+|legal\/[a-z-]+|community|community\/adoption|community\/adoption\/agreement|community\/adoption\/\d+|community\/forum|community\/forum\/\d+)$/;
+  /^(search|profile|services\/\d+|providers\/\d+|legal\/[a-z-]+|community|community\/giving|community\/adoption|community\/adoption\/agreement|community\/adoption\/\d+|community\/forum|community\/forum\/\d+)$/;
 
 /** True for a path a guest can open without signing in (Home is the root). */
 export function isGuestPath(path: string): boolean {

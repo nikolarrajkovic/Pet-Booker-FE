@@ -39,6 +39,7 @@ that the mock fallback is gone. Safe to delete with the `TYPE_META` entries they
 - `ADOPTION_CONFIRM_DUE_DAYS = 30`, `ADOPTION_STALE_DAYS = 45`: "still available?" and leaving the public list (BE-7). The server's `isUnconfirmed` and `confirmBy` win when they come with the listing (FE-A8); the 45 is then only the fallback.
 - `ADOPTION_REQUEST_NUDGE_DAYS = 7`: app only, when a waiting request reads "no answer yet".
 - `ADOPTION_REQUEST_LAPSE_DAYS = 30`: a request unanswered this long no longer counts toward the open-request cap (BE-7 `RequestLapsesAfter`); it only words the card, as the summary's `sentOpenTowardCap` already counts it out.
+- `GIVING_ORGANISATION_MAX_LENGTH = 200`, `GIVING_NOTE_MAX_LENGTH = 500`, `GIVING_MAX_AMOUNT_RSD = 100_000_000`: the giving ledger's rules (BE-G1 `CommunityGivingEntryValidators`), pre-checks on the admin form only.
 
 ### 🟠 Forum limits mirrored by hand
 `services/forum.ts` — the `FORUM_*` constants (backend `docs/forum.md`, `Domain/ForumLimits.cs`). Pre-checks only, like adoption's: the server decides.

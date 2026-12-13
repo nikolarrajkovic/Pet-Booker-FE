@@ -29,6 +29,7 @@ import {
 import AdoptionFilters from '../components/AdoptionFilters';
 import AdoptionFilterSheet from '../components/AdoptionFilterSheet';
 import AdoptionIntroCard from '../components/AdoptionIntroCard';
+import GivingCard from '../../community-giving-screen/components/GivingCard';
 import AdoptionListingCard from '../components/AdoptionListingCard';
 import {
   EMPTY_ADOPTION_FILTERS,
@@ -197,6 +198,8 @@ export default function AdoptionListScreen() {
               <View style={{ marginBottom: 16 }}>
                 <AdoptionAgreementCard variant="list" />
               </View>
+              {/* The giving pledge (FE-G1): there only while the server shows it. */}
+              <GivingCard />
               {states}
             </View>
           </TwoColumn>
@@ -251,6 +254,8 @@ export default function AdoptionListScreen() {
         <View style={{ marginBottom: 12 }}>
           <AdoptionAgreementCard variant="list" />
         </View>
+        {/* The giving pledge (FE-G1): there only while the server shows it. */}
+        <GivingCard />
         {states}
       </ScrollView>
       <AdoptionFilterSheet

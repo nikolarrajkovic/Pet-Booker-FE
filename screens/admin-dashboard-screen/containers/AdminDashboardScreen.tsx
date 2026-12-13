@@ -569,6 +569,17 @@ export default function AdminDashboardScreen() {
                   onPress={() => navigation.navigate('AdminContentReports')}
                 />
               ) : null}
+              {isCommunityLive() ? (
+                <QuickActionTile
+                  icon="gift-outline"
+                  iconColor="#059669"
+                  iconBg="#ECFDF5"
+                  title={t('giving.adminTitle')}
+                  subtitle={t('giving.dashboardTile')}
+                  badge={null}
+                  onPress={() => navigation.navigate('AdminGiving')}
+                />
+              ) : null}
               {isCommunityLive('adoption') ? (
                 <QuickActionTile
                   icon="heart-half-outline"

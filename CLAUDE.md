@@ -809,6 +809,17 @@ Private per-pet vet history (backend `docs/community/health-records.md`). Owner 
 - **Cache:** writes invalidate by path (`forum-topics`, `forum-replies`; the admin actions' `/admin/forum-*` paths too). `RESOURCE_FANOUT`: a reply write moves its topic's counts (`forum-topics`), a topic write reaches its replies, and both reach `content-reports`, since a moderator's hide or removal closes the reports on the post.
 - **`relativeTime(t, iso)`** moved to `i18n/dates.ts` ("just now", "5 min ago", …); the inbox re-exports it from `useConversationsInbox`.
 
+### Giving pledge
+
+**Designed in the backend repository at [`docs/community/fostering.md`](../PetBookerBackend/docs/community/fostering.md) §4, against BE-G1's API (its "Changes in BE-G1" table).** FE-G1 built it: PetBooker gives a share of what it earns to the care of animals without a home, and shows what it really gave. Members pay nothing and no money moves between members.
+
+- **The server is the switch.** `GET /api/community/giving` answers `shown: false` and nothing else until the owner switches the pledge on with a percentage (backend `COMMUNITY_GIVING_ENABLED`/`COMMUNITY_GIVING_PERCENT`, review-later.md OWN-7), and the app then shows nothing: no card, and the page says "Nothing to show here yet". There is no `COMMUNITY_LIVE` switch for it.
+- **`services/community-giving.ts`** — `CommunityGivingPurpose` (labels `enums.communityGivingPurpose` in the i18n files), the mirrored limits (`GIVING_*`, pre-checks only), `getCommunityGiving` (public), and the admins' ledger: `getCommunityGivingEntriesPage`, `createCommunityGivingEntry`/`updateCommunityGivingEntry` (texts trimmed, a blank note sent as none, amounts in RSD), `deleteCommunityGivingEntry` (soft on the server). A ledger write invalidates `community-giving-entries`, which fans out to `community` (the public read's resource).
+- **`useCommunityGiving`** (`screens/community-giving-screen/`) reads it through the cache; `pledge` is the read only while `shown`.
+- **`GivingCard`** ("PetBooker gives back", a whole-card link to the page): on the Community hub after the area cards, and on the adoption list above the listings. Renders nothing until the pledge is shown, or when the read fails.
+- **`CommunityGiving`** (`/community/giving`, both stacks, readable signed out; in `GUEST_PATH`): the pledge with its percentage and `since`, the total and the number of gifts, the totals per purpose, and the newest gifts (who received it, the day, the purpose, the note, the amount), amounts in the reader's currency.
+- **`AdminGiving`** (`/admin/giving`, admins; the admin sidebar item and a Dashboard tile once any Community area is live, like the reports queue, and by address before that, so the first real gift can be recorded before the pledge is switched on): whether the pledge is shown to members, a form that records or corrects a gift (`givingEntryForm.ts`: `parseGivingAmount` reads "12 500,50" and "12,500.50", `validateGivingEntry` mirrors the server's rules under each field), and the ledger newest first with Edit and Remove (after a confirmation).
+
 ---
 
 ## Screens Reference
