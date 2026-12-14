@@ -28,6 +28,8 @@ import ScreenLayout from '../../../components/shared/ScreenLayout';
 import FormCard from '../../../components/shared/FormCard';
 import CurrencyInput from '../../../components/shared/CurrencyInput';
 import MapAddressPicker from '../../../components/shared/MapAddressPicker';
+import LocationCard from '../../../components/shared/LocationCard';
+import { areaName, servicePlace, serviceLocationRole } from '../../../services/place-map';
 import { useLocation } from '../../../hooks/useLocation';
 import { addressLabel, addressWithDetails } from '../../../services/geocoding';
 import {
@@ -391,6 +393,20 @@ export default function AddEditServiceScreen() {
       cancelled = true;
     };
   }, [serviceProviderId]);
+
+  // What a customer will see of this service's location, by the rule the service page uses
+  // (services/place-map.ts): a map where the pet goes to the place, one line for a service that
+  // comes to the customer.
+  const previewService = {
+    id: params?.serviceDto?.id,
+    type: selectedType,
+    details: { venue: effectiveVenue },
+    address: ownAddress,
+    isAddressInherited: !ownAddress,
+    effectiveAddress: currentAddress,
+  } as ServiceDto;
+  const customerPlace = currentAddress ? servicePlace(previewService, provider) : null;
+  const customerSeesMap = serviceLocationRole(previewService) === 'place';
 
   const isFirstService = !isEdit && provider?.serviceCount === 0;
   // Weekday hours for the first service, unless the partner has already set some.
@@ -961,6 +977,37 @@ export default function AddEditServiceScreen() {
                   {t('addEditService.useBusinessLocation')}
                 </Text>
               </TouchableOpacity>
+            ) : null}
+            {customerPlace ? (
+              <View className="mt-4">
+                <Text className={`mb-2 text-sm font-semibold ${textColor}`}>
+                  {t('placeMap.previewTitle')}
+                </Text>
+                {customerSeesMap ? (
+                  <>
+                    <LocationCard height={160} places={[customerPlace]} />
+                    <Text className={`mt-2 text-xs ${subtextColor}`}>
+                      {customerPlace.precision === 'exact'
+                        ? t('placeMap.previewExact')
+                        : t('placeMap.previewArea')}
+                    </Text>
+                  </>
+                ) : (
+                  <View className="flex-row items-center">
+                    <Ionicons name="location-outline" size={16} color={BRAND_GREEN} />
+                    <Text className={`ml-2 flex-1 text-sm ${subtextColor}`}>
+                      {[
+                        t('placeMap.comesToYou'),
+                        areaName(currentAddress)
+                          ? t('placeMap.basedAround', { place: areaName(currentAddress) })
+                          : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </Text>
+                  </View>
+                )}
+              </View>
             ) : null}
           </View>
 

@@ -55,6 +55,8 @@ import { PetSpecies } from '../../../services/pets';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { YEARS_OF_EXPERIENCE } from '../../../i18n/plural';
 import { useRequireSignIn } from '../../../hooks/useRequireSignIn';
+import LocationCard from '../../../components/shared/LocationCard';
+import { Venue, areaName, servicePlace, serviceLocationRole } from '../../../services/place-map';
 
 // The booker reads everything about ONE specific service here, then taps
 // "Book Now" to proceed.
@@ -263,9 +265,25 @@ export default function ServiceDetailScreen() {
   const species = speciesKeys(svc.details?.acceptedSpecies);
 
   // Where this service happens: its own address, else its provider's business address, else the
-  // provider's account address (resolved by the server as effectiveAddress).
+  // provider's account address (resolved by the server as effectiveAddress). How much of it a
+  // customer sees, and how prominently, is `services/place-map.ts`: a place the pet goes to (a
+  // hotel, boarding, a salon) gets its map first on the page; a service that comes to the
+  // customer (a walk, a pet taxi) gets one line, and its partner's page carries the map.
   const where = svc.effectiveAddress ?? svc.address ?? providerAddress(provider);
-  const address = where ? addressLabel(where) : null;
+  const place = servicePlace(svc, provider);
+  const locationRole = serviceLocationRole(svc);
+  const area = areaName(where);
+  const basedAround = area ? t('placeMap.basedAround', { place: area }) : null;
+  // The one line under the title (web) and the partner's name: the address where the pet goes
+  // and the partner published it; else the town, never the street.
+  const address =
+    locationRole === 'mobile'
+      ? [t('placeMap.comesToYou'), basedAround].filter(Boolean).join(' · ')
+      : place?.precision === 'exact' && where
+        ? addressLabel(where)
+        : area
+          ? t('placeMap.around', { place: area })
+          : null;
 
   // Extra facts worth surfacing before booking (only the ones the service sets).
   const facts: { icon: keyof typeof Ionicons.glyphMap; label: string }[] = [];
@@ -540,6 +558,21 @@ export default function ServiceDetailScreen() {
   // pets and the facts sit in the summary beside the photo instead (`inSummary`).
   const sections = (
     <>
+      {/* Where: first, for a place the pet goes to (see `place` above). */}
+      {locationRole === 'place' && place
+        ? section(
+            t('shared.location'),
+            <LocationCard
+              places={[place]}
+              title={svc.name ?? undefined}
+              note={
+                svc.details?.venue === Venue.Either ? t('serviceDetail.atYourPlaceOrTheirs') : null
+              }
+              distanceKm={service?.distanceFromMyLocationKm ?? svc.distanceFromMyLocationKm}
+            />
+          )
+        : null}
+
       {/* About */}
       {(svc.description || svc.about) &&
         section(
@@ -575,10 +608,10 @@ export default function ServiceDetailScreen() {
             )}
             <View className="flex-1">
               <Text className={`font-semibold ${textColor}`}>{provider.name}</Text>
-              {address ? (
+              {basedAround ? (
                 <View className="mt-0.5 flex-row items-center">
                   <Ionicons name="location-outline" size={14} color="#6B7280" />
-                  <Text className={`${subtextColor} ml-1 flex-1 text-sm`}>{address}</Text>
+                  <Text className={`${subtextColor} ml-1 flex-1 text-sm`}>{basedAround}</Text>
                 </View>
               ) : null}
               {provider.yearsOfExperience != null ? (
@@ -745,7 +778,15 @@ export default function ServiceDetailScreen() {
   ) : (
     <>
       {phoneGallery}
-      <View className={`${gutter.px} py-5`}>{titleBlock}</View>
+      <View className={`${gutter.px} py-5`}>
+        {titleBlock}
+        {address ? (
+          <View className="mt-3 flex-row items-center">
+            <Ionicons name="location-outline" size={16} color="#6B7280" />
+            <Text className={`${subtextColor} ml-1 flex-1 text-sm`}>{address}</Text>
+          </View>
+        ) : null}
+      </View>
       {unavailable ? unavailableBox(`mb-4 ${gutter.mx}`) : null}
       {sections}
     </>

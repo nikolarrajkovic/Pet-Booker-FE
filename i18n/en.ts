@@ -3869,6 +3869,24 @@ const en = {
     empty: 'No payments match.',
     loadFailed: "Couldn't load payments.",
   },
+  placeMap: {
+    largerMap: 'View larger map',
+    directions: 'Directions',
+    around: 'Around {place}',
+    approximateArea: 'Approximate area',
+    areaHint: 'Approximate area. The exact address is shared once you book.',
+    distanceFromYou: '{distance} from you',
+    serviceHere: 'The service takes place here.',
+    comesToYou: 'They come to you',
+    basedAround: 'Based around {place}',
+    whereBased: 'Where they are based',
+    previewTitle: 'What customers see',
+    previewExact: 'Customers see this pin on your page and can ask for directions.',
+    previewArea:
+      'Customers see an approximate area, not your street, until they book. Add a business address, or this service’s own address, to show an exact pin.',
+    businessAddress: 'Business address',
+    accountAddress: 'Account address',
+  },
 };
 
 export default en;

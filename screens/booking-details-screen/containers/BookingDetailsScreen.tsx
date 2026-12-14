@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, View, ActivityIndicator, TouchableOpacity, Linking } from 'react-native';
+import { ScrollView, Text, View, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
@@ -43,7 +43,8 @@ import {
   getServiceProvider,
   resolveImageUrl,
 } from '../../../services/service-providers';
-import { addressWithDetails, mapsSearchUrl } from '../../../services/geocoding';
+import LocationCard from '../../../components/shared/LocationCard';
+import { exactPlace } from '../../../services/place-map';
 import { customerName, getUser } from '../../../services/users';
 import { petCareNotes, petFacts } from '../../../services/pets';
 import { formatShortDate } from '../../../i18n/dates';
@@ -781,38 +782,31 @@ export default function BookingDetailsScreen() {
             <Text className={`text-base font-bold ${textColor} mb-1`}>
               {t('bookingDetails.location')}
             </Text>
-            {serviceAddress ? (
-              <>
-                <Row
-                  icon="location-outline"
-                  label={t('bookingDetails.where')}
-                  value={addressWithDetails(serviceAddress, t)}
-                />
-                <TouchableOpacity
-                  accessibilityRole="link"
-                  onPress={() => Linking.openURL(mapsSearchUrl(serviceAddress)).catch(() => {})}
-                  className="flex-row items-center self-end py-2">
-                  <Ionicons name="map-outline" size={16} color={BRAND_GREEN} />
-                  <Text className="ml-1.5 text-sm font-semibold text-brand-600">
-                    {t('bookingDetails.openInMaps')}
-                  </Text>
-                </TouchableOpacity>
-              </>
-            ) : null}
-            {pickup ? (
-              <Row
-                icon="car-outline"
-                label={t('bookingDetails.pickup')}
-                value={addressWithDetails(pickup, t)}
-              />
-            ) : null}
-            {dropoff ? (
-              <Row
-                icon="home-outline"
-                label={t('bookingDetails.dropoff')}
-                value={addressWithDetails(dropoff, t)}
-              />
-            ) : null}
+            {/* After a booking both sides see the exact places: the service's, and the trips'. */}
+            <LocationCard
+              detailed
+              title={t('bookingDetails.location')}
+              places={[
+                serviceAddress
+                  ? {
+                      ...exactPlace('service', 'service', serviceAddress)!,
+                      label: t('bookingDetails.where'),
+                    }
+                  : null,
+                pickup
+                  ? {
+                      ...exactPlace('pickup', 'pickup', pickup)!,
+                      label: t('bookingDetails.pickup'),
+                    }
+                  : null,
+                dropoff
+                  ? {
+                      ...exactPlace('dropoff', 'dropoff', dropoff)!,
+                      label: t('bookingDetails.dropoff'),
+                    }
+                  : null,
+              ]}
+            />
           </View>
         )}
       </>

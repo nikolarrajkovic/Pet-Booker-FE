@@ -42,6 +42,14 @@ export type OsmMarker = MapPoint & {
   title?: string;
 };
 
+/** An approximate area: a shaded circle, for a place that is only known (or shown) roughly. */
+export type OsmCircle = {
+  id: string;
+  center: MapPoint;
+  radiusMeters: number;
+  color: string;
+};
+
 export type OsmLine = {
   id: string;
   coordinates: MapPoint[];
@@ -54,6 +62,7 @@ export type OsmLine = {
 export type OsmMapCommand =
   | { type: 'setMarkers'; markers: OsmMarker[] }
   | { type: 'setLines'; lines: OsmLine[] }
+  | { type: 'setCircles'; circles: OsmCircle[] }
   | { type: 'fitTo'; points: MapPoint[]; padding: number }
   | { type: 'setCenter'; point: MapPoint; zoom?: number; animate?: boolean }
   | { type: 'setDark'; dark: boolean };
@@ -70,6 +79,8 @@ export type OsmMapPageOptions = {
   center: MapPoint;
   zoom: number;
   isDarkMode?: boolean;
+  /** False for a map that only shows a place: no dragging or zooming. Default true. */
+  interactive?: boolean;
 };
 
 /** Parse a message from the page; anything that isn't one of its events is ignored. */
@@ -93,6 +104,7 @@ export function buildOsmMapPage(options: OsmMapPageOptions): string {
     center: [options.center.latitude, options.center.longitude],
     zoom: options.zoom,
     dark: !!options.isDarkMode,
+    interactive: options.interactive !== false,
     tileUrl: OSM_TILE_URL,
     maxZoom: OSM_MAX_ZOOM,
     attribution: OSM_ATTRIBUTION,
@@ -190,6 +202,7 @@ const PAGE_SCRIPT = `
   var map = null;
   var markers = {};
   var lines = {};
+  var circles = {};
 
   function setMarkers(list) {
     var seen = {};
@@ -234,6 +247,17 @@ const PAGE_SCRIPT = `
     });
   }
 
+  function setCircles(list) {
+    Object.keys(circles).forEach(function (id) { circles[id].remove(); delete circles[id]; });
+    (list || []).forEach(function (c) {
+      var color = safeColor(c.color, cfg.brand);
+      circles[c.id] = L.circle(latLngOf(c.center), {
+        radius: c.radiusMeters, color: color, weight: 2, opacity: 0.8,
+        fillColor: color, fillOpacity: 0.18, interactive: false,
+      }).addTo(map);
+    });
+  }
+
   function fitTo(points, padding) {
     if (!points || points.length === 0) return;
     if (points.length === 1) {
@@ -250,6 +274,7 @@ const PAGE_SCRIPT = `
     switch (command.type) {
       case 'setMarkers': setMarkers(command.markers); break;
       case 'setLines': setLines(command.lines); break;
+      case 'setCircles': setCircles(command.circles); break;
       case 'fitTo': fitTo(command.points, command.padding || 50); break;
       case 'setCenter':
         map.setView(latLngOf(command.point),
@@ -261,8 +286,11 @@ const PAGE_SCRIPT = `
   }
 
   function start() {
-    map = L.map('map', { zoomControl: false, attributionControl: true })
-      .setView(cfg.center, cfg.zoom);
+    var moves = cfg.interactive;
+    map = L.map('map', {
+      zoomControl: false, attributionControl: true, dragging: moves, touchZoom: moves,
+      scrollWheelZoom: moves, doubleClickZoom: moves, boxZoom: moves, keyboard: moves,
+    }).setView(cfg.center, cfg.zoom);
     map.attributionControl.setPrefix(false);
     L.tileLayer(cfg.tileUrl, { maxZoom: cfg.maxZoom, attribution: cfg.attribution }).addTo(map);
     map.on('click', function () { post({ type: 'mapPress' }); });

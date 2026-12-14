@@ -32,7 +32,9 @@ function createGoogleMap(maps: any, container: HTMLElement, opts: CreateWebMapOp
     center: opts.center,
     zoom: opts.zoom,
     disableDefaultUI: true,
-    zoomControl: true,
+    zoomControl: opts.interactive !== false,
+    gestureHandling: opts.interactive === false ? 'none' : 'auto',
+    keyboardShortcuts: opts.interactive !== false,
     // Google's default zoom position is bottom-right; keep the top-left placement.
     zoomControlOptions: { position: maps.ControlPosition.LEFT_TOP },
     clickableIcons: false,
@@ -104,6 +106,20 @@ function createGoogleMap(maps: any, container: HTMLElement, opts: CreateWebMapOp
       };
       native.set(handle, marker);
       return handle;
+    },
+    addArea({ center, radiusMeters, color }) {
+      const circle = new maps.Circle({
+        map,
+        center,
+        radius: radiusMeters,
+        strokeColor: color,
+        strokeOpacity: 0.8,
+        strokeWeight: 2,
+        fillColor: color,
+        fillOpacity: 0.18,
+        clickable: false,
+      });
+      return { remove: () => circle.setMap(null) };
     },
     addLine({ path, color, weight, opacity, dashed }) {
       const line = new maps.Polyline(

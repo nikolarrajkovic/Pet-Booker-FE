@@ -17,7 +17,14 @@ import { useToast } from '../../../context/ToastContext';
 import { useLocale } from '../../../context/LocaleContext';
 import { getErrorMessage } from '../../../services/http';
 import { formatFileSize, openDocument } from '../../../services/open-document';
-import { providerTypeValue, getServiceProvider } from '../../../services/service-providers';
+import {
+  providerTypeValue,
+  getServiceProvider,
+  providerAddress,
+  type ServiceProviderDto,
+} from '../../../services/service-providers';
+import LocationCard from '../../../components/shared/LocationCard';
+import { exactPlace } from '../../../services/place-map';
 import { providerToApplication } from '../providerToApplication';
 import type { PartnerApplication, ApplicationStatus, ApplicationImage } from '../components';
 import { useResponsive } from '../../../hooks/useResponsive';
@@ -75,13 +82,18 @@ export default function ApplicationReviewScreen() {
   const routeApplication: PartnerApplication | undefined = route.params?.application;
   const [application, setApplication] = useState<PartnerApplication | undefined>(routeApplication);
   const [isLoadingFull, setIsLoadingFull] = useState(!!routeApplication?.providerId);
+  // The record itself, for the address on a map (the application view model keeps it as text).
+  const [record, setRecord] = useState<ServiceProviderDto | null>(null);
   useEffect(() => {
     const id = routeApplication?.providerId;
     if (!id) return;
     let cancelled = false;
     getServiceProvider(id)
       .then((dto) => {
-        if (!cancelled) setApplication(providerToApplication(dto));
+        if (!cancelled) {
+          setApplication(providerToApplication(dto));
+          setRecord(dto);
+        }
       })
       .catch((e) => {
         if (!cancelled) showError(getErrorMessage(e, t('admin.applicationLoadFailed')));
@@ -367,6 +379,24 @@ export default function ApplicationReviewScreen() {
               textColor={textColor}
               subTextColor={subTextColor}
             />
+            {/* Where the applicant says they are, so a reviewer can see it is a real place. */}
+            {record && providerAddress(record) ? (
+              <View style={{ marginTop: 12 }}>
+                <LocationCard
+                  detailed
+                  height={180}
+                  title={application.applicantName}
+                  places={[
+                    {
+                      ...exactPlace('application', 'business', providerAddress(record))!,
+                      label: record.isAddressInherited
+                        ? t('placeMap.accountAddress')
+                        : t('placeMap.businessAddress'),
+                    },
+                  ]}
+                />
+              </View>
+            ) : null}
           </SectionCard>
 
           {/* ── Service Information ── */}

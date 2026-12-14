@@ -3854,6 +3854,24 @@ const sr: TranslationDict = {
     empty: 'Nijedno plaćanje se ne poklapa.',
     loadFailed: 'Plaćanja nisu učitana.',
   },
+  placeMap: {
+    largerMap: 'Veća mapa',
+    directions: 'Kako stići',
+    around: 'U blizini: {place}',
+    approximateArea: 'Približna oblast',
+    areaHint: 'Približna oblast. Tačna adresa se vidi posle rezervacije.',
+    distanceFromYou: '{distance} od vas',
+    serviceHere: 'Usluga se obavlja ovde.',
+    comesToYou: 'Dolaze kod vas',
+    basedAround: 'Nalaze se u blizini: {place}',
+    whereBased: 'Gde se nalaze',
+    previewTitle: 'Šta vide klijenti',
+    previewExact: 'Klijenti vide ovu tačku na vašoj stranici i mogu da otvore putanju do nje.',
+    previewArea:
+      'Klijenti do rezervacije vide približnu oblast, a ne vašu ulicu. Dodajte adresu firme ili adresu ove usluge da bi se videla tačna lokacija.',
+    businessAddress: 'Adresa firme',
+    accountAddress: 'Adresa naloga',
+  },
 };
 
 export default sr;

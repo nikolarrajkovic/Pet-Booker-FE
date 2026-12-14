@@ -14,6 +14,7 @@ import {
   osmMapCommandScript,
   parseOsmMapEvent,
   type MapPoint,
+  type OsmCircle,
   type OsmLine,
   type OsmMapCommand,
   type OsmMarker,
@@ -22,7 +23,7 @@ import { getApiBaseUrl } from '../../services/http';
 import { BRAND_GREEN, themeColors } from '../../hooks/useThemeColors';
 import { useLocale } from '../../context/LocaleContext';
 
-export type { OsmMarker, OsmLine, MapPoint };
+export type { OsmMarker, OsmLine, OsmCircle, MapPoint };
 
 export type OsmMapHandle = {
   /** Frame these points (one point: centre on it). */
@@ -37,7 +38,14 @@ export type OsmMapProps = {
   initialZoom: number;
   markers?: OsmMarker[];
   lines?: OsmLine[];
+  /** Approximate areas, drawn as shaded circles. */
+  circles?: OsmCircle[];
   isDarkMode?: boolean;
+  /**
+   * False for a map that only shows a place: it can't be dragged or zoomed, and touches go to
+   * whatever is under it (the page's scroll, a press on the card). Read once. Default true.
+   */
+  interactive?: boolean;
   onMarkerPress?: (id: string) => void;
   onMapPress?: () => void;
   /** After a pan or zoom settles, with the new centre. */
@@ -75,7 +83,9 @@ const OsmMap = forwardRef<OsmMapHandle, OsmMapProps>(function OsmMap(
     initialZoom,
     markers,
     lines,
+    circles,
     isDarkMode = false,
+    interactive = true,
     onMarkerPress,
     onMapPress,
     onMoveEnd,
@@ -92,7 +102,7 @@ const OsmMap = forwardRef<OsmMapHandle, OsmMapProps>(function OsmMap(
   const pending = useRef<OsmMapCommand[]>([]);
   // The page is built once; a new HTML string would reload the map from scratch.
   const [page] = useState(() => ({
-    html: buildOsmMapPage({ center: initialCenter, zoom: initialZoom, isDarkMode }),
+    html: buildOsmMapPage({ center: initialCenter, zoom: initialZoom, isDarkMode, interactive }),
     baseUrl: pageBaseUrl(),
   }));
   // The latest callbacks, so the message handler never runs a stale closure.
@@ -120,6 +130,9 @@ const OsmMap = forwardRef<OsmMapHandle, OsmMapProps>(function OsmMap(
   useEffect(() => {
     if (ready) send({ type: 'setLines', lines: lines ?? [] });
   }, [ready, lines]);
+  useEffect(() => {
+    if (ready) send({ type: 'setCircles', circles: circles ?? [] });
+  }, [ready, circles]);
   useEffect(() => {
     if (ready) send({ type: 'setDark', dark: isDarkMode });
   }, [ready, isDarkMode]);
@@ -167,6 +180,9 @@ const OsmMap = forwardRef<OsmMapHandle, OsmMapProps>(function OsmMap(
     <View style={[{ flex: 1, backgroundColor: hex.bg }, style]}>
       <WebView
         ref={webRef}
+        // A still map lets every touch through, so a page scrolls over it and a card can take the
+        // press; the page itself also refuses drags and zooms.
+        pointerEvents={interactive ? 'auto' : 'none'}
         source={{ html: page.html, baseUrl: page.baseUrl }}
         originWhitelist={['*']}
         onMessage={onMessage}

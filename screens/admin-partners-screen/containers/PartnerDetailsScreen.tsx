@@ -23,8 +23,11 @@ import { BookingSortBy, getBookingsPage, type BookingDto } from '../../../servic
 import { useResponsive } from '../../../hooks/useResponsive';
 import BackLink from '../../../components/shared/BackLink';
 import { useEscapeToClose } from '../../../hooks/useEscapeToClose';
+import LocationCard from '../../../components/shared/LocationCard';
+import { exactPlace } from '../../../services/place-map';
 import {
   getServiceProvider,
+  providerAddress,
   extractProviderDocuments,
   providerTypeValue,
   type ProviderDocuments,
@@ -554,6 +557,36 @@ export default function PartnerDetailsScreen() {
               actions={isWebLayout ? moderationButtons : undefined}
             />
           </View>
+
+          {/* ── Where the partner is: an admin sees the exact place, and which address it is. ── */}
+          {provider && providerAddress(provider) ? (
+            <View
+              style={{
+                marginHorizontal: gutter.value,
+                marginBottom: 16,
+                backgroundColor: cardBg,
+                borderRadius: 16,
+                borderWidth: 1,
+                borderColor,
+                padding: 16,
+              }}>
+              <Text style={{ color: textColor, fontSize: 15, fontWeight: '700', marginBottom: 10 }}>
+                {t('shared.location')}
+              </Text>
+              <LocationCard
+                detailed
+                title={partner.name}
+                places={[
+                  {
+                    ...exactPlace('partner', 'business', providerAddress(provider))!,
+                    label: provider.isAddressInherited
+                      ? t('placeMap.accountAddress')
+                      : t('placeMap.businessAddress'),
+                  },
+                ]}
+              />
+            </View>
+          ) : null}
 
           {/* ── Stats row ── */}
           <View

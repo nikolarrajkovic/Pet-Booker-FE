@@ -34,6 +34,11 @@ export interface WebMapMarker {
   remove(): void;
 }
 
+/** A shaded circle: an approximate area rather than a point. */
+export interface WebMapArea {
+  remove(): void;
+}
+
 export interface WebMapLine {
   setPath(path: LatLng[]): void;
   remove(): void;
@@ -55,6 +60,8 @@ export interface WebMap {
     opacity?: number;
     dashed?: boolean;
   }): WebMapLine;
+  /** An approximate area: a shaded circle `radiusMeters` across from `center`. */
+  addArea(opts: { center: LatLng; radiusMeters: number; color: string }): WebMapArea;
   /** A popup with arbitrary content, anchored on a marker. */
   openPopup(marker: WebMapMarker, content: HTMLElement): void;
   fitBounds(points: LatLng[], padding?: number): void;
@@ -73,6 +80,11 @@ export type CreateWebMapOptions = {
   zoom: number;
   language?: string;
   isDarkMode?: boolean;
+  /**
+   * False for a map that only shows a place (the location cards): it can't be dragged or zoomed,
+   * so it never takes the page's scroll or a click meant for the page. Default true.
+   */
+  interactive?: boolean;
   /**
    * Read only by the parked Google adapter (`web-map.google.ts`): classic (styleable) markers with
    * these declutter styles instead of a mapId with Advanced Markers. Leaflet ignores it.
@@ -156,10 +168,17 @@ function createLeafletMap(container: HTMLElement, opts: CreateWebMapOptions): We
   // own they paint over the screen's overlays drawn on top of the map — the address picker's
   // centre pin and "locate me" button, the live map's status chip.
   container.style.isolation = 'isolate';
-  const map = L.map(container, { zoomControl: true, attributionControl: true }).setView(
-    [opts.center.lat, opts.center.lng],
-    opts.zoom
-  );
+  const still = opts.interactive === false;
+  const map = L.map(container, {
+    zoomControl: !still,
+    attributionControl: true,
+    dragging: !still,
+    touchZoom: !still,
+    scrollWheelZoom: !still,
+    doubleClickZoom: !still,
+    boxZoom: !still,
+    keyboard: !still,
+  }).setView([opts.center.lat, opts.center.lng], opts.zoom);
   L.tileLayer(OSM_TILE_URL, { maxZoom: OSM_MAX_ZOOM, attribution: OSM_ATTRIBUTION }).addTo(map);
   if (opts.isDarkMode) {
     // OSM has no dark tiles; dim them so the map does not glare out of a dark screen.
@@ -190,6 +209,18 @@ function createLeafletMap(container: HTMLElement, opts: CreateWebMapOptions): We
       };
       leafletMarkers.set(handle, marker);
       return handle;
+    },
+    addArea({ center, radiusMeters, color }) {
+      const circle = L.circle([center.lat, center.lng], {
+        radius: radiusMeters,
+        color,
+        weight: 2,
+        opacity: 0.8,
+        fillColor: color,
+        fillOpacity: 0.18,
+        interactive: false,
+      }).addTo(map);
+      return { remove: () => circle.remove() };
     },
     addLine({ path, color, weight, opacity, dashed }) {
       const line = L.polyline(
