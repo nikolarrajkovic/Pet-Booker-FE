@@ -4,12 +4,13 @@ import { withProviders } from './test-utils';
 
 /**
  * The Admin Dashboard's adoption tile (backend docs/community/adoption-frontend.md §6.3.7): its
- * badge count is asked only while adoption is live and fails soft; the tile shows the badge.
+ * badge count is asked only while adoption shows in this build (a public build without a support
+ * address hides it) and fails soft; the tile shows the badge. The Reports badge is always asked.
  */
 
 let mockLive = false;
-jest.mock('../navigation/communityFeatures', () => ({
-  isCommunityLive: (area?: string) => (area ? mockLive && area === 'adoption' : mockLive),
+jest.mock('../navigation/communityAreas', () => ({
+  isCommunityAreaShown: (area: string) => mockLive && area === 'adoption',
 }));
 const mockCountReports = jest.fn(async (_status: number) => 4);
 jest.mock('../services/content-reports', () => ({
@@ -34,12 +35,12 @@ beforeEach(() => {
 });
 
 describe('loadAdoptionQueueCount', () => {
-  it('asks nothing while adoption is dark', async () => {
+  it('asks nothing while adoption is hidden in this build', async () => {
     expect(await loadAdoptionQueueCount()).toBeNull();
     expect(mockSummary).not.toHaveBeenCalled();
   });
 
-  it('counts the listings awaiting a decision once live', async () => {
+  it('counts the listings awaiting a decision', async () => {
     mockLive = true;
     expect(await loadAdoptionQueueCount()).toBe(3);
     mockSummary.mockResolvedValueOnce({ awaitingModeration: null });
@@ -54,13 +55,7 @@ describe('loadAdoptionQueueCount', () => {
 });
 
 describe('loadOpenReportCount', () => {
-  it('asks nothing while the Community is dark', async () => {
-    expect(await loadOpenReportCount()).toBeNull();
-    expect(mockCountReports).not.toHaveBeenCalled();
-  });
-
-  it('counts the open cases once an area is live, and fails soft', async () => {
-    mockLive = true;
+  it('counts the open cases in any build, and fails soft', async () => {
     expect(await loadOpenReportCount()).toBe(4);
     expect(mockCountReports).toHaveBeenCalledWith(0);
     mockCountReports.mockRejectedValueOnce(new Error('401'));

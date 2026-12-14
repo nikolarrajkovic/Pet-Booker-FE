@@ -413,12 +413,12 @@ Needs BE-M2 and a reportable kind (BE-5 for adoption, BE-F1 for the forum), Auth
 | 7i.5 | Resolve → Delete on a cruelty case                         | "Keep photos as evidence" ticked; the listing is taken down; held photos show under Show reports |
 | 7i.6 | Dismiss                                                    | A confirmation; the case moves to Dismissed; the content stays                                   |
 | 7i.7 | Two admins resolve the same case                           | The second sees "already decided" and the queue reloads                                          |
-| 7i.8 | Dashboard and sidebar, an area live / all dark             | The Reports tile with "{n} new" and the sidebar item / neither                                   |
+| 7i.8 | Dashboard and sidebar                                      | The Reports tile with "{n} new" and the sidebar item, in every build                             |
 | 7i.9 | 390 and 1440 px, both themes, sr and ru                    | Cards on the phone, rows on the web; the dialog fits and scrolls                                 |
 
 ## 7k. The forum (Community)
 
-Needs BE-F1 on the stack with `COMMUNITY_FORUM_WRITES` on (Docker has it), AuthApi restarted, two member logins, a business login and the admin. The forum is dark in the apps: open it by its address.
+Needs BE-F1 on the stack with `COMMUNITY_FORUM_WRITES` on (Docker has it), AuthApi restarted, two member logins, a business login and the admin. The forum is live since FE-C5 (2026-12-14). Rows 7k.18–7k.23 are the go-live's: run them at 360, 390, 820, 1280 and 1920 wide, in sr and ru as well as en, on the staging web, and 7k.23 with a public build.
 
 | #     | Step                                                                       | Expected                                                                                                       |
 | ----- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -439,6 +439,12 @@ Needs BE-F1 on the stack with `COMMUNITY_FORUM_WRITES` on (Docker has it), AuthA
 | 7k.15 | Admin hides it with "Spam", then with a full reason                        | Hide stays off under 10 characters; "Hidden. The author has been told."; A gets 65 with the reason             |
 | 7k.16 | Admin taps Show again, Pin, Lock                                           | Visible again; "Pinned to the top of the forum."; the list pins it; B's reply field says the topic is locked    |
 | 7k.17 | Admin removes a reply, then the topic, each with a reason                  | The reply goes; the topic page leaves for the list; A gets 65 for each; B, who reported, gets "Report reviewed" |
+| 7k.18 | Signed out: the phone tab bar / the web sidebar                            | Community; on the web a Community group with Adoption, Health records and Forum                                  |
+| 7k.19 | Community tab, a member with a topic that has new replies                  | A Forum card saying "1 topic with new replies" that opens My topics; a Start a topic quick action                |
+| 7k.20 | Forum's write switch off on the VM: Start a topic → Post                   | The API's refusal (`Community_Disabled`) under the form; nothing is posted                                       |
+| 7k.21 | With `COMMUNITY_FORUM_WRITES=true`: Start a topic → Post                   | The topic opens; it's on the list for everyone, guests included                                                  |
+| 7k.22 | As the admin, after the switch: the welcome topic, then pin it             | Pinned to the top of the list; one starter topic per category (foundations.md §8.2 P3 step 4)                    |
+| 7k.23 | A public build with no support address                                     | No Adoption and no Forum anywhere (tab, hub, sidebar, Settings' Blocked members); Health records stays           |
 
 ## 7d. The adoption agreement (Community)
 

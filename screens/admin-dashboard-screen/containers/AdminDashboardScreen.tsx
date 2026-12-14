@@ -10,7 +10,7 @@ import ScreenLayout from '../../../components/shared/ScreenLayout';
 import { getAdminOverviewStats, getAdminRevenueByServiceType } from '../../../services/stats';
 import { countServiceProviders, ApprovalStatus } from '../../../services/service-providers';
 import { countReviews } from '../../../services/reviews';
-import { isCommunityLive } from '../../../navigation/communityFeatures';
+import { isCommunityAreaShown } from '../../../navigation/communityAreas';
 import QuickActionTile from '../components/QuickActionTile';
 import { loadAdoptionQueueCount, loadOpenReportCount } from '../communityQueueCounts';
 import { formatMoney } from '../../../services/currency';
@@ -554,33 +554,27 @@ export default function AdminDashboardScreen() {
                   {t('admin.moderateReviews')}
                 </Text>
               </TouchableOpacity>
-              {isCommunityLive() ? (
-                <QuickActionTile
-                  icon="flag-outline"
-                  iconColor="#DC2626"
-                  iconBg="#FEE2E2"
-                  title={t('admin.reportsTitle')}
-                  subtitle={t('admin.reportsTile')}
-                  badge={
-                    metrics.openReports
-                      ? t('admin.nNew', { n: fmtCount(metrics.openReports) })
-                      : null
-                  }
-                  onPress={() => navigation.navigate('AdminContentReports')}
-                />
-              ) : null}
-              {isCommunityLive() ? (
-                <QuickActionTile
-                  icon="gift-outline"
-                  iconColor="#059669"
-                  iconBg="#ECFDF5"
-                  title={t('giving.adminTitle')}
-                  subtitle={t('giving.dashboardTile')}
-                  badge={null}
-                  onPress={() => navigation.navigate('AdminGiving')}
-                />
-              ) : null}
-              {isCommunityLive('adoption') ? (
+              <QuickActionTile
+                icon="flag-outline"
+                iconColor="#DC2626"
+                iconBg="#FEE2E2"
+                title={t('admin.reportsTitle')}
+                subtitle={t('admin.reportsTile')}
+                badge={
+                  metrics.openReports ? t('admin.nNew', { n: fmtCount(metrics.openReports) }) : null
+                }
+                onPress={() => navigation.navigate('AdminContentReports')}
+              />
+              <QuickActionTile
+                icon="gift-outline"
+                iconColor="#059669"
+                iconBg="#ECFDF5"
+                title={t('giving.adminTitle')}
+                subtitle={t('giving.dashboardTile')}
+                badge={null}
+                onPress={() => navigation.navigate('AdminGiving')}
+              />
+              {isCommunityAreaShown('adoption') ? (
                 <QuickActionTile
                   icon="heart-half-outline"
                   iconColor="#059669"

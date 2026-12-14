@@ -36,8 +36,8 @@ interface PetCardProps {
   onDelete: () => void;
   isDeleting?: boolean;
   /**
-   * The pet's health records, as a footer link. Passed only while the health area is live
-   * (`isCommunityLive('health')`); without it the card has no footer.
+   * The pet's health records, as a footer link (My Pets always passes it since FE-C5); without it
+   * the card has no footer.
    */
   healthLink?: { href?: string; onPress: (event?: GestureResponderEvent) => void };
 }

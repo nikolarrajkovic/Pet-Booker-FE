@@ -1,13 +1,14 @@
 /**
  * The navigation model with the Community section (backend docs/community/foundations.md §6.2–6.3,
- * §6.9): which items each account sees per live area, the phone's tab budget (B22), parent
- * selection for child screens, and a guest's press on an item that needs an account.
+ * §6.9): which items each account sees, the phone's tab budget (B22), parent selection for child
+ * screens, and a guest's press on an item that needs an account. Every area is live since FE-C5;
+ * what a build can still hide is adoption and the forum, in a public build without a support
+ * address (navigation/communityAreas.ts). `mockLiveAreas` is what this build shows of those two.
  */
 
 let mockLiveAreas: string[] = [];
-jest.mock('../navigation/communityFeatures', () => ({
-  isCommunityLive: (area?: string) =>
-    area ? mockLiveAreas.includes(area) : mockLiveAreas.length > 0,
+jest.mock('../navigation/communityAreas', () => ({
+  isCommunityAreaShown: (area: string) => area === 'health' || mockLiveAreas.includes(area),
 }));
 
 const mockNavigateFromOutside = jest.fn();
@@ -52,37 +53,28 @@ beforeEach(() => {
   takePendingDeepLink();
 });
 
-describe('while no Community area is live', () => {
+describe('a public build without a support address', () => {
   it.each([
-    ['user', user],
-    ['partner', partner],
-    ['admin', admin],
-    ['admin who is a partner', adminPartner],
-    ['business login', business],
-    ['guest', guest],
-  ])('a %s sees no Community tab, group or item', (_name, roles) => {
+    ['user', user, ['HealthRecords']],
+    ['partner', partner, ['HealthRecords']],
+    ['admin', admin, ['HealthRecords']],
+    ['guest', guest, ['HealthRecords']],
+    ['business login', business, []],
+  ])('a %s keeps Health records, without Adoption or the Forum', (_name, roles, expected) => {
     const visible = routes(visibleNavItems(roles));
-    expect(visible).not.toContain('Community');
     expect(visible).not.toContain('AdoptionList');
-    expect(visible).not.toContain('HealthRecords');
     expect(visible).not.toContain('Forum');
-    expect(communityGroup(roles)).toEqual([]);
+    expect(routes(communityGroup(roles))).toEqual(expected);
   });
 
-  it('keeps the phone bar exactly as it was', () => {
-    expect(routes(tabBarItems(user))).toEqual(['Home', 'Search', 'Profile']);
-    expect(routes(tabBarItems(adminPartner))).toEqual([
-      'Home',
-      'Search',
-      'PartnerHub',
-      'AdminDashboard',
-      'Profile',
-    ]);
-    expect(droppedTabItems(adminPartner)).toEqual([]);
+  it('keeps the Community tab for everyone but a business login', () => {
+    expect(routes(tabBarItems(user))).toEqual(['Home', 'Search', 'Community', 'Profile']);
+    expect(routes(tabBarItems(guest))).toEqual(['Home', 'Search', 'Community', 'Profile']);
+    expect(routes(tabBarItems(business))).not.toContain('Community');
   });
 });
 
-describe('with every area live (§6.3)', () => {
+describe('with adoption and the forum shown (§6.3)', () => {
   beforeEach(() => {
     mockLiveAreas = ALL;
   });
@@ -119,15 +111,14 @@ describe('with every area live (§6.3)', () => {
   });
 });
 
-describe('each area shows on its own', () => {
+describe('adoption and the forum hide on their own', () => {
   it.each([
-    ['adoption', 'AdoptionList'],
-    ['health', 'HealthRecords'],
-    ['forum', 'Forum'],
-  ])('only %s live shows the tab and only its item', (area, route) => {
+    ['adoption', ['AdoptionList', 'HealthRecords']],
+    ['forum', ['HealthRecords', 'Forum']],
+  ])('showing only %s lists its item beside Health records', (area, expected) => {
     mockLiveAreas = [area];
     expect(routes(primaryNavItems(user))).toContain('Community');
-    expect(routes(communityGroup(user))).toEqual([route]);
+    expect(routes(communityGroup(user))).toEqual(expected);
   });
 });
 
@@ -215,7 +206,7 @@ describe('adoption moderation for admins (FE-A4)', () => {
   const adminGroup = (roles: NavRoles) =>
     secondaryNavGroups(roles).find((g) => g.group === 'admin')?.items ?? [];
 
-  it('lists Adoption listings after Reviews only while adoption is live', () => {
+  it('lists Adoption listings after Reviews only while adoption shows', () => {
     expect(routes(adminGroup(admin))).not.toContain('AdminAdoptionListings');
 
     mockLiveAreas = ['adoption'];
@@ -229,9 +220,7 @@ describe('the reports queue for admins (FE-M2)', () => {
   const adminGroup = (roles: NavRoles) =>
     secondaryNavGroups(roles).find((g) => g.group === 'admin')?.items ?? [];
 
-  it('lists Reports once any Community area is live, admins only', () => {
-    expect(routes(adminGroup(admin))).not.toContain('AdminContentReports');
-    mockLiveAreas = ['forum'];
+  it('lists Reports in every build, admins only', () => {
     expect(routes(adminGroup(admin))).toContain('AdminContentReports');
     expect(routes(visibleNavItems(user))).not.toContain('AdminContentReports');
   });

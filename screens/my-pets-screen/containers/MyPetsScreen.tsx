@@ -12,7 +12,7 @@ import { toPetFormValues } from '../../add-pet-screen/petForm';
 import ActionPopup from '../../../components/shared/ActionPopup';
 import IllustratedEmptyState from '../../../components/shared/IllustratedEmptyState';
 import { usePageGutter } from '../../../hooks/usePageGutter';
-import { isCommunityLive } from '../../../navigation/communityFeatures';
+import { isCommunityAreaShown } from '../../../navigation/communityAreas';
 import { linkTo } from '../../../navigation/links';
 import { useResource } from '../../../hooks/useResource';
 import { AdoptionListingView, getAdoptionListingsPage } from '../../../services/adoption-listings';
@@ -59,9 +59,9 @@ export default function MyPetsScreen() {
   const [pendingDeletePet, setPendingDeletePet] = useState<PetResponse | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  // While adoption is live, deleting a pet with an open listing doesn't close the listing: the
-  // confirm says so. Read when the confirm opens; a failure just leaves the sentence out.
-  const adoptionLive = isCommunityLive('adoption');
+  // Deleting a pet with an open listing doesn't close the listing: the confirm says so. Read when
+  // the confirm opens; a failure just leaves the sentence out.
+  const adoptionLive = isCommunityAreaShown('adoption');
   const openListings = useResource(
     ['adoption-listings', 'mine-open', currentUser?.id ?? 0],
     () =>
@@ -185,11 +185,7 @@ export default function MyPetsScreen() {
               }
               onDelete={() => handleDelete(pet)}
               isDeleting={deletingId === pet.id}
-              healthLink={
-                isCommunityLive('health')
-                  ? linkTo(navigation, 'PetHealth', { petId: Number(pet.id) })
-                  : undefined
-              }
+              healthLink={linkTo(navigation, 'PetHealth', { petId: Number(pet.id) })}
             />
           ))
         )}
@@ -198,11 +194,10 @@ export default function MyPetsScreen() {
       <ActionPopup
         visible={!!pendingDeletePet}
         mode="error"
-        // While health records are live, deleting a pet also deletes its records: say so. A dark
-        // build never mentions a feature nobody can see.
+        // Deleting a pet also deletes its health records: say so.
         text={[
           t('pets.deleteConfirm', { name: pendingDeletePet?.name ?? t('pets.thisPet') }),
-          isCommunityLive('health') ? t('pets.deleteHealthNote') : null,
+          t('pets.deleteHealthNote'),
           listedPet
             ? t('adoption.petHasOpenListing', {
                 name: pendingDeletePet?.name ?? t('pets.thisPet'),

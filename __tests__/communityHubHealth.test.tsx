@@ -6,8 +6,9 @@ import { PetHealthDueState } from '../services/pet-health-records';
 
 /** The Community hub's health card says what is due next (backend docs/community/foundations.md §6.4). */
 
-jest.mock('../navigation/communityFeatures', () => ({
-  isCommunityLive: (area?: string) => area === undefined || area === 'health',
+// A public build without a support address: adoption and the forum hide, health shows.
+jest.mock('../navigation/communityAreas', () => ({
+  isCommunityAreaShown: () => false,
 }));
 
 let mockProviderProfile = false;
@@ -88,7 +89,7 @@ describeBothLayouts('the hub health card', ({ renderScreen }) => {
   });
 });
 
-describeBothLayouts('the hub with health the only live area', ({ renderScreen }) => {
+describeBothLayouts('the hub with health the only area shown', ({ renderScreen }) => {
   it('tells a business login nothing is available yet, rather than showing an empty page', async () => {
     mockProviderProfile = true;
     renderScreen(<CommunityScreen />);
