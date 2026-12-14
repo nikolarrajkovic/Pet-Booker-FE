@@ -3002,8 +3002,7 @@ const sr: TranslationDict = {
     stayEndNote: 'Napomena autora oglasa ({lister}): {note}',
     stayCarerCannotContinue:
       'Poruka od {date}: {carer} više ne može da drži životinju ({name}). Dogovorite povratak, pa završite smeštaj.',
-    stayCarerCouldNot:
-      'Poruka od {date}: {carer} više ne može da drži životinju ({name}).',
+    stayCarerCouldNot: 'Poruka od {date}: {carer} više ne može da drži životinju ({name}).',
     stayYouCannotContinue:
       '{date} ste javili korisniku {lister} da ne možete da nastavite. {lister} dogovara povratak i završava smeštaj.',
     stayNoContact:

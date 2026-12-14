@@ -3009,8 +3009,7 @@ const ru: TranslationDict = {
     stayEndNote: 'Комментарий автора объявления ({lister}): {note}',
     stayCarerCannotContinue:
       'Сообщение от {date}: {carer} больше не может держать «{name}». Договоритесь о возвращении, затем завершите передержку.',
-    stayCarerCouldNot:
-      'Сообщение от {date}: {carer} больше не может держать «{name}».',
+    stayCarerCouldNot: 'Сообщение от {date}: {carer} больше не может держать «{name}».',
     stayYouCannotContinue:
       '{date} вы сообщили {lister}, что не можете продолжать. {lister} договаривается о возвращении и завершает передержку.',
     stayNoContact:
