@@ -9,6 +9,7 @@ import type { AdoptionRequestDto } from '../../../services/adoption-requests';
  * A request's questionnaire as a labelled list (backend `docs/community/adoption-frontend.md`
  * §6.3.6): the requester's city and home, the yes/no answers, experience and hours alone, the
  * confirmations, and for the lister how many animals the requester adopted here in the last year.
+ * An offer of a temporary home starts with for how long the requester can take the animal (FE-FO2).
  * Free text is shown as written. The caller renders it only while the answers are readable.
  */
 export default function RequestAnswers({ request }: { request: AdoptionRequestDto }) {
@@ -18,6 +19,17 @@ export default function RequestAnswers({ request }: { request: AdoptionRequestDt
     value == null ? null : value ? t('adoption.triYes') : t('adoption.triNo');
 
   const rows: { label: TranslationKey; value: string | null }[] = [
+    {
+      label: 'adoption.answerFosterWeeks',
+      value:
+        request.fosterWeeksOffered == null
+          ? null
+          : tPlural(request.fosterWeeksOffered, {
+              one: 'adoption.fosterAboutWeeksOne',
+              few: 'adoption.fosterAboutWeeksFew',
+              many: 'adoption.fosterAboutWeeks',
+            }),
+    },
     { label: 'adoption.answerCity', value: request.city },
     {
       label: 'adoption.housingType',

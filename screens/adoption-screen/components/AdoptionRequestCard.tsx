@@ -16,6 +16,7 @@ import {
   type AdoptionRequestDto,
 } from '../../../services/adoption-requests';
 import { requestBadge } from '../adoptionFormat';
+import { isFosterRequest, requestStatusLabel } from '../fosterStay';
 import { canOpenListing } from '../requestActions';
 import type { useRequestActions } from '../useRequestActions';
 import BadgePill from './BadgePill';
@@ -51,7 +52,8 @@ export default function AdoptionRequestCard({
   contentActions = [],
 }: Props) {
   const navigation = useNavigation<any>();
-  const { t, tEnum } = useLocale();
+  const locale = useLocale();
+  const { t } = locale;
   const { textColor, subtextColor, cardBg, borderColor } = useThemeColors();
   const card = request.adoptionListing;
   const withheld = request.closedByModerator || request.answersWithheld;
@@ -101,8 +103,8 @@ export default function AdoptionRequestCard({
 
       <View className="flex-row flex-wrap" style={{ gap: 6 }}>
         <BadgePill
-          tone={requestBadge(request.status)}
-          label={tEnum('adoptionRequestStatus', request.status, '')}
+          tone={request.stay?.inProgress ? 'green' : requestBadge(request.status)}
+          label={requestStatusLabel(locale, request)}
         />
       </View>
 
@@ -120,9 +122,11 @@ export default function AdoptionRequestCard({
 
       <Button
         text={
-          role === 'requester' && request.status === AdoptionRequestStatus.Accepted
-            ? t('adoption.beforeHandover')
-            : t('adoption.viewRequest')
+          request.stay?.inProgress
+            ? t('adoption.openTheStay')
+            : role === 'requester' && request.status === AdoptionRequestStatus.Accepted
+              ? t(isFosterRequest(request) ? 'adoption.beforeMoveIn' : 'adoption.beforeHandover')
+              : t(isFosterRequest(request) ? 'adoption.viewOffer' : 'adoption.viewRequest')
         }
         variant="ghost"
         {...linkTo(navigation, 'AdoptionRequestDetail', { requestId: request.id, request })}

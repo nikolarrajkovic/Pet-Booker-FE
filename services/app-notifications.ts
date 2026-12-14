@@ -199,6 +199,18 @@ export const NotificationType = {
    */
   AdoptionListingExpiring: 69,
   /**
+   * Fostering (FE-FO2): something changed in a stay, told to the other side: the lister extended
+   * or ended it, the carer can't continue, or one side's account closed. The server words it by
+   * what changed. Its payload carries `adoptionListingId` and `adoptionRequestId`.
+   */
+  FosterStayChanged: 72,
+  /**
+   * A stay ends within a week, then (while the animal is still with the carer) every 14 days once
+   * the date has passed; to both sides, in-app and push, never e-mailed. Its payload carries
+   * `adoptionListingId` and `adoptionRequestId`.
+   */
+  FosterEndingSoon: 73,
+  /**
    * Reports have waited past the moderation deadline (BE-M2, README D28): to every admin, once per
    * report, by push and e-mail. Its data carries the count. Opens the reports queue.
    */

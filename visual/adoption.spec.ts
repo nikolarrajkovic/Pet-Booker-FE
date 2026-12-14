@@ -499,6 +499,131 @@ test.describe('fostering', () => {
   });
 });
 
+/**
+ * Fostering's request half (FE-FO2, `fostering.md` §5.2): the offer of a temporary home, the
+ * Fostering tab of My adoptions, and a stay's page as its lister and as its carer.
+ */
+const fosterCard = (over: Record<string, unknown> = {}) => ({
+  ...card,
+  id: 21,
+  title: 'Maza needs a temporary home',
+  name: 'Maza',
+  species: 2,
+  breed: null,
+  status: 4,
+  reservedAt: null,
+  purpose: 1,
+  fosterWeeks: 8,
+  ...over,
+});
+const fosterStay = (over: Record<string, unknown> = {}) => ({
+  startedOn: '2026-10-17',
+  until: '2026-12-12',
+  endedAt: null,
+  outcome: null,
+  endNote: null,
+  carerCannotContinueAt: null,
+  carerCannotContinueReason: null,
+  inProgress: true,
+  ...over,
+});
+/** Maza is with Marko J.; the viewer (Test U.) listed her. */
+const stayRequest = (over: Record<string, unknown> = {}) =>
+  request({
+    id: 71,
+    adoptionListingId: 21,
+    adoptionListing: fosterCard({ listedBy: member(1, 'Test U.') }),
+    status: 5,
+    isMine: false,
+    isForMyListing: true,
+    fosterWeeksOffered: 8,
+    message:
+      'I work from home in a quiet flat with no other pets, so Maza would have calm company all day.',
+    closedAt: '2026-10-17T10:00:00Z',
+    stay: fosterStay(),
+    ...over,
+  });
+const FOSTER_SUMMARY = { ...SUMMARY, fosteringNow: 1, fosteredOut: 1, staysEndingSoon: 1 };
+
+test.describe('fostering, the stay', () => {
+  test('offer of a temporary home', async ({ page: p }, info) => {
+    await shoot(p, 'foster-offer', info.project.name, '/community/adoption/21/request', {
+      '/api/adoption-listings/21': fosterListing(),
+      '/api/users/1': PROFILE,
+    });
+  });
+
+  test('my adoptions, fostering', async ({ page: p }, info) => {
+    await shoot(
+      p,
+      'my-adoptions-fostering',
+      info.project.name,
+      '/community/adoption/mine?tab=fostering',
+      {
+        '/api/adoption-listings/summary': FOSTER_SUMMARY,
+        '/api/adoption-requests': page([
+          stayRequest(),
+          stayRequest({
+            id: 72,
+            adoptionListingId: 22,
+            adoptionListing: fosterCard({
+              id: 22,
+              title: 'Čupko needs a place for a few weeks',
+              name: 'Čupko',
+              species: 1,
+              sex: 1,
+              city: 'Belgrade',
+              listedBy: MARKO,
+              fosterWeeks: 3,
+            }),
+            requester: member(1, 'Test U.'),
+            isMine: true,
+            isForMyListing: false,
+            stay: fosterStay({
+              startedOn: '2026-11-10',
+              until: '2026-12-01',
+              carerCannotContinueAt: '2026-12-02T10:00:00Z',
+              carerCannotContinueReason: 'We are moving at the end of the month.',
+            }),
+          }),
+        ]),
+      }
+    );
+  });
+
+  test('a stay, as its lister', async ({ page: p }, info) => {
+    await shoot(p, 'foster-stay-lister', info.project.name, '/community/adoption/requests/71', {
+      '/api/adoption-requests/71': stayRequest({
+        stay: fosterStay({
+          carerCannotContinueAt: '2026-12-06T10:00:00Z',
+          carerCannotContinueReason: 'My landlord has asked us not to keep a cat after all.',
+        }),
+      }),
+      '/api/adoption-listings/21': fosterListing({
+        isMine: true,
+        status: 4,
+        acceptsRequests: false,
+        stayUntil: '2026-12-12',
+        openRequestCount: 0,
+        pendingRequestCount: 0,
+        lastConfirmedAt: '2026-12-01T10:00:00Z',
+      }),
+    });
+  });
+
+  test('a stay, as its carer', async ({ page: p }, info) => {
+    await shoot(p, 'foster-stay-carer', info.project.name, '/community/adoption/requests/71', {
+      '/api/adoption-requests/71': stayRequest({
+        adoptionListing: fosterCard({ listedBy: ANA }),
+        requester: member(1, 'Test U.'),
+        isMine: true,
+        isForMyListing: false,
+      }),
+      '/api/adoption-listings/21': fosterListing({ status: 4, acceptsRequests: false }),
+    });
+  });
+});
+
 /** 360 px, the narrowest phone the design is checked at (mobile project only). */
 test.describe('adoption at 360 px', () => {
   test.use({ viewport: { width: 360, height: 640 } });

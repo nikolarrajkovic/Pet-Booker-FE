@@ -18,6 +18,8 @@ export type RequestFormValues = {
   otherPetsDetails: string;
   experience: string;
   hoursAlone: string;
+  /** A foster listing's offer: for how many weeks, as typed. */
+  fosterWeeks: string;
   contact: ContactChoice;
   confirmsAdult: boolean;
   acceptsAgreement: boolean;
@@ -35,6 +37,7 @@ export const EMPTY_REQUEST_FORM: RequestFormValues = {
   otherPetsDetails: '',
   experience: '',
   hoursAlone: '',
+  fosterWeeks: '',
   contact: EMPTY_CONTACT,
   confirmsAdult: false,
   acceptsAgreement: false,
@@ -53,16 +56,32 @@ export function parseHours(text: string): number {
   return /^\d{1,2}$/.test(value) ? Number(value) : Number.NaN;
 }
 
+/** "6" → 6; anything else → NaN (the validator says so before this is sent). */
+export function parseWeeks(text: string): number {
+  const value = text.trim();
+  return /^\d{1,2}$/.test(value) ? Number(value) : Number.NaN;
+}
+
+/** How the form is shown: the agreement's consent, the member's own contacts, the purpose. */
+export type RequestFormOptions = {
+  consentShown: boolean;
+  user: ContactUser;
+  /** An offer of a temporary home (fostering): the weeks question, and no agreement consent. */
+  foster?: boolean;
+};
+
 /**
  * The values → `POST /api/adoption-requests`. Text is trimmed and an empty optional text goes as
  * null; the landlord's answer only while renting, the other pets' details only with other pets;
- * `acceptsAgreement` only while the consent box is shown.
+ * `acceptsAgreement` only while the consent box is shown (never on a foster offer, where no
+ * agreement exists); the weeks only on a foster offer.
  */
 export function toRequestWrite(
   values: RequestFormValues,
   listingId: number,
-  options: { consentShown: boolean; user: ContactUser }
+  options: RequestFormOptions
 ): CreateAdoptionRequestWrite {
+  const foster = options.foster === true;
   const renting = values.isRenting === true;
   const otherPets = values.hasOtherPets === true;
   return {
@@ -78,8 +97,9 @@ export function toRequestWrite(
     otherPetsDetails: otherPets ? values.otherPetsDetails.trim() || null : null,
     experience: values.experience.trim() || null,
     hoursAlonePerDay: parseHours(values.hoursAlone),
+    fosterWeeksOffered: foster ? parseWeeks(values.fosterWeeks) : null,
     requesterContact: contactValue(values.contact, options.user),
     confirmsAdult: values.confirmsAdult,
-    acceptsAgreement: options.consentShown ? values.acceptsAgreement : false,
+    acceptsAgreement: !foster && options.consentShown ? values.acceptsAgreement : false,
   };
 }

@@ -83,6 +83,8 @@ export const requestFixture = (over: Partial<AdoptionRequestDto> = {}): Adoption
     takenDown: false,
     reservedAt: null,
     listedBy: { id: 3, displayName: 'Ana P.', avatarUrl: null },
+    purpose: 0,
+    fosterWeeks: null,
   },
   requester: { id: 9, displayName: 'Marko J.', avatarUrl: null },
   message: 'We have a big fenced yard and a lot of time for walks every day.',
@@ -96,6 +98,7 @@ export const requestFixture = (over: Partial<AdoptionRequestDto> = {}): Adoption
   otherPetsDetails: null,
   experience: 'Two dogs before.',
   hoursAlonePerDay: 3,
+  fosterWeeksOffered: null,
   requesterContact: null,
   confirmsAdult: true,
   acceptsAgreement: false,
@@ -112,5 +115,6 @@ export const requestFixture = (over: Partial<AdoptionRequestDto> = {}): Adoption
   requesterAdoptionsLastYear: 0,
   closedByModerator: false,
   answersWithheld: false,
+  stay: null,
   ...over,
 });

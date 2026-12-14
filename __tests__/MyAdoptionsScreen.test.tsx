@@ -103,6 +103,9 @@ jest.mock('../services/adoption-listings', () => ({
     sentOpenTowardCap: 1,
     maxOpenListings: 5,
     maxOpenRequests: 5,
+    fosteringNow: 1,
+    fosteredOut: 3,
+    staysEndingSoon: 1,
   }),
 }));
 jest.mock('../services/adoption-requests', () => ({
@@ -359,5 +362,74 @@ describeBothLayouts('MyAdoptionsScreen', ({ renderScreen }) => {
     fireEvent.press(screen.getByText('Block Marko J.'));
     await waitFor(() => expect(mockBlock).toHaveBeenCalled());
     await waitFor(() => expect(mockRequestQueries.length).toBeGreaterThan(before));
+  });
+});
+
+describeBothLayouts('MyAdoptionsScreen: Fostering', ({ renderScreen }) => {
+  const inDays = (n: number) => {
+    const d = new Date(Date.now() + n * 86_400_000);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+  const stayRequest = (over: Partial<AdoptionRequestDto> = {}): AdoptionRequestDto => {
+    const base = requestFixture({
+      status: AdoptionRequestStatus.Completed,
+      stay: {
+        startedOn: inDays(-30),
+        until: inDays(5),
+        endedAt: null,
+        outcome: null,
+        endNote: null,
+        carerCannotContinueAt: null,
+        carerCannotContinueReason: null,
+        inProgress: true,
+      },
+    });
+    return {
+      ...base,
+      adoptionListing: { ...base.adoptionListing, purpose: 1, fosterWeeks: 6, status: 4 },
+      ...over,
+    };
+  };
+
+  it('lists the stays in progress, soonest end first, with no Open or Closed', async () => {
+    mockParams = { tab: 'fostering' };
+    mockRequests = [stayRequest()];
+    renderScreen(<MyAdoptionsScreen />);
+
+    expect(await screen.findByTestId('foster-stay-card-70')).toBeTruthy();
+    expect(mockRequestQueries.at(-1)).toMatchObject({ view: 3 });
+    expect(mockRequestQueries.at(-1).isOpen).toBeUndefined();
+    expect(screen.queryByText('Open')).toBeNull();
+    expect(screen.getByText('Carer: Marko J.')).toBeTruthy();
+    expect(screen.getByText('Ends in 5 days')).toBeTruthy();
+    expect(screen.getByText('Open the stay')).toBeTruthy();
+    // The tab counts the member's stays on both sides (1 as carer + 3 as lister).
+    await waitFor(() => expect(screen.getByText('4')).toBeTruthy());
+  });
+
+  it('says when a stay’s end has passed and when the carer can’t continue', async () => {
+    mockParams = { tab: 'fostering' };
+    const base = stayRequest();
+    mockRequests = [
+      stayRequest({
+        isMine: true,
+        isForMyListing: false,
+        stay: { ...base.stay!, until: inDays(-3), carerCannotContinueAt: '2026-12-10T10:00:00Z' },
+      }),
+    ];
+    renderScreen(<MyAdoptionsScreen />);
+
+    expect(await screen.findByText(/Was due to end on/)).toBeTruthy();
+    expect(screen.getByText('Lister: Ana P.')).toBeTruthy();
+    expect(screen.getByText("You can't continue")).toBeTruthy();
+  });
+
+  it('points to the animals that need a temporary home when there is no stay', async () => {
+    mockParams = { tab: 'fostering' };
+    mockRequests = [];
+    renderScreen(<MyAdoptionsScreen />);
+
+    fireEvent.press(await screen.findByText('Animals that need a temporary home'));
+    expect(mockNavigate).toHaveBeenCalledWith('AdoptionList', { purpose: 'foster' });
   });
 });

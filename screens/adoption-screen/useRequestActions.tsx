@@ -16,6 +16,7 @@ import {
 } from '../../services/adoption-requests';
 import AcceptRequestDialog from './components/AcceptRequestDialog';
 import OptionalReasonDialog from './components/OptionalReasonDialog';
+import { isFosterRequest } from './fosterStay';
 import { animalName } from './requestActions';
 
 type Options = {
@@ -28,7 +29,8 @@ type Options = {
 /**
  * Accept, decline, release, withdraw and "Mark as adopted" for one request at a time, with their
  * dialogs and confirms (backend `docs/community/adoption-frontend.md` §4.2), shared by the request
- * cards of My adoptions and the request page. Render `dialogs` once.
+ * cards of My adoptions and the request page. On an offer of a temporary home the words follow
+ * (FE-FO2): "Mark as moved in" starts the stay. Render `dialogs` once.
  */
 export function useRequestActions({ onDone, onStale }: Options) {
   const { t } = useLocale();
@@ -90,8 +92,11 @@ export function useRequestActions({ onDone, onStale }: Options) {
 
   const withdraw = (request: AdoptionRequestDto) =>
     showAlert(
-      t('adoption.withdrawRequestTitle'),
-      t('adoption.withdrawRequestMsg', names(request)),
+      t(isFosterRequest(request) ? 'adoption.withdrawOfferTitle' : 'adoption.withdrawRequestTitle'),
+      t(
+        isFosterRequest(request) ? 'adoption.withdrawOfferMsg' : 'adoption.withdrawRequestMsg',
+        names(request)
+      ),
       [
         { text: t('common.cancel'), style: 'cancel' },
         {
@@ -107,30 +112,46 @@ export function useRequestActions({ onDone, onStale }: Options) {
       ]
     );
 
-  const complete = (request: AdoptionRequestDto) =>
-    showAlert(t('adoption.markAdoptedTitle'), t('adoption.markAdoptedMsg', names(request)), [
-      { text: t('common.cancel'), style: 'cancel' },
-      {
-        text: t('adoption.markAdopted'),
-        onPress: () =>
-          void run(
-            request,
-            () => completeAdoptionRequest(request.id),
-            t('adoption.completedToast')
-          ),
-      },
-    ]);
+  const complete = (request: AdoptionRequestDto) => {
+    const foster = isFosterRequest(request);
+    showAlert(
+      t(foster ? 'adoption.markMovedInTitle' : 'adoption.markAdoptedTitle'),
+      t(foster ? 'adoption.markMovedInMsg' : 'adoption.markAdoptedMsg', names(request)),
+      [
+        { text: t('common.cancel'), style: 'cancel' },
+        {
+          text: t(foster ? 'adoption.markMovedIn' : 'adoption.markAdopted'),
+          onPress: () =>
+            void run(
+              request,
+              () => completeAdoptionRequest(request.id),
+              t(foster ? 'adoption.movedInToast' : 'adoption.completedToast')
+            ),
+        },
+      ]
+    );
+  };
 
   const reasonCopy = reasonFor
     ? reasonFor.kind === 'decline'
       ? {
-          title: t('adoption.declineTitle', names(reasonFor.request)),
+          title: t(
+            isFosterRequest(reasonFor.request)
+              ? 'adoption.declineOfferTitle'
+              : 'adoption.declineTitle',
+            names(reasonFor.request)
+          ),
           subtitle: t('adoption.declineSubtitle', names(reasonFor.request)),
           confirmLabel: t('adoption.decline'),
         }
       : {
           title: t('adoption.releaseTitle', names(reasonFor.request)),
-          subtitle: t('adoption.releaseSubtitle', names(reasonFor.request)),
+          subtitle: t(
+            isFosterRequest(reasonFor.request)
+              ? 'adoption.releaseSubtitleFoster'
+              : 'adoption.releaseSubtitle',
+            names(reasonFor.request)
+          ),
           confirmLabel: t('adoption.release'),
         }
     : null;

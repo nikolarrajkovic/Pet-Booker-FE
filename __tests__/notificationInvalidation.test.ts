@@ -52,6 +52,8 @@ describe('resourcesForNotification', () => {
       ['AdoptionRequestStale', ['adoption-requests']],
       ['AdoptionHandoverReminder', ['adoption-requests']],
       ['AdoptionListingExpiring', ['adoption-listings']],
+      ['FosterStayChanged', ['adoption-requests', 'adoption-listings']],
+      ['FosterEndingSoon', ['adoption-requests', 'adoption-listings']],
     ];
     for (const [name, resources] of cases) {
       for (const type of [NotificationType[name], name]) {

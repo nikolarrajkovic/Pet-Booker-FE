@@ -149,6 +149,7 @@ describe('toRequestWrite', () => {
       otherPetsDetails: null,
       experience: null,
       hoursAlonePerDay: 4,
+      fosterWeeksOffered: null,
       requesterContact: '+381 64 123 4567',
       confirmsAdult: true,
       acceptsAgreement: false,

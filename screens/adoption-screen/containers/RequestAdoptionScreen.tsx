@@ -34,11 +34,16 @@ import {
   AdoptionYardType,
   createAdoptionRequest,
 } from '../../../services/adoption-requests';
-import { isUnder18, listingFacts, requestCtaOf } from '../adoptionFormat';
+import { isFosterListing, isUnder18, listingFacts, requestCtaOf } from '../adoptionFormat';
 import { needsGuidelines, serverFieldErrors } from '../adoptionErrors';
 import ContactChoiceChips from '../components/ContactChoiceChips';
 import RequestListingSummary, { toListingCard } from '../components/RequestListingSummary';
-import { requestFormFromUser, toRequestWrite, type RequestFormValues } from '../requestForm';
+import {
+  requestFormFromUser,
+  toRequestWrite,
+  type RequestFormOptions,
+  type RequestFormValues,
+} from '../requestForm';
 import {
   REQUEST_CITY_MAX,
   REQUEST_CONTACT_MAX,
@@ -55,6 +60,10 @@ import {
  * home, the contact to share if the giver accepts (nothing preselected), the 18+ box and, while
  * the agreement is published, the consent to sign it. Opened only through the listing's call to
  * action, and gated by the same rules, so a URL typed by hand meets the same answer.
+ *
+ * On a foster listing it is the offer of a temporary home (`fostering.md` §5.2, FE-FO2): the same
+ * questions plus for how many weeks, and no agreement consent (no fostering agreement exists); in
+ * its place, the reminder to write down together what the two agree.
  */
 export default function RequestAdoptionScreen() {
   const route = useRoute<any>();
@@ -86,6 +95,7 @@ export default function RequestAdoptionScreen() {
   });
   const listing = listingRes.data === undefined ? headStart : (listingRes.data ?? undefined);
   const name = listing ? (listing.name ?? listing.title) : '';
+  const foster = !!listing && isFosterListing(listing);
   const back = () => leaveTo('AdoptionListingDetail', { listingId });
 
   let body: React.ReactNode = null;
@@ -132,7 +142,7 @@ export default function RequestAdoptionScreen() {
       body = (
         <MessageState
           icon="mail-open-outline"
-          message={t('adoption.alreadyRequested', { name })}
+          message={t(foster ? 'adoption.alreadyOffered' : 'adoption.alreadyRequested', { name })}
           action={{
             label: t('adoption.viewMyRequest'),
             onPress: () =>
@@ -160,7 +170,11 @@ export default function RequestAdoptionScreen() {
       headerVariant="standard"
       showBackButton
       onBackPress={back}
-      headerTitle={listing ? t('adoption.requestTitle', { name }) : t('adoption.requestPageTitle')}
+      headerTitle={
+        listing
+          ? t(foster ? 'adoption.offerTitle' : 'adoption.requestTitle', { name })
+          : t('adoption.requestPageTitle')
+      }
       headerSubtitle={listing?.city}>
       {body ??
         (listing ? (
@@ -181,6 +195,13 @@ export default function RequestAdoptionScreen() {
   );
 }
 
+/** The adoption texts that say "the giver", and their foster versions that say "the lister". */
+const FOSTER_ERROR_KEYS: Partial<Record<TranslationKey, TranslationKey>> = {
+  'adoption.errContactChoose': 'adoption.errContactChooseFoster',
+  'adoption.errContactFormat': 'adoption.errContactFormatFoster',
+  'adoption.errOtherPetsDetails': 'adoption.errOtherPetsDetailsFoster',
+};
+
 type FormProps = {
   listing: AdoptionListingDto;
   user: UserDto | null;
@@ -191,7 +212,7 @@ type FormProps = {
 
 function RequestForm({ listing, user, today, onSent, onRuleChanged }: FormProps) {
   const locale = useLocale();
-  const { t, tEnum } = locale;
+  const { t, tEnum, tPlural } = locale;
   const { showError, showSuccess } = useToast();
   const { hex, inputBg, inputText, borderColor, placeholderColor } = useThemeColors();
   const gutter = usePageGutter();
@@ -212,13 +233,18 @@ function RequestForm({ listing, user, today, onSent, onRuleChanged }: FormProps)
 
   const name = listing.name ?? listing.title;
   const giver = listing.listedBy?.displayName ?? t('community.deletedMember');
+  const foster = isFosterListing(listing);
   const consentShown = isAgreementConsentRequired(agreement.data);
-  const allErrors = validateRequest(values, { consentShown, user });
+  const options: RequestFormOptions = { consentShown, user, foster };
+  const allErrors = validateRequest(values, options);
   const errors = attempted ? allErrors : {};
+  // A foster offer names "the lister", not "the giver", where the adoption texts do.
+  const errorText = (key: TranslationKey) =>
+    t((foster && FOSTER_ERROR_KEYS[key]) || key, { giver, name });
   const err = (field: RequestField) =>
-    errors[field] ? t(errors[field]!, { giver, name }) : serverErrors[field] || undefined;
+    errors[field] ? errorText(errors[field]!) : serverErrors[field] || undefined;
   const issues = (Object.keys(errors) as RequestField[]).map((field) => ({
-    message: t(errors[field]!, { giver, name }),
+    message: errorText(errors[field]!),
   }));
 
   const send = async () => {
@@ -232,10 +258,8 @@ function RequestForm({ listing, user, today, onSent, onRuleChanged }: FormProps)
     if (!(await gate.ensureAccepted())) return;
     setSubmitting(true);
     try {
-      const created = await createAdoptionRequest(
-        toRequestWrite(values, listing.id, { consentShown, user })
-      );
-      showSuccess(t('adoption.requestSent', { giver }));
+      const created = await createAdoptionRequest(toRequestWrite(values, listing.id, options));
+      showSuccess(t(foster ? 'adoption.offerSent' : 'adoption.requestSent', { giver }));
       onSent(created.id, created);
     } catch (error) {
       showError(getErrorMessage(error, t('adoption.requestFailed')));
@@ -325,7 +349,10 @@ function RequestForm({ listing, user, today, onSent, onRuleChanged }: FormProps)
       error={err(key)}
     />
   );
-  const note = (value: string, icon: 'shield-checkmark-outline' | 'eye-outline') => (
+  const note = (
+    value: string,
+    icon: 'shield-checkmark-outline' | 'eye-outline' | 'document-text-outline'
+  ) => (
     <View
       style={{
         flexDirection: 'row',
@@ -356,14 +383,55 @@ function RequestForm({ listing, user, today, onSent, onRuleChanged }: FormProps)
           </Text>
         </View>
 
-        {text('message', t('adoption.messageLabel'), {
+        {text('message', t(foster ? 'adoption.messageLabelFoster' : 'adoption.messageLabel'), {
           max: REQUEST_MESSAGE_MAX,
           required: true,
           multiline: true,
-          placeholder: t('adoption.messagePlaceholder', { name }),
+          placeholder: t(
+            foster ? 'adoption.messagePlaceholderFoster' : 'adoption.messagePlaceholder',
+            { name }
+          ),
           hint: t('adoption.messageNoContacts', { giver }),
           counter: true,
         })}
+
+        {foster ? (
+          <View style={{ marginBottom: 16 }}>
+            <Text style={{ fontSize: 14, fontWeight: '600', color: hex.text, marginBottom: 8 }}>
+              {t('adoption.fosterOfferWeeks', { name })}
+              <Text style={{ color: '#EF4444' }}> *</Text>
+            </Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <TextInput
+                accessibilityLabel={t('adoption.fosterOfferWeeks', { name })}
+                value={values.fosterWeeks}
+                onChangeText={(v) => set('fosterWeeks', v.replace(/[^\d]/g, '').slice(0, 2))}
+                keyboardType="number-pad"
+                maxLength={2}
+                placeholder={listing.fosterWeeks ? String(listing.fosterWeeks) : '6'}
+                placeholderTextColor={placeholderColor}
+                style={{ width: 88 }}
+                className={`${inputBg} rounded-xl border px-4 py-3 ${inputText} ${err('fosterWeeks') ? 'border-red-500' : borderColor}`}
+              />
+              <Text style={{ color: hex.subtext, fontSize: 14 }}>
+                {t('adoption.fosterWeeksSuffix')}
+              </Text>
+            </View>
+            {err('fosterWeeks') ? (
+              <Text className="mt-1 text-xs text-red-500" accessibilityLiveRegion="polite">
+                {err('fosterWeeks')}
+              </Text>
+            ) : listing.fosterWeeks ? (
+              <Text style={{ fontSize: 12, color: hex.subtext, marginTop: 4 }}>
+                {tPlural(listing.fosterWeeks, {
+                  one: 'adoption.fosterOfferWeeksHintOne',
+                  few: 'adoption.fosterOfferWeeksHintFew',
+                  many: 'adoption.fosterOfferWeeksHint',
+                })}
+              </Text>
+            ) : null}
+          </View>
+        ) : null}
 
         {heading('adoption.homeSection')}
         {text('city', t('adoption.yourCity'), {
@@ -441,8 +509,10 @@ function RequestForm({ listing, user, today, onSent, onRuleChanged }: FormProps)
 
         {heading('adoption.contactSection')}
         <ContactChoiceChips
-          label={t('adoption.contactLabel')}
-          hint={t('adoption.contactPrivacyNote', { giver })}
+          label={t(foster ? 'adoption.contactLabelFoster' : 'adoption.contactLabel')}
+          hint={t(foster ? 'adoption.contactPrivacyNoteFoster' : 'adoption.contactPrivacyNote', {
+            giver,
+          })}
           user={user}
           value={values.contact}
           onChange={(contact) => set('contact', contact)}
@@ -473,18 +543,25 @@ function RequestForm({ listing, user, today, onSent, onRuleChanged }: FormProps)
         {err('confirmsAdult') ? (
           <Text className="text-xs text-red-500">{err('confirmsAdult')}</Text>
         ) : null}
-        {/* The agreement's consent: the last confirmation, directly under the 18+ box. */}
-        <View testID="request-consent-slot" style={{ marginTop: 8 }}>
-          <AdoptionAgreementConsent
-            checked={values.acceptsAgreement}
-            onToggle={(next) => set('acceptsAgreement', next)}
-            error={err('acceptsAgreement')}
-          />
-        </View>
+        {/* The agreement's consent: the last confirmation, directly under the 18+ box. A foster
+            offer has none: no fostering agreement exists (fostering.md §7 Q3). */}
+        {foster ? null : (
+          <View testID="request-consent-slot" style={{ marginTop: 8 }}>
+            <AdoptionAgreementConsent
+              checked={values.acceptsAgreement}
+              onToggle={(next) => set('acceptsAgreement', next)}
+              error={err('acceptsAgreement')}
+            />
+          </View>
+        )}
 
         <View style={{ marginTop: 16 }}>
           {note(t('adoption.whatTheySee', { giver }), 'eye-outline')}
-          {note(t('adoption.safetyNote'), 'shield-checkmark-outline')}
+          {foster ? note(t('adoption.fosterAgreeNotice'), 'document-text-outline') : null}
+          {note(
+            t(foster ? 'adoption.safetyNoteFoster' : 'adoption.safetyNote'),
+            'shield-checkmark-outline'
+          )}
         </View>
         <Text style={{ fontSize: 13, color: hex.subtext, marginBottom: 8 }}>
           {t('adoption.legalPrefix')}
@@ -514,7 +591,9 @@ function RequestForm({ listing, user, today, onSent, onRuleChanged }: FormProps)
           {submitting ? (
             <ActivityIndicator color="white" />
           ) : (
-            <Text className="text-lg font-bold text-white">{t('adoption.sendRequest')}</Text>
+            <Text className="text-lg font-bold text-white">
+              {t(foster ? 'adoption.sendOffer' : 'adoption.sendRequest')}
+            </Text>
           )}
         </Pressable>
       </FormCard>

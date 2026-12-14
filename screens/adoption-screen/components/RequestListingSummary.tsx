@@ -39,6 +39,8 @@ export function toListingCard(dto: AdoptionListingDto): AdoptionListingCardDto {
     takenDown: dto.takenDown,
     reservedAt: dto.reservedAt,
     listedBy: dto.listedBy,
+    purpose: dto.purpose,
+    fosterWeeks: dto.fosterWeeks,
   };
 }
 

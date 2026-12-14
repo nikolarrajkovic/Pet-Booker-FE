@@ -28,10 +28,12 @@ import { readyDate, requestBadge } from '../adoptionFormat';
 import BadgePill from '../components/BadgePill';
 import CompletedActions from '../components/CompletedActions';
 import ContactCard from '../components/ContactCard';
+import FosterStayBlock from '../components/FosterStayBlock';
 import RequestActionButtons from '../components/RequestActionButtons';
 import RequestAnswers from '../components/RequestAnswers';
 import RequestBanners from '../components/RequestBanners';
 import RequestListingSummary from '../components/RequestListingSummary';
+import { isAdoptedRequest, isFosterRequest, requestStatusLabel } from '../fosterStay';
 import { animalName, canOpenListing } from '../requestActions';
 import { useRequestActions } from '../useRequestActions';
 import { useAdoptionReportBlock } from '../useAdoptionReportBlock';
@@ -47,14 +49,17 @@ const shortDate = (instant: string | null | undefined) => {
  * `docs/community/adoption-frontend.md` §6.3.6), for its two parties and admins: what moderators
  * did to it, the animal, where it stands, the contacts once accepted (with the agreement's
  * handover card), the completed adoption's next steps, the message and answers, and the actions
- * the viewer may take. Report and block come with FE-A7.
+ * the viewer may take. Report and block come with FE-A7. An offer of a temporary home that became
+ * a stay shows the stay block (FE-FO2): its dates, and the lister's Extend and End the stay or the
+ * carer's "I can't continue".
  */
 export default function AdoptionRequestDetailScreen() {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
   const { leaveTo } = useAppNavigation();
   const { currentUser } = useAuth();
-  const { t, tEnum } = useLocale();
+  const locale = useLocale();
+  const { t } = locale;
   const { isWebLayout } = useResponsive();
   const gutter = usePageGutter();
   const { textColor, subtextColor, cardBg, borderColor } = useThemeColors();
@@ -76,19 +81,21 @@ export default function AdoptionRequestDetailScreen() {
   const request = resource.data === undefined ? headStart : (resource.data ?? undefined);
 
   // The lister of an accepted or completed request also reads the listing: its ready and hold
-  // dates gate "Mark as adopted", and its pet link offers "Remove from My Pets".
+  // dates gate "Mark as adopted", and its pet link offers "Remove from My Pets". In a stay, both
+  // sides read it: what the lister provides, and whether the carer may keep the animal.
   const isLister = !!request?.isForMyListing;
   const decided =
     request?.status === AdoptionRequestStatus.Accepted ||
     request?.status === AdoptionRequestStatus.Completed;
+  const inStay = !!request?.stay?.inProgress;
   const listing = useResource(
     ['adoption-listings', request?.adoptionListingId ?? 0, userId],
     () => getAdoptionListing(request!.adoptionListingId),
-    { enabled: isLister && decided }
+    { enabled: (isLister && decided) || (!!request?.isMine && inStay) }
   );
-  const completed = request?.status === AdoptionRequestStatus.Completed;
+  const adopted = !!request && isAdoptedRequest(request);
   const pets = useResource(['pets', userId], () => getPets(userId), {
-    enabled: isLister && completed && listing.data?.petId != null,
+    enabled: isLister && adopted && listing.data?.petId != null,
   });
 
   const actions = useRequestActions({
@@ -131,11 +138,12 @@ export default function AdoptionRequestDetailScreen() {
 
   const name = animalName(request.adoptionListing, t('adoption.thisAnimal'));
   const requester = request.requester?.displayName ?? t('community.deletedMember');
+  const foster = isFosterRequest(request);
   const title = isLister
-    ? t('adoption.requestFromTitle', { name: requester })
+    ? t(foster ? 'adoption.offerFromTitle' : 'adoption.requestFromTitle', { name: requester })
     : request.isMine
-      ? t('adoption.yourRequestTitle', { name })
-      : t('adoption.requestDetailTitle');
+      ? t(foster ? 'adoption.yourOfferTitle' : 'adoption.yourRequestTitle', { name })
+      : t(foster ? 'adoption.offerDetailTitle' : 'adoption.requestDetailTitle');
   const ready = listing.data ? readyDate(listing.data) : null;
   const notReadyUntil =
     ready && ready > today ? formatShortDate(parseDateOnly(ready) ?? new Date()) : null;
@@ -169,8 +177,8 @@ export default function AdoptionRequestDetailScreen() {
     <View>
       <View className="flex-row flex-wrap items-center" style={{ gap: 8 }}>
         <BadgePill
-          tone={requestBadge(request.status)}
-          label={tEnum('adoptionRequestStatus', request.status, '')}
+          tone={request.stay?.inProgress ? 'green' : requestBadge(request.status)}
+          label={requestStatusLabel(locale, request)}
         />
         <Text className={`text-xs ${subtextColor}`}>
           {t('adoption.sentOn', { date: shortDate(request.createdAt) })}
@@ -192,7 +200,16 @@ export default function AdoptionRequestDetailScreen() {
     </View>
   );
   const contact = decided ? <ContactCard request={request} /> : null;
-  const completedBlock = completed ? (
+  const stayBlock = request.stay ? (
+    <FosterStayBlock
+      request={request}
+      listing={listing.data}
+      today={today}
+      onChanged={() => resource.refresh()}
+      onStale={() => resource.refresh()}
+    />
+  ) : null;
+  const completedBlock = adopted ? (
     <CompletedActions
       request={request}
       listingPetId={listing.data?.petId}
@@ -269,6 +286,7 @@ export default function AdoptionRequestDetailScreen() {
             }>
             <View style={{ gap: 16 }}>
               <RequestBanners request={request} today={today} onReport={reportFromBanner} />
+              {stayBlock}
               {completedBlock}
               {message ? card(message) : null}
             </View>
@@ -283,6 +301,7 @@ export default function AdoptionRequestDetailScreen() {
             gap: 16,
           }}>
           <RequestBanners request={request} today={today} onReport={reportFromBanner} />
+          {stayBlock}
           {completedBlock}
           {card(
             <View style={{ gap: 16 }}>

@@ -114,6 +114,10 @@ export function resourcesForNotification(notification: { type?: unknown }): stri
     case NotificationType.AdoptionListingClosed:
     case NotificationType.AdoptionCompleted:
     case NotificationType.AdoptionListingRemoved:
+    // A stay changed (its dates, its end, the listing relisted or adopted) or ends soon (the hub's
+    // and the Fostering tab's counts).
+    case NotificationType.FosterStayChanged:
+    case NotificationType.FosterEndingSoon:
       resources.add('adoption-requests');
       resources.add('adoption-listings');
       break;

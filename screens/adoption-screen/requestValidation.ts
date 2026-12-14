@@ -1,7 +1,13 @@
 import type { TranslationKey } from '../../i18n';
 import { containsContactDetails } from './adoptionFormat';
-import { contactValue, isPhoneOrEmail, type ContactUser } from './contactChoice';
-import { parseHours, type RequestFormValues } from './requestForm';
+import { contactValue, isPhoneOrEmail } from './contactChoice';
+import { ADOPTION_MAX_FOSTER_WEEKS } from '../../services/adoption-listings';
+import {
+  parseHours,
+  parseWeeks,
+  type RequestFormOptions,
+  type RequestFormValues,
+} from './requestForm';
 
 export type RequestField =
   | 'message'
@@ -15,6 +21,7 @@ export type RequestField =
   | 'otherPetsDetails'
   | 'experience'
   | 'hoursAlone'
+  | 'fosterWeeks'
   | 'contact'
   | 'confirmsAdult'
   | 'acceptsAgreement';
@@ -29,12 +36,14 @@ export const REQUEST_CONTACT_MAX = 100;
 /**
  * The request form's rules (backend `docs/community/adoption-frontend.md` §4.4), mirroring the
  * server's validator, plus the soft check that keeps contact details out of the texts until the
- * giver accepts. Pure; each field gets the first rule it breaks.
+ * giver accepts. A foster offer (`fostering.md` §5.2) adds the weeks (1–52) and never asks for the
+ * agreement's consent. Pure; each field gets the first rule it breaks.
  */
 export function validateRequest(
   values: RequestFormValues,
-  options: { consentShown: boolean; user: ContactUser }
+  options: RequestFormOptions
 ): Partial<Record<RequestField, TranslationKey>> {
+  const foster = options.foster === true;
   const errors: Partial<Record<RequestField, TranslationKey>> = {};
   const message = values.message.trim();
 
@@ -63,6 +72,12 @@ export function validateRequest(
 
   const hours = parseHours(values.hoursAlone);
   if (!Number.isFinite(hours) || hours < 0 || hours > 24) errors.hoursAlone = 'adoption.errHours';
+  if (foster) {
+    const weeks = parseWeeks(values.fosterWeeks);
+    if (!Number.isFinite(weeks) || weeks < 1 || weeks > ADOPTION_MAX_FOSTER_WEEKS) {
+      errors.fosterWeeks = 'adoption.errFosterWeeksOffered';
+    }
+  }
 
   if (values.contact.kind == null) {
     errors.contact = 'adoption.errContactChoose';
@@ -73,7 +88,7 @@ export function validateRequest(
     }
   }
   if (!values.confirmsAdult) errors.confirmsAdult = 'adoption.errAdult';
-  if (options.consentShown && !values.acceptsAgreement) {
+  if (!foster && options.consentShown && !values.acceptsAgreement) {
     errors.acceptsAgreement = 'agreement.consentError';
   }
   return errors;

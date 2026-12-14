@@ -5,10 +5,10 @@
  * `LEGAL_VERSION` when the text changes: sign-up records the version agreed to
  * (`AcceptedTermsVersion` on the account), so a later change can tell who has seen which.
  */
-export const LEGAL_VERSION = '2026-12-13-draft-2';
+export const LEGAL_VERSION = '2026-12-14-draft';
 
 /** When the current text was last changed (ISO date). */
-export const LEGAL_UPDATED = '2026-12-13';
+export const LEGAL_UPDATED = '2026-12-14';
 
 export type LegalDoc = 'terms' | 'privacy';
 
@@ -19,7 +19,10 @@ export type LegalDoc = 'terms' | 'privacy';
  * The forum (FE-L3, 2026-12-13) adds to Terms 9 and Privacy 2, 4, 5 and 6 without new sections.
  * The adoption follow-ups (FE-A8, the same day, hence `-draft-2`) add the 45-day confirmation rule
  * to Terms 10 and the 12-month hold of a taken-down listing's photos to Privacy 6 (LAW-21).
+ * Fostering (FE-FO2, 2026-12-14) adds to Terms 10 (a stay is an arrangement between the two
+ * members; PetBooker is no party and checks no home; no fostering agreement yet) and to Privacy 2,
+ * 4 and 6 (the stay's data, its reminders, and when its texts are erased) (LAW-23).
  * The texts are drafts written by the team and listed for the lawyer in the backend's
- * `docs/community/review-later.md` (LAW-1, LAW-4, LAW-7, LAW-21).
+ * `docs/community/review-later.md` (LAW-1, LAW-4, LAW-7, LAW-21, LAW-23).
  */
 export const LEGAL_SECTION_COUNTS: Record<LegalDoc, number> = { terms: 11, privacy: 9 };

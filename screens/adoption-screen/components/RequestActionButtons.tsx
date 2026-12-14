@@ -4,6 +4,7 @@ import Button from '../../../components/shared/Button';
 import { useLocale } from '../../../context/LocaleContext';
 import { useThemeColors } from '../../../hooks/useThemeColors';
 import type { AdoptionRequestDto } from '../../../services/adoption-requests';
+import { isFosterRequest } from '../fosterStay';
 import { animalName, requestActionsFor } from '../requestActions';
 import type { useRequestActions } from '../useRequestActions';
 
@@ -64,13 +65,20 @@ export default function RequestActionButtons({
     buttons.push(
       <Button
         key="complete"
-        text={t('adoption.markAdopted')}
+        text={t(isFosterRequest(request) ? 'adoption.markMovedIn' : 'adoption.markAdopted')}
         disabled={busy || !!notReadyUntil}
         onPress={() => actions.complete(request)}
       />
     );
     if (notReadyUntil) {
-      reasons.push(t('adoption.completeBlockedNotReady', { name, date: notReadyUntil }));
+      reasons.push(
+        t(
+          isFosterRequest(request)
+            ? 'adoption.moveInBlockedNotReady'
+            : 'adoption.completeBlockedNotReady',
+          { name, date: notReadyUntil }
+        )
+      );
     }
   }
   if (can.release) {

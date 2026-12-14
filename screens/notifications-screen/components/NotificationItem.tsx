@@ -125,6 +125,8 @@ const VISUAL_BY_NAME: Record<
   AdoptionRequestStale: { icon: 'hourglass-outline', accent: 'warning' },
   AdoptionHandoverReminder: { icon: 'help-circle-outline', accent: 'info' },
   AdoptionListingExpiring: { icon: 'time-outline', accent: 'warning' },
+  FosterStayChanged: { icon: 'swap-horizontal-outline', accent: 'info' },
+  FosterEndingSoon: { icon: 'calendar-outline', accent: 'warning' },
 };
 
 const VISUAL_BY_TYPE = new Map<number, Visual>(

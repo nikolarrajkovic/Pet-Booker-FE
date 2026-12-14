@@ -4,7 +4,7 @@ import { describeBothLayouts, setPlatform } from './test-utils';
 import { clearCache } from '../services/cache';
 import { ApiError } from '../services/http';
 import { listingFixture, requestFixture } from './adoptionFixtures';
-import type { AdoptionListingDto } from '../services/adoption-listings';
+import { AdoptionListingPurpose, type AdoptionListingDto } from '../services/adoption-listings';
 import { AdoptionRequestStatus } from '../services/adoption-requests';
 
 /**
@@ -130,8 +130,8 @@ afterEach(() => setPlatform('web'));
 const MESSAGE = 'We have a fenced yard and plenty of time for long walks.';
 
 /** Answers every question; the contact is the account phone. */
-const fillForm = () => {
-  fireEvent.changeText(screen.getByLabelText('Message to the giver'), MESSAGE);
+const fillForm = (messageLabel = 'Message to the giver') => {
+  fireEvent.changeText(screen.getByLabelText(messageLabel), MESSAGE);
   fireEvent.press(screen.getByText('House'));
   fireEvent.press(screen.getByText('Fenced yard'));
   // Renting, children, other pets: "No" each, in that order.
@@ -213,6 +213,7 @@ describeBothLayouts('RequestAdoptionScreen', ({ renderScreen }) => {
       otherPetsDetails: null,
       experience: null,
       hoursAlonePerDay: 4,
+      fosterWeeksOffered: null,
       requesterContact: '+381 64 123 4567',
       confirmsAdult: true,
       acceptsAgreement: false,
@@ -350,5 +351,52 @@ describeBothLayouts('RequestAdoptionScreen', ({ renderScreen }) => {
       fireEvent.press(screen.getByText('Send request'));
     });
     expect(mockReopen).toHaveBeenCalled();
+  });
+});
+
+describeBothLayouts('RequestAdoptionScreen: an offer of a temporary home', ({ renderScreen }) => {
+  beforeEach(() => {
+    mockListing = listingFixture({ purpose: AdoptionListingPurpose.Foster, fosterWeeks: 6 });
+    // Even with the agreement published, a foster offer never asks for its consent.
+    mockPublished = true;
+  });
+
+  it('asks for how many weeks, and offers no agreement consent', async () => {
+    renderScreen(<RequestAdoptionScreen />);
+
+    expect(await screen.findByText('Offer Mila a temporary home')).toBeTruthy();
+    expect(screen.getByLabelText('For how many weeks can you take Mila?')).toBeTruthy();
+    expect(screen.getByText('The listing asks for about 6 weeks.')).toBeTruthy();
+    expect(screen.getByText(/Write down together what you agree/)).toBeTruthy();
+    await waitFor(() => expect(mockAgreementCalls).toBeGreaterThan(0));
+    expect(screen.queryByTestId('request-consent-slot')).toBeNull();
+    expect(screen.getByText('Send offer')).toBeTruthy();
+  });
+
+  it('refuses an offer without its weeks, then sends them with no consent', async () => {
+    renderScreen(<RequestAdoptionScreen />);
+    await screen.findByDisplayValue('Niš');
+    fillForm('Message to the lister');
+
+    await act(async () => {
+      fireEvent.press(screen.getByText('Send offer'));
+    });
+    expect(mockCreate).not.toHaveBeenCalled();
+    expect(
+      screen.getAllByText('Say for how many weeks you can take the animal (1 to 52).').length
+    ).toBeGreaterThan(0);
+
+    fireEvent.changeText(screen.getByLabelText('For how many weeks can you take Mila?'), '8');
+    await act(async () => {
+      fireEvent.press(screen.getByText('Send offer'));
+    });
+    expect(mockCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        adoptionListingId: 12,
+        fosterWeeksOffered: 8,
+        acceptsAgreement: false,
+      })
+    );
+    expect(mockShowSuccess).toHaveBeenCalledWith('Offer sent. Ana P. will be notified.');
   });
 });
