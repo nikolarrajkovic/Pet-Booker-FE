@@ -1,5 +1,5 @@
 import React from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Text, TouchableOpacity, View, useWindowDimensions } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ResponsiveModal from '../shared/ResponsiveModal';
 import PrivateImage from '../shared/PrivateImage';
@@ -28,6 +28,11 @@ export default function AttachmentViewer({ attachment, onClose, onOpen }: Props)
   const { isWebLayout } = useResponsive();
   const topInset = useTopInset();
   const bottomInset = useBottomInset();
+  const { height: windowHeight } = useWindowDimensions();
+  // The web dialog is at most 90% of the window less the backdrop's 24 px padding on each side:
+  // the image takes what the header and the Open button leave (about 150 px), up to 560 px, so
+  // Open is never cut off on a short window.
+  const webImageHeight = Math.max(200, Math.min(560, Math.round((windowHeight - 48) * 0.9) - 150));
 
   return (
     <ResponsiveModal visible={attachment !== null} onClose={onClose} dialogWidth={900}>
@@ -67,7 +72,7 @@ export default function AttachmentViewer({ attachment, onClose, onOpen }: Props)
           <View
             style={{
               flex: isWebLayout ? undefined : 1,
-              height: isWebLayout ? 560 : undefined,
+              height: isWebLayout ? webImageHeight : undefined,
               padding: 12,
               backgroundColor: isDarkMode ? '#0B1220' : '#F3F4F6',
             }}>

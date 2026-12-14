@@ -180,6 +180,8 @@ describe('toRecordBody', () => {
       vetName: null,
       notes: null,
       followUpOfRecordId: 8,
+      // No set of files given: null leaves the record's files as they are (FE-H3).
+      attachments: null,
     });
   });
 

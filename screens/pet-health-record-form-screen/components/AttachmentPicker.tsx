@@ -74,7 +74,7 @@ export default function AttachmentPicker({ value, onChange, disabled }: Props) {
   const remove = (key: string) => onChange(value.filter((item) => keyOf(item) !== key));
 
   const addButton = (
-    icon: 'image-outline' | 'document-attach-outline',
+    icon: 'image-outline' | 'document-text-outline',
     label: string,
     onPress: () => void
   ) => (
@@ -177,7 +177,7 @@ export default function AttachmentPicker({ value, onChange, disabled }: Props) {
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
         {addButton('image-outline', t('health.addPhoto'), () => add(pickHealthPhotos))}
-        {addButton('document-attach-outline', t('health.addPdf'), () => add(pickHealthPdfs))}
+        {addButton('document-text-outline', t('health.addPdf'), () => add(pickHealthPdfs))}
       </View>
 
       <Text style={{ fontSize: 12, color: hex.subtext, marginTop: 10 }}>
