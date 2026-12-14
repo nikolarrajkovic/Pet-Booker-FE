@@ -44,6 +44,11 @@ that the mock fallback is gone. Safe to delete with the `TYPE_META` entries they
 - `ADOPTION_REQUEST_LAPSE_DAYS = 30`: a request unanswered this long no longer counts toward the open-request cap (BE-7 `RequestLapsesAfter`); it only words the card, as the summary's `sentOpenTowardCap` already counts it out.
 - `GIVING_ORGANISATION_MAX_LENGTH = 200`, `GIVING_NOTE_MAX_LENGTH = 500`, `GIVING_MAX_AMOUNT_RSD = 100_000_000`: the giving ledger's rules (BE-G1 `CommunityGivingEntryValidators`), pre-checks on the admin form only.
 
+### 🟠 Health record files mirrored by hand
+`services/pet-health-records.ts` (FE-H3, backend BE-H3 `PetHealthRecordAttachmentRules`).
+- `HEALTH_ATTACHMENT_MAX = 10`: files per record; the server refuses more.
+- `HEALTH_ATTACHMENT_MAX_BYTES = 9 MB`: the app's own limit, under the server's 10 MB upload request (multipart framing included), so a file the app accepts always fits. Each file uploads in its own request (the API edge refuses one over 12 MB).
+
 ### 🟠 Forum limits mirrored by hand
 `services/forum.ts` — the `FORUM_*` constants (backend `docs/forum.md`, `Domain/ForumLimits.cs`). Pre-checks only, like adoption's: the server decides.
 - `FORUM_TITLE_MIN = 5`, `FORUM_TITLE_MAX = 150`, `FORUM_BODY_MIN = 10`, `FORUM_BODY_MAX = 10000`: a topic's title and text, trimmed.

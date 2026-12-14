@@ -6,6 +6,7 @@ import ScreenLayout from '../../../components/shared/ScreenLayout';
 import TwoColumn from '../../../components/shared/TwoColumn';
 import ListState, { MessageState } from '../../../components/shared/ListState';
 import DueBadge from '../../../components/health/DueBadge';
+import AttachmentGallery from '../../../components/health/AttachmentGallery';
 import { recordIcon } from '../../../components/health/recordIcon';
 import { recordSubject } from '../../../components/health/recordSubject';
 import { formatRecordDate, recordFacts } from '../../../components/health/recordFacts';
@@ -152,7 +153,10 @@ export default function PetHealthRecordDetailScreen() {
 
   const confirmDelete = () => {
     if (!record) return;
-    showAlert(t('health.deleteConfirmTitle'), t('health.deleteConfirmMsg'), [
+    const message = record.attachments?.length
+      ? t('health.deleteConfirmMsgFiles')
+      : t('health.deleteConfirmMsg');
+    showAlert(t('health.deleteConfirmTitle'), message, [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('health.delete'),
@@ -309,6 +313,14 @@ export default function PetHealthRecordDetailScreen() {
       </Section>
     ) : null;
 
+  // The record's files (FE-H3): photos open large, PDFs open through a five-minute link (B23).
+  const files =
+    record && record.attachments && record.attachments.length > 0 ? (
+      <Section title={t('health.attachmentsCount', { n: record.attachments.length })}>
+        <AttachmentGallery recordId={record.id} attachments={record.attachments} />
+      </Section>
+    ) : null;
+
   const actions = record ? (
     <Section>
       <ActionButton
@@ -329,10 +341,11 @@ export default function PetHealthRecordDetailScreen() {
     </Section>
   ) : null;
   const aside =
-    due || actions ? (
+    due || actions || files ? (
       <>
         {due}
         {actions}
+        {files}
       </>
     ) : null;
 
@@ -361,7 +374,9 @@ export default function PetHealthRecordDetailScreen() {
             ) : (
               <>
                 {main}
-                {aside}
+                {files}
+                {due}
+                {actions}
               </>
             )}
           </ListState>

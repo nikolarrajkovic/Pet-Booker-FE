@@ -236,7 +236,9 @@ confirmed booking starting within 30 minutes.
 Health is live since FE-C4 (2026-12-14): the Community tab, the hub card, the sidebar item and the
 My Pets footer show. A personal account with two pets, one of them with a vaccination whose next due
 date is within a week; a managed business login; a guest. Rows 7b.14–7b.19 are the go-live's: run
-them at 360, 390, 820, 1280 and 1920 wide, in sr and ru as well as en.
+them at 360, 390, 820, 1280 and 1920 wide, in sr and ru as well as en. Rows 7b.20–7b.30 are a
+record's files (FE-H3); 7b.25–7b.29 are the PDF checks to run against the Sandbox API before FE-H3
+merges, since its CSP is the deployed one.
 
 | #     | Step                                                         | Expected                                                                                                                                  |
 | ----- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -259,12 +261,23 @@ them at 360, 390, 820, 1280 and 1920 wide, in sr and ru as well as en.
 | 7b.17 | Signed out, Community                                        | The card says "Sign in to keep your pets' vet history in one place."; pressing it asks to sign in, then lands on `/community/health`      |
 | 7b.18 | A managed business login                                     | No Community tab and no Health records item; opening `/community` says "Community isn't available yet."                                   |
 | 7b.19 | As the admin, the sidebar's Admin group                      | Reports and Giving are there (they follow any live area); no Adoption listings item                                                       |
+| 7b.20 | A record → Edit → Add photo (two) and Add PDF (one) → Save   | "Uploading 1 of 3…", then "Record saved"; the record shows Files (3): two photo tiles and a PDF row with its size                         |
+| 7b.21 | Add PDF with a file over 9 MB                                | "{name} is over 9 MB, so it wasn't added."; nothing added                                                                                 |
+| 7b.22 | A record with 10 files → Edit                                | Add photo and Add PDF are off                                                                                                             |
+| 7b.23 | Any record's form, with or without files                     | "Cover your JMBG before you add a photo or PDF of a passport or a registration form." under the files, always                             |
+| 7b.24 | Tap a photo tile → Open                                      | The photo large in a dialog (web) or a sheet (phone); Open shows the original in a new tab / the browser                                  |
+| 7b.25 | Open PDF in Chrome, Firefox and Safari (web, Sandbox API)    | B23: the PDF renders in the new tab. A blank or blocked tab anywhere: backend health-records.md §3.3.4, switch to download                |
+| 7b.26 | Open PDF from the app on iOS (Safari) and Android (Chrome)   | iOS: the PDF renders. Android: it downloads or offers a viewer app. A blank page: the same switch                                         |
+| 7b.27 | Copy the opened tab's address, wait 6 minutes, reload it     | 404: the link lasted five minutes                                                                                                         |
+| 7b.28 | Seq and the Caddy access log after one open                  | The request line shows `token=[redacted]` / `token=REDACTED`, never the token                                                             |
+| 7b.29 | Signed out, or as another member, open a file's `/files/…`   | 404, also with `?w=240`                                                                                                                   |
+| 7b.30 | Edit → remove a file (×) → Save; then Delete the record      | One file fewer; the delete warns "It's erased at once with its files, and can't be restored."                                             |
 
 ## 7c. Terms and Privacy Policy (Community)
 
 | #    | Step                                                                 | Expected                                                                                                         |
 | ---- | -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 7c.1 | Signed out, open `/legal/terms`                                      | 11 sections: 9 "Community", 10 "Adoption", 11 "Changes and contact"; the version line reads `2026-12-13-draft` |
+| 7c.1 | Signed out, open `/legal/terms`                                      | 11 sections: 9 "Community", 10 "Adoption", 11 "Changes and contact"; the version line reads `2026-12-14-draft-2` |
 | 7c.2 | Build with `EXPO_PUBLIC_SUPPORT_EMAIL` set                           | Terms 9 and 11 and Privacy 9 name that address; Help & Support shows it                                          |
 | 7c.3 | Build without it                                                     | The same sentences say "Help & Support in Settings"; no `{email}` anywhere                                       |
 | 7c.4 | Switch to Serbian, then Russian, at 360 px                           | Same numbering; Serbian in Latin script, "udomljavanje" (never "usvajanje"), Russian "пристройство"              |

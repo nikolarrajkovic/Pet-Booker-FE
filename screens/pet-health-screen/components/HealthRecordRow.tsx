@@ -33,6 +33,7 @@ export default function HealthRecordRow({ record, href, onPress }: Props) {
   const subject = recordSubject(tEnum, record);
   const detail = subLine(record, subject);
   const hasDue = record.dueState != null && record.dueState !== PetHealthDueState.None;
+  const files = record.attachments?.length ?? 0;
 
   return (
     <Pressable
@@ -67,11 +68,23 @@ export default function HealthRecordRow({ record, href, onPress }: Props) {
         <Text numberOfLines={2} style={{ fontSize: 15, fontWeight: '600', color: hex.text }}>
           {subject}
         </Text>
-        <Text style={{ fontSize: 12, color: hex.subtext, marginTop: 2 }}>
-          {[tEnum('petHealthRecordType', record.type, ''), formatRecordDate(record.occurredOn)]
-            .filter(Boolean)
-            .join(' · ')}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 2 }}>
+          <Text style={{ fontSize: 12, color: hex.subtext }}>
+            {[tEnum('petHealthRecordType', record.type, ''), formatRecordDate(record.occurredOn)]
+              .filter(Boolean)
+              .join(' · ')}
+          </Text>
+          {files > 0 ? (
+            // A paperclip and how many files the record carries (FE-H3).
+            <View
+              accessible
+              accessibilityLabel={t('health.attachmentsCount', { n: files })}
+              style={{ flexDirection: 'row', alignItems: 'center', marginLeft: 8 }}>
+              <Ionicons name="attach-outline" size={14} color={hex.subtext} />
+              <Text style={{ fontSize: 12, color: hex.subtext }}>{formatNumber(files)}</Text>
+            </View>
+          ) : null}
+        </View>
         {detail ? (
           <Text numberOfLines={1} style={{ fontSize: 12, color: hex.subtext, marginTop: 2 }}>
             {detail}

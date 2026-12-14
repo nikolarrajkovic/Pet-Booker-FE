@@ -71,9 +71,26 @@ jest.mock('../context/ToastContext', () => ({
   useToast: () => ({
     showError: mockShowError,
     showSuccess: mockShowSuccess,
+    showInfo: jest.fn(),
     showToast: jest.fn(),
   }),
 }));
+
+// Files (FE-H3): the picker and the upload are the device's and the network's.
+const mockPickPdfs = jest.fn();
+jest.mock('../services/attachment-picker', () => ({
+  ...jest.requireActual('../services/attachment-picker'),
+  pickHealthPdfs: (limit: number) => mockPickPdfs(limit),
+}));
+const mockUploadFile = jest.fn(async (..._a: unknown[]) => ({ id: '77' }));
+jest.mock('../services/files', () => ({
+  ...jest.requireActual('../services/files'),
+  uploadFile: (...a: unknown[]) => mockUploadFile(...a),
+}));
+jest.mock('../components/shared/PrivateImage', () => {
+  const { View } = jest.requireActual('react-native');
+  return { __esModule: true, default: () => <View />, usePrivateImageSource: () => null };
+});
 
 const mockGoBack = jest.fn();
 let mockRoute: { name: string; params: Record<string, unknown> } = {
@@ -121,8 +138,24 @@ const mockRabies: PetHealthRecordDto = {
   dueState: PetHealthDueState.DueSoon,
 };
 
+const mockWithFile: PetHealthRecordDto = {
+  ...mockRabies,
+  id: 9,
+  attachments: [
+    {
+      id: 5,
+      name: 'sticker.jpg',
+      src: '/files/s.jpg',
+      mimeType: 'image/jpeg',
+      contentType: 0,
+      sizeBytes: 90_000,
+    },
+  ],
+};
+
 const mockGetRecord = jest.fn(async (id: number) => {
   if (id === 8) return mockRabies;
+  if (id === 9) return mockWithFile;
   throw new Error('Not found');
 });
 const mockCreate = jest.fn(async (body: object) => ({ id: 31, ...body }));
@@ -326,5 +359,45 @@ describeBothLayouts('PetHealthRecordFormScreen', ({ renderScreen }) => {
     renderScreen(<PetHealthRecordFormScreen />);
 
     expect(await screen.findByText('Health records need a personal account.')).toBeTruthy();
+  });
+
+  it('keeps a stored file, uploads a new one on save, and sends both', async () => {
+    mockRoute = { name: 'EditPetHealthRecord', params: { petId: 4, recordId: 9 } };
+    mockPickPdfs.mockResolvedValue([
+      {
+        uri: 'file:///lab.pdf',
+        fileName: 'lab.pdf',
+        mimeType: 'application/pdf',
+        sizeBytes: 200_000,
+      },
+    ]);
+    renderScreen(<PetHealthRecordFormScreen />);
+
+    expect(await screen.findByText('Type: Vaccination')).toBeTruthy();
+    expect(screen.getByLabelText('Remove sticker.jpg')).toBeTruthy();
+    await act(async () => {
+      fireEvent.press(screen.getByText('Add PDF'));
+    });
+    expect(screen.getByText('lab.pdf')).toBeTruthy();
+    fireEvent.press(screen.getByText('Save record'));
+
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(1));
+    expect(mockUploadFile).toHaveBeenCalledTimes(1);
+    expect(mockUploadFile).toHaveBeenCalledWith('file:///lab.pdf', 'lab.pdf', 'application/pdf');
+    expect(mockUpdate).toHaveBeenCalledWith(
+      9,
+      expect.objectContaining({ attachments: [{ id: 5 }, { fileUploadId: 77, name: 'lab.pdf' }] })
+    );
+  });
+
+  it('sends no files for a new record without any, and uploads nothing', async () => {
+    renderScreen(<PetHealthRecordFormScreen />);
+    fireEvent.press(await screen.findByText('Vaccination'));
+    fireEvent.changeText(screen.getByLabelText('Vaccine'), 'Nobivac DHPPi');
+    fireEvent.press(screen.getByText('Save record'));
+
+    await waitFor(() => expect(mockCreate).toHaveBeenCalled());
+    expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ attachments: [] }));
+    expect(mockUploadFile).not.toHaveBeenCalled();
   });
 });
