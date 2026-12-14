@@ -10,7 +10,7 @@ import { useResponsive } from '../../../hooks/useResponsive';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { useTabBarSpacing } from '../../../hooks/useSafeAreaSpacing';
 import { useCommunityAction } from '../../../hooks/useCommunityAction';
-import { isCommunityLive } from '../../../navigation/communityFeatures';
+import { isCommunityAreaShown } from '../../../navigation/communityAreas';
 import { linkTo, screenHref } from '../../../navigation/links';
 import { CommunityAreaCard, CommunityQuickActions, type CommunityQuickAction } from '../components';
 import { useHealthSummary } from '../../health-records-screen/useHealthSummary';
@@ -40,10 +40,11 @@ export default function CommunityScreen() {
   const tabBarSpacing = useTabBarSpacing();
   const communityAction = useCommunityAction();
 
-  const adoptionLive = isCommunityLive('adoption');
+  // Adoption and the forum hide in a public build without a support address (communityAreas.ts).
+  const adoptionLive = isCommunityAreaShown('adoption');
   // Health records are private to the pet's owner: a business login has no pets, so no card.
-  const healthLive = isCommunityLive('health') && !isProviderProfile;
-  const forumLive = isCommunityLive('forum');
+  const healthLive = !isProviderProfile;
+  const forumLive = isCommunityAreaShown('forum');
   // An area this account can use. With health the only live area, a business login (which may
   // still open the hub by URL) has none, and gets "not available yet" rather than an empty page.
   const anyLive = adoptionLive || healthLive || forumLive;

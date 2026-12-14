@@ -1,10 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import {
-  COMMUNITY_LIVE,
-  NEEDS_SUPPORT_CONTACT,
-  communityAreaShown,
-} from '../navigation/communityFeatures';
+import { NEEDS_SUPPORT_CONTACT, communityAreaShown } from '../navigation/communityAreas';
 
 /**
  * Adoption and the forum carry members' public content, so a build made for the public shows them
@@ -12,7 +8,8 @@ import {
  * without an account; backend docs/community/foundations.md §6.11). The app is in staging
  * (owner, 2026-12-13) and the address doesn't exist yet (review-later.md OWN-1), so FE-C3 narrowed
  * this gate from "every build" to the public one: a staging build shows them, a public build
- * (`EXPO_PUBLIC_RELEASE_STAGE=public`) hides them until `EXPO_PUBLIC_SUPPORT_EMAIL` is set.
+ * (`EXPO_PUBLIC_RELEASE_STAGE=public`) hides them until `EXPO_PUBLIC_SUPPORT_EMAIL` is set. Since
+ * FE-C5 removed the go-live switches, this is the only rule left on what a build shows.
  */
 
 const ROOT = path.join(__dirname, '..');
@@ -27,14 +24,14 @@ describe('which areas a build shows', () => {
     expect(NEEDS_SUPPORT_CONTACT).toEqual(['adoption', 'forum']);
     for (const area of NEEDS_SUPPORT_CONTACT) {
       expect(communityAreaShown(area, publicNoAddress)).toBe(false);
-      expect(communityAreaShown(area, publicWithAddress)).toBe(COMMUNITY_LIVE[area]);
-      expect(communityAreaShown(area, staging)).toBe(COMMUNITY_LIVE[area]);
+      expect(communityAreaShown(area, publicWithAddress)).toBe(true);
+      expect(communityAreaShown(area, staging)).toBe(true);
     }
   });
 
-  it("health shows wherever it is switched on: no one else sees a member's records", () => {
-    expect(communityAreaShown('health', publicNoAddress)).toBe(COMMUNITY_LIVE.health);
-    expect(communityAreaShown('health', staging)).toBe(COMMUNITY_LIVE.health);
+  it("health always shows: no one else sees a member's records", () => {
+    expect(communityAreaShown('health', publicNoAddress)).toBe(true);
+    expect(communityAreaShown('health', staging)).toBe(true);
   });
 });
 

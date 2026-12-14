@@ -5,14 +5,15 @@ import { withProviders, setViewport, setPlatform } from '../test-utils';
 
 /**
  * B22 — the Community tab budget. The phone bar shows at most five tabs: an account that would
- * get six (an admin who is also a partner, once Community is live) loses the Community tab, which
+ * get six (an admin who is also a partner) loses the Community tab, which
  * the Profile menu then lists. The web sidebar is not budgeted and always lists it.
  */
 
 let mockLiveAreas: string[] = ['adoption', 'health', 'forum'];
-jest.mock('../../navigation/communityFeatures', () => ({
-  isCommunityLive: (area?: string) =>
-    area ? mockLiveAreas.includes(area) : mockLiveAreas.length > 0,
+// What this build shows of adoption and the forum (a public build without a support address
+// hides both; navigation/communityAreas.ts). Health and the Community tab always show.
+jest.mock('../../navigation/communityAreas', () => ({
+  isCommunityAreaShown: (area: string) => area === 'health' || mockLiveAreas.includes(area),
 }));
 
 jest.mock('../../navigation/navigationRef', () => ({
@@ -88,13 +89,13 @@ describe('the phone bar', () => {
     expect(tabLabels()).toEqual(['Home', 'Search', 'Community', 'Partner', 'Profile']);
   });
 
-  it('shows no Community tab while no area is live', () => {
+  it('keeps the Community tab in a public build without a support address (health)', () => {
     mockLiveAreas = [];
     mockRoles = { ...mockRoles, isAdmin: false, isPartner: false };
     setViewport('mobile');
     render(withProviders(<TabBar />));
 
-    expect(tabLabels()).toEqual(['Home', 'Search', 'Profile']);
+    expect(tabLabels()).toEqual(['Home', 'Search', 'Community', 'Profile']);
   });
 
   it('keeps each label on one line', () => {
@@ -125,7 +126,7 @@ describe('the web sidebar', () => {
     expect(within(nav).getByText('Forum')).toBeTruthy();
   });
 
-  it('lists nothing of Community while no area is live', () => {
+  it('lists only Health records in a public build without a support address', () => {
     mockLiveAreas = [];
     setViewport('desktop');
     render(
@@ -137,7 +138,9 @@ describe('the web sidebar', () => {
     );
 
     const nav = screen.getByLabelText('Main navigation');
-    expect(within(nav).queryByText('Community')).toBeNull();
+    expect(within(nav).getAllByText('Community').length).toBeGreaterThanOrEqual(1);
+    expect(within(nav).getByText('Health records')).toBeTruthy();
     expect(within(nav).queryByText('Adoption')).toBeNull();
+    expect(within(nav).queryByText('Forum')).toBeNull();
   });
 });

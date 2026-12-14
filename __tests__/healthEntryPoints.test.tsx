@@ -6,14 +6,13 @@ import { PetHealthDueState } from '../services/pet-health-records';
 
 /**
  * The health area's other entry points and its record page (backend
- * docs/community/health-records.md §6.4, §6.7): the My Pets link and delete note, shown only while
- * health is live, and the read-only record detail.
+ * docs/community/health-records.md §6.4, §6.7): the My Pets link and delete note (health is live
+ * in every build since FE-C5), and the read-only record detail.
  */
 
-let mockHealthLive = false;
-jest.mock('../navigation/communityFeatures', () => ({
-  isCommunityLive: (area?: string) =>
-    area === 'health' || area === undefined ? mockHealthLive : false,
+// Adoption hidden, so My Pets asks nothing about open listings here.
+jest.mock('../navigation/communityAreas', () => ({
+  isCommunityAreaShown: () => false,
 }));
 
 jest.mock('../context/AuthContext', () => ({
@@ -94,25 +93,13 @@ import PetHealthRecordDetailScreen from '../screens/pet-health-record-screen/con
 beforeEach(() => {
   jest.clearAllMocks();
   clearCache();
-  mockHealthLive = false;
   mockParams = {};
 });
 
 afterEach(() => setPlatform('web'));
 
 describeBothLayouts('My Pets and health records', ({ renderScreen }) => {
-  it('has no health link and says nothing of health while the area is dark', async () => {
-    renderScreen(<MyPetsScreen />);
-
-    expect(await screen.findByText('Bela')).toBeTruthy();
-    expect(screen.queryByLabelText('Health records for Bela')).toBeNull();
-
-    fireEvent.press(screen.getByLabelText('Delete Bela'));
-    expect(screen.queryByText(/Its health records are deleted too/)).toBeNull();
-  });
-
-  it('links each pet to its health records once the area is live, and warns on delete', async () => {
-    mockHealthLive = true;
+  it('links each pet to its health records, and warns on delete', async () => {
     renderScreen(<MyPetsScreen />);
 
     fireEvent.press(await screen.findByLabelText('Health records for Bela'));

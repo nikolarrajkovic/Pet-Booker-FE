@@ -8,10 +8,11 @@ import { takePendingDeepLink } from '../navigation/pendingDeepLink';
  * shortcuts under them, and what a guest and a business login get.
  */
 
+// The areas this build shows (adoption and the forum hide in a public build without a support
+// address; health always shows: navigation/communityAreas.ts).
 let mockLiveAreas: string[] = [];
-jest.mock('../navigation/communityFeatures', () => ({
-  isCommunityLive: (area?: string) =>
-    area ? mockLiveAreas.includes(area) : mockLiveAreas.length > 0,
+jest.mock('../navigation/communityAreas', () => ({
+  isCommunityAreaShown: (area: string) => mockLiveAreas.includes(area),
 }));
 
 let mockAuth = { isLoggedIn: true, isProviderProfile: false, isPartner: false, isAdmin: false };
@@ -55,15 +56,15 @@ describeBothLayouts('CommunityScreen', ({ renderScreen }) => {
     expect(screen.getByRole('link', { name: 'Forum' })).toBeTruthy();
   });
 
-  it('shows only the live areas', () => {
-    mockLiveAreas = ['forum'];
+  it('shows health alone in a public build without a support address', () => {
+    mockLiveAreas = [];
     renderScreen(<CommunityScreen />);
 
-    expect(screen.getByRole('link', { name: 'Forum' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Health records' })).toBeTruthy();
     expect(screen.queryByText('Adoption')).toBeNull();
-    expect(screen.queryByText('Health records')).toBeNull();
+    expect(screen.queryByText('Forum')).toBeNull();
     expect(screen.queryByText('List an animal')).toBeNull();
-    expect(screen.getByText('Start a topic')).toBeTruthy();
+    expect(screen.queryByText('Start a topic')).toBeNull();
   });
 
   it('opens an area from its card', () => {
@@ -74,8 +75,9 @@ describeBothLayouts('CommunityScreen', ({ renderScreen }) => {
     expect(mockNavigate).toHaveBeenCalledWith('Forum', undefined);
   });
 
-  it('says it is not available while no area is live', () => {
+  it('says it is not available to a business login in such a build', () => {
     mockLiveAreas = [];
+    mockAuth = { ...mockAuth, isProviderProfile: true };
     renderScreen(<CommunityScreen />);
 
     expect(screen.getByText("Community isn't available yet.")).toBeTruthy();

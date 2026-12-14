@@ -37,7 +37,7 @@ COPY . .
 #   EXPO_PUBLIC_SUPPORT_PHONE       unset hides those surfaces instead of showing a made-up one.
 #   EXPO_PUBLIC_RELEASE_STAGE       `public` for a build made for the public; unset (staging)
 #                                   otherwise. A public build shows adoption and the forum only with
-#                                   EXPO_PUBLIC_SUPPORT_EMAIL (navigation/communityFeatures.ts).
+#                                   EXPO_PUBLIC_SUPPORT_EMAIL (navigation/communityAreas.ts).
 ARG EXPO_PUBLIC_API_BASE_URL
 ARG EXPO_PUBLIC_SUPPORT_EMAIL
 ARG EXPO_PUBLIC_SUPPORT_PHONE

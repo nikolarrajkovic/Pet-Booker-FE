@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { TranslationKey } from '../i18n';
-import { isCommunityLive, type CommunityArea } from './communityFeatures';
+import { isCommunityAreaShown, type CommunityArea } from './communityAreas';
 
 type IoniconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -38,8 +38,9 @@ export type NavItem = {
    */
   requires?: 'partner' | 'admin' | 'user' | 'consumer';
   /**
-   * A Community item, hidden until its area is live (`navigation/communityFeatures.ts`); `'hub'`
-   * means "any area is live" — the Community tab and the hub itself.
+   * A Community item. Adoption and forum items hide in a public build without a support address
+   * (`navigation/communityAreas.ts`); `'hub'` (the Community tab, the hub, the admin's Reports and
+   * Giving) and health always show.
    */
   community?: CommunityArea | 'hub';
   /**
@@ -314,10 +315,12 @@ export const GROUP_LABEL_KEYS: Record<Exclude<NavGroup, 'primary'>, TranslationK
 /** Render order of the headed groups; a test pins that it names every key of GROUP_LABEL_KEYS. */
 export const SECONDARY_GROUP_ORDER = ['community', 'manage', 'partner', 'admin'] as const;
 
-/** A Community item shows only once its area (or, for the hub, any area) is live. */
+/**
+ * A Community item shows unless its area is hidden in this build (adoption and the forum, in a
+ * public build without a support address; `navigation/communityAreas.ts`). The hub always shows.
+ */
 const isLive = (item: NavItem) =>
-  item.community === undefined ||
-  isCommunityLive(item.community === 'hub' ? undefined : item.community);
+  item.community === undefined || item.community === 'hub' || isCommunityAreaShown(item.community);
 
 export type NavRoles = {
   isPartner: boolean;

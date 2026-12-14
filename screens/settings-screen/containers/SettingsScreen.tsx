@@ -30,7 +30,7 @@ import {
 } from '../../../services/notifications';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import DeleteAccountModal from '../components/DeleteAccountModal';
-import { isCommunityLive } from '../../../navigation/communityFeatures';
+import { isCommunityAreaShown } from '../../../navigation/communityAreas';
 import { deleteAccount } from '../../../services/auth';
 
 export default function SettingsScreen() {
@@ -50,7 +50,7 @@ export default function SettingsScreen() {
   const showBlocked =
     !!currentUser &&
     !isProviderProfile &&
-    (isCommunityLive('adoption') || isCommunityLive('forum'));
+    (isCommunityAreaShown('adoption') || isCommunityAreaShown('forum'));
 
   const handleDeleteAccount = async (password: string) => {
     setIsDeleting(true);

@@ -25,7 +25,7 @@ services:
         EXPO_PUBLIC_SUPPORT_EMAIL: "${EXPO_PUBLIC_SUPPORT_EMAIL:-}"
         EXPO_PUBLIC_SUPPORT_PHONE: "${EXPO_PUBLIC_SUPPORT_PHONE:-}"
         # Unset on the staging web; `public` once this web app is the public release (adoption and
-        # the forum then show only with EXPO_PUBLIC_SUPPORT_EMAIL; navigation/communityFeatures.ts).
+        # the forum then show only with EXPO_PUBLIC_SUPPORT_EMAIL; navigation/communityAreas.ts).
         EXPO_PUBLIC_RELEASE_STAGE: "${EXPO_PUBLIC_RELEASE_STAGE:-}"
     container_name: petbooker-web
     restart: unless-stopped

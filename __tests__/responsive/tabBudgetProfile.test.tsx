@@ -9,9 +9,10 @@ import { renderDesktop, renderMobile, setPlatform } from '../test-utils';
  */
 
 let mockLiveAreas: string[] = ['adoption', 'health', 'forum'];
-jest.mock('../../navigation/communityFeatures', () => ({
-  isCommunityLive: (area?: string) =>
-    area ? mockLiveAreas.includes(area) : mockLiveAreas.length > 0,
+// What this build shows of adoption and the forum (a public build without a support address
+// hides both; navigation/communityAreas.ts). Health and the Community tab always show.
+jest.mock('../../navigation/communityAreas', () => ({
+  isCommunityAreaShown: (area: string) => area === 'health' || mockLiveAreas.includes(area),
 }));
 
 let mockRoles = { isPartner: true, isAdmin: true };
@@ -88,9 +89,9 @@ it('has no such tile on the web design, where the sidebar lists Community', () =
   expect(screen.queryByText('Pet people helping pet people')).toBeNull();
 });
 
-it('has no such tile while no area is live', () => {
+it('keeps the tile in a public build without a support address, where health still shows', () => {
   mockLiveAreas = [];
   renderMobile(<ProfileScreen />);
 
-  expect(screen.queryByText('Community')).toBeNull();
+  expect(screen.getByText('Pet people helping pet people')).toBeTruthy();
 });
