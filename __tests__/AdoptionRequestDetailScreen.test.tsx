@@ -1,10 +1,20 @@
 import React from 'react';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react-native';
 import { describeBothLayouts, setPlatform } from './test-utils';
 import { clearCache } from '../services/cache';
 import { listingFixture, requestFixture } from './adoptionFixtures';
-import { AdoptionListingStatus, type AdoptionListingDto } from '../services/adoption-listings';
-import { AdoptionRequestStatus, type AdoptionRequestDto } from '../services/adoption-requests';
+import {
+  AdoptionListingPurpose,
+  AdoptionListingStatus,
+  FosterProvision,
+  type AdoptionListingDto,
+} from '../services/adoption-listings';
+import {
+  AdoptionRequestStatus,
+  type AdoptionRequestDto,
+  type FosterStayDto,
+} from '../services/adoption-requests';
+import { formatDateOnly } from '../services/date-only';
 
 /**
  * One adoption request's page (backend docs/community/adoption-frontend.md §6.3.6): who sees what,
@@ -57,10 +67,16 @@ let mockPets: any[] = [];
 const mockComplete = jest.fn(async (id: number) =>
   requestFixture({ id, status: AdoptionRequestStatus.Completed })
 );
+const mockExtend = jest.fn(async (_id: number, _weeks: number) => mockRequest);
+const mockEnd = jest.fn(async (_id: number, _end: object) => mockRequest);
+const mockCannot = jest.fn(async (_id: number, _reason: string) => mockRequest);
 jest.mock('../services/adoption-requests', () => ({
   ...jest.requireActual('../services/adoption-requests'),
   getAdoptionRequest: async () => mockRequest,
   completeAdoptionRequest: (id: number) => mockComplete(id),
+  extendFosterStay: (id: number, weeks: number) => mockExtend(id, weeks),
+  endFosterStay: (id: number, end: object) => mockEnd(id, end),
+  carerCannotContinue: (id: number, reason: string) => mockCannot(id, reason),
 }));
 jest.mock('../services/adoption-listings', () => ({
   ...jest.requireActual('../services/adoption-listings'),
@@ -324,5 +340,200 @@ describeBothLayouts('AdoptionRequestDetailScreen', ({ renderScreen }) => {
     await screen.findByText('Adoption request');
     expect(screen.queryByLabelText('More actions')).toBeNull();
     expect(screen.queryByText('Report this request')).toBeNull();
+  });
+});
+
+// ── Fostering (FE-FO2): an offer of a temporary home that became a stay ───────────────────────
+
+const inDays = (n: number) => formatDateOnly(new Date(Date.now() + n * 86_400_000));
+const fosterStay = (over: Partial<FosterStayDto> = {}): FosterStayDto => ({
+  startedOn: inDays(-30),
+  until: inDays(5),
+  endedAt: null,
+  outcome: null,
+  endNote: null,
+  carerCannotContinueAt: null,
+  carerCannotContinueReason: null,
+  inProgress: true,
+  ...over,
+});
+/** Mila is with Marko J. on a temporary home: the request as its lister (Ana P.) reads it. */
+const stayRequest = (over: Partial<AdoptionRequestDto> = {}): AdoptionRequestDto => {
+  const base = requestFixture({
+    status: AdoptionRequestStatus.Completed,
+    decidedAt: '2026-11-10T10:00:00Z',
+    requesterContact: 'marko@example.rs',
+    listerContactReply: '+381 63 555 0101',
+    fosterWeeksOffered: 8,
+    stay: fosterStay(),
+  });
+  return {
+    ...base,
+    adoptionListing: {
+      ...base.adoptionListing,
+      purpose: AdoptionListingPurpose.Foster,
+      fosterWeeks: 6,
+      status: AdoptionListingStatus.Fostered,
+    },
+    ...over,
+  };
+};
+const fosterListing = (over: Partial<AdoptionListingDto> = {}) =>
+  listingFixture({
+    isMine: true,
+    purpose: AdoptionListingPurpose.Foster,
+    fosterWeeks: 6,
+    fosterProvides: FosterProvision.Food,
+    fosterMayAdopt: true,
+    status: AdoptionListingStatus.Fostered,
+    ...over,
+  });
+
+describeBothLayouts('AdoptionRequestDetailScreen: a foster stay', ({ renderScreen }) => {
+  beforeEach(() => {
+    mockRequest = stayRequest();
+    mockListing = fosterListing();
+  });
+
+  it('shows the lister the stay, not an adoption, with the days left and what they provide', async () => {
+    renderScreen(<AdoptionRequestDetailScreen />);
+
+    expect(await screen.findByText('Offer from Marko J.')).toBeTruthy();
+    expect(screen.getByTestId('foster-stay-block')).toBeTruthy();
+    expect(screen.getByText('Mila is staying with Marko J.')).toBeTruthy();
+    expect(screen.getByText('Ends in 5 days')).toBeTruthy();
+    expect(screen.getAllByText('Stay in progress').length).toBeGreaterThan(0);
+    await waitFor(() => expect(screen.getByText('Food')).toBeTruthy());
+    // The weeks the carer offered lead the answers.
+    expect(screen.getByText('Can take the animal for')).toBeTruthy();
+    expect(screen.getByText('About 8 weeks')).toBeTruthy();
+    // No adoption's completed block, and no agreement card: no fostering agreement exists.
+    expect(screen.queryByTestId('adoption-completed')).toBeNull();
+    expect(screen.queryByText(/agreement-card/)).toBeNull();
+    expect(screen.getByTestId('foster-agree-notice')).toBeTruthy();
+  });
+
+  it('lets the lister extend the stay by the weeks chosen', async () => {
+    renderScreen(<AdoptionRequestDetailScreen />);
+    fireEvent.press(await screen.findByText('Extend the stay'));
+
+    const dialog = screen.getByTestId('extend-stay-dialog');
+    expect(screen.getByText('+4 weeks')).toBeTruthy();
+    fireEvent.press(screen.getByLabelText('One week more'));
+    expect(screen.getByText('+5 weeks')).toBeTruthy();
+    await act(async () => {
+      fireEvent.press(within(dialog).getAllByText('Extend the stay').at(-1)!);
+    });
+    expect(mockExtend).toHaveBeenCalledWith(70, 5);
+    expect(mockShowSuccess).toHaveBeenCalledWith('The stay was extended');
+  });
+
+  it('ends the stay with the animal back and the listing open, or with the carer keeping it', async () => {
+    renderScreen(<AdoptionRequestDetailScreen />);
+    fireEvent.press(await screen.findByText('End the stay'));
+
+    let dialog = screen.getByTestId('end-stay-dialog');
+    expect(within(dialog).getByRole('checkbox', { name: 'Keep the listing open' })).toBeTruthy();
+    fireEvent.changeText(
+      within(dialog).getByLabelText('Note for Marko J. (optional)'),
+      ' Thank you! '
+    );
+    await act(async () => {
+      fireEvent.press(within(dialog).getAllByText('End the stay').at(-1)!);
+    });
+    expect(mockEnd).toHaveBeenCalledWith(70, { outcome: 0, relist: true, note: 'Thank you!' });
+
+    fireEvent.press(screen.getByText('End the stay'));
+    dialog = screen.getByTestId('end-stay-dialog');
+    fireEvent.press(within(dialog).getByText('Marko J. keeps the animal'));
+    expect(within(dialog).queryByRole('checkbox')).toBeNull();
+    expect(within(dialog).getByText(/becomes the pet of Marko J\./)).toBeTruthy();
+    await act(async () => {
+      fireEvent.press(within(dialog).getAllByText('End the stay').at(-1)!);
+    });
+    expect(mockEnd).toHaveBeenLastCalledWith(70, { outcome: 1, relist: false, note: null });
+  });
+
+  it('offers no "keeps the animal" where the listing doesn’t allow it', async () => {
+    mockListing = fosterListing({ fosterMayAdopt: false });
+    renderScreen(<AdoptionRequestDetailScreen />);
+    await waitFor(() => expect(screen.getByText('Food')).toBeTruthy());
+    fireEvent.press(screen.getByText('End the stay'));
+    expect(screen.queryByText('Marko J. keeps the animal')).toBeNull();
+  });
+
+  it('tells the lister when the carer can’t continue', async () => {
+    mockRequest = stayRequest({
+      stay: fosterStay({
+        carerCannotContinueAt: '2026-12-10T10:00:00Z',
+        carerCannotContinueReason: 'We are moving abroad.',
+      }),
+    });
+    renderScreen(<AdoptionRequestDetailScreen />);
+    expect(await screen.findByTestId('stay-cannot-continue')).toBeTruthy();
+    expect(screen.getByText(/We are moving abroad\./)).toBeTruthy();
+  });
+
+  it('lets the carer say once, with a reason, that they can’t continue', async () => {
+    mockUserId = 9;
+    mockRequest = stayRequest({ isMine: true, isForMyListing: false });
+    renderScreen(<AdoptionRequestDetailScreen />);
+
+    expect(await screen.findByText('Your offer for Mila')).toBeTruthy();
+    expect(screen.getByText('Mila is staying with you')).toBeTruthy();
+    expect(screen.queryByText('Extend the stay')).toBeNull();
+    expect(screen.queryByText('End the stay')).toBeNull();
+    expect(screen.getByText('Only Ana P. can end the stay.')).toBeTruthy();
+
+    fireEvent.press(screen.getByText("I can't continue"));
+    const dialog = screen.getByTestId('cannot-continue-dialog');
+    fireEvent.changeText(within(dialog).getByLabelText('Why?'), 'Too busy');
+    await act(async () => {
+      fireEvent.press(within(dialog).getByText('Tell Ana P.'));
+    });
+    expect(within(dialog).getByText('Tell the lister why (10 to 500 characters).')).toBeTruthy();
+    expect(mockCannot).not.toHaveBeenCalled();
+
+    fireEvent.changeText(within(dialog).getByLabelText('Why?'), ' We are moving abroad. ');
+    await act(async () => {
+      fireEvent.press(within(dialog).getByText('Tell Ana P.'));
+    });
+    expect(mockCannot).toHaveBeenCalledWith(70, 'We are moving abroad.');
+  });
+
+  it('shows an ended stay with how it ended and the lister’s note, and nothing to do', async () => {
+    mockRequest = stayRequest({
+      status: AdoptionRequestStatus.Ended,
+      requesterContact: null,
+      listerContactReply: null,
+      stay: fosterStay({
+        inProgress: false,
+        endedAt: '2026-12-12T10:00:00Z',
+        outcome: 0,
+        endNote: 'Thank you for everything.',
+      }),
+    });
+    mockListing = fosterListing({ status: AdoptionListingStatus.Available });
+    renderScreen(<AdoptionRequestDetailScreen />);
+
+    expect(await screen.findByText('The stay has ended')).toBeTruthy();
+    expect(screen.getByText('Returned')).toBeTruthy();
+    expect(screen.getByText('Stay ended')).toBeTruthy();
+    expect(screen.getByText('Note from Ana P.: Thank you for everything.')).toBeTruthy();
+    expect(screen.queryByText('Extend the stay')).toBeNull();
+    expect(screen.queryByText("I can't continue")).toBeNull();
+  });
+
+  it('shows a stay the carer kept as an adoption, still without the agreement card', async () => {
+    mockUserId = 9;
+    mockRequest = stayRequest({
+      isMine: true,
+      isForMyListing: false,
+      stay: fosterStay({ inProgress: false, endedAt: '2026-12-12T10:00:00Z', outcome: 1 }),
+    });
+    renderScreen(<AdoptionRequestDetailScreen />);
+    expect(await screen.findByTestId('adoption-completed')).toBeTruthy();
+    expect(screen.getByText('Kept by the carer')).toBeTruthy();
+    expect(screen.queryByText(/agreement-card/)).toBeNull();
   });
 });

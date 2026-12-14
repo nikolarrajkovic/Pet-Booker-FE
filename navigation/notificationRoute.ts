@@ -57,7 +57,7 @@ function adoptionListingRoute(listingId: number | null): NotificationRoute {
   return listingId ? [mine, { name: 'AdoptionListingDetail', params: { listingId } }] : [mine];
 }
 function adoptionRequestRoute(
-  tab: 'received' | 'sent',
+  tab: 'received' | 'sent' | 'fostering',
   requestId: number | null
 ): NotificationRoute {
   const mine = { name: 'MyAdoptions', params: { tab } };
@@ -194,6 +194,11 @@ export function routeForPayload(
     case NotificationType.AdoptionCompleted:
     case NotificationType.AdoptionListingRemoved:
       return adoptionRequestRoute('sent', p.adoptionRequestId);
+    // Fostering (FE-FO2): a stay changed, or ends soon: the stay's page, with the member's stays
+    // behind it (either side; one that ended has left that list, but its page still opens).
+    case NotificationType.FosterStayChanged:
+    case NotificationType.FosterEndingSoon:
+      return adoptionRequestRoute('fostering', p.adoptionRequestId);
 
     // ── Forum (Community) ─────────────────────────────────────────────────────────────────
     // A reply on the member's topic: the topic, newest replies first, with the forum behind it.

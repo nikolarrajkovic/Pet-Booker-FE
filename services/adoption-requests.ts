@@ -20,12 +20,18 @@ export const AdoptionRequestStatus = {
   Withdrawn: 3,
   Closed: 4,
   Completed: 5,
+  /** Fostering: a stay that ended with the animal returned, or closed by the system. */
+  Ended: 6,
 } as const;
 export type AdoptionRequestStatusValue =
   (typeof AdoptionRequestStatus)[keyof typeof AdoptionRequestStatus];
 
-/** Whose requests a search returns: sent by the caller, received on their listings, or all (admins). */
-export const AdoptionRequestView = { Sent: 0, Received: 1, All: 2 } as const;
+/**
+ * Whose requests a search returns: sent by the caller, received on their listings, all (admins),
+ * or the foster stays in progress on either side, soonest end first (`Stays`; admins get
+ * everyone's). `Stays` takes no `isOpen`: a stay's request is Completed, which "open" leaves out.
+ */
+export const AdoptionRequestView = { Sent: 0, Received: 1, All: 2, Stays: 3 } as const;
 export type AdoptionRequestViewValue =
   (typeof AdoptionRequestView)[keyof typeof AdoptionRequestView];
 
@@ -58,6 +64,30 @@ export type AdoptionListingCardDto = {
   /** UTC instant; set while Reserved: since when a paused requester waits. */
   reservedAt: string | null;
   listedBy: AdoptionPerson | null;
+  /** Fostering: `AdoptionListingPurpose` (0 Adoption, 1 Foster), and a foster listing's weeks. */
+  purpose: number;
+  fosterWeeks: number | null;
+};
+
+/**
+ * A foster stay (`fostering.md` §2.8): the request became one when the animal moved in. Seen by
+ * the two parties and admins, never withheld. Dates are "YYYY-MM-DD" (the business date), the
+ * rest UTC instants.
+ */
+export type FosterStayDto = {
+  startedOn: string;
+  /** The end date as it stands; moved by an extension. */
+  until: string;
+  endedAt: string | null;
+  /** `FosterEndOutcome` (0 Returned, 1 KeptByCarer, 2 Closed); null while in progress. */
+  outcome: number | null;
+  /** The lister's note on the end, shown to both. */
+  endNote: string | null;
+  /** The carer said they can't continue (once per stay), with their reason. */
+  carerCannotContinueAt: string | null;
+  carerCannotContinueReason: string | null;
+  /** Moved in and not ended. */
+  inProgress: boolean;
 };
 
 /** A request as the API reads it (adoption-backend.md §6.5). The questionnaire is null when withheld. */
@@ -79,6 +109,8 @@ export type AdoptionRequestDto = {
   otherPetsDetails: string | null;
   experience: string | null;
   hoursAlonePerDay: number | null;
+  /** Fostering: for how many weeks the requester can take the animal; withheld like the answers. */
+  fosterWeeksOffered: number | null;
   /** The requester's own; the lister's once Accepted or Completed; admins'. */
   requesterContact: string | null;
   confirmsAdult: boolean;
@@ -105,6 +137,8 @@ export type AdoptionRequestDto = {
   closedByModerator: boolean;
   /** The lister's view of a request that ended over 30 days ago. */
   answersWithheld: boolean;
+  /** The foster stay this request became; null when it never became one. */
+  stay: FosterStayDto | null;
 };
 
 /** `POST /api/adoption-requests`. No `agreementVersion`: the server sets it. */
@@ -123,10 +157,15 @@ export type CreateAdoptionRequestWrite = {
   otherPetsDetails: string | null;
   experience: string | null;
   hoursAlonePerDay: number;
+  /** A foster listing's offer: 1–52 weeks; null for an adoption. */
+  fosterWeeksOffered: number | null;
   requesterContact: string;
   /** Always shown, must be ticked. */
   confirmsAdult: boolean;
-  /** The consent box's value while it is shown (the agreement is published); false otherwise. */
+  /**
+   * The consent box's value while it is shown (the agreement is published, on an adoption);
+   * false otherwise: no fostering agreement exists, so a foster offer never asks for it.
+   */
   acceptsAgreement: boolean;
 };
 
@@ -139,15 +178,17 @@ export type AdoptionRequestQuery = {
   perPage?: number;
 };
 
-/** Requests, newest first. */
+/** Requests, newest first; stays (`View=Stays`), soonest end first. */
 export function getAdoptionRequestsPage(
   q: AdoptionRequestQuery
 ): Promise<PagedResult<AdoptionRequestDto>> {
+  const stays = q.view === AdoptionRequestView.Stays;
   return apiPage<AdoptionRequestDto>(PATH, {
     query: {
       View: q.view,
       Status: q.status,
-      IsOpen: q.isOpen,
+      // A stay's request is Completed, which "open" would filter out.
+      IsOpen: stays ? undefined : q.isOpen,
       AdoptionListingId: q.adoptionListingId,
       Page: q.page ?? 1,
       PerPage: q.perPage ?? 20,
@@ -213,4 +254,37 @@ export function withdrawAdoptionRequest(id: number) {
 /** "Mark as adopted": completes the accepted request; the listing becomes Adopted. */
 export function completeAdoptionRequest(id: number) {
   return action(id, 'complete', {}, 'Failed to mark the adoption.');
+}
+
+// ── Fostering: the stay (`fostering.md` §2.6) ───────────────────────────────────────────────────
+
+/** The carer's "I can't continue" reason: 10 to 500 characters. */
+export const FOSTER_CANNOT_CONTINUE_MIN = 10;
+export const FOSTER_TEXT_MAX = 500;
+
+/** The lister moves the stay's end date by `weeks` (1–26), at most 52 weeks from its start. */
+export function extendFosterStay(id: number, weeks: number) {
+  return action(id, 'extend-foster', { weeks }, 'Failed to extend the stay.');
+}
+
+/**
+ * The lister ends the stay: the animal came back (`Returned`; `relist` keeps the listing open,
+ * otherwise it is withdrawn), or the carer keeps it (`KeptByCarer`, where the listing allows it).
+ * An optional note, which the carer reads.
+ */
+export function endFosterStay(
+  id: number,
+  end: { outcome: number; relist: boolean; note?: string | null }
+) {
+  return action(
+    id,
+    'end-foster',
+    { outcome: end.outcome, relist: end.relist, note: end.note?.trim() || null },
+    'Failed to end the stay.'
+  );
+}
+
+/** The carer can't keep the animal any longer: tells the lister once, with a reason. */
+export function carerCannotContinue(id: number, reason: string) {
+  return action(id, 'cannot-continue', { reason: reason.trim() }, 'Failed to tell the lister.');
 }

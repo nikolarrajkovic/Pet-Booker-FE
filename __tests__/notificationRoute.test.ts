@@ -271,6 +271,20 @@ describe('routeForNotification — one destination per type', () => {
     }
   });
 
+  it('opens a stay that changed or ends soon behind My adoptions → Fostering (72, 73)', () => {
+    for (const name of ['FosterStayChanged', 'FosterEndingSoon'] as const) {
+      expect(
+        routeForNotification(stored(name, { adoptionListingId: 12, adoptionRequestId: 70 }))
+      ).toEqual([
+        { name: 'MyAdoptions', params: { tab: 'fostering' } },
+        { name: 'AdoptionRequestDetail', params: { requestId: 70 } },
+      ]);
+      expect(routeForNotification(stored(name))).toEqual([
+        { name: 'MyAdoptions', params: { tab: 'fostering' } },
+      ]);
+    }
+  });
+
   it('never strands a notification, however little the payload says', () => {
     for (const name of names) {
       const route = routeForNotification(stored(name));

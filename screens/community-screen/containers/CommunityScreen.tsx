@@ -77,6 +77,13 @@ export default function CommunityScreen() {
           many: 'community.adoptionNewRequests',
         })
       : null,
+    adoption.staysEndingSoon
+      ? tPlural(adoption.staysEndingSoon, {
+          one: 'community.adoptionStaysEndingOne',
+          few: 'community.adoptionStaysEndingFew',
+          many: 'community.adoptionStaysEnding',
+        })
+      : null,
     adoption.sentAccepted
       ? tPlural(adoption.sentAccepted, {
           one: 'community.adoptionAcceptedOne',

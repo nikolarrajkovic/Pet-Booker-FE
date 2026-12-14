@@ -32,6 +32,7 @@ import {
   type AdoptionRequestDto,
 } from '../../../services/adoption-requests';
 import AdoptionRequestCard from '../components/AdoptionRequestCard';
+import FosterStayCard from '../components/FosterStayCard';
 import ConfirmStillAvailableRow from '../components/ConfirmStillAvailableRow';
 import OwnerListingCard from '../components/OwnerListingCard';
 import { confirmDue } from '../adoptionFormat';
@@ -40,8 +41,8 @@ import { useAdoptionCounts } from '../useAdoptionCounts';
 import { useRequestActions } from '../useRequestActions';
 import { useAdoptionReportBlock } from '../useAdoptionReportBlock';
 
-export type MyAdoptionsTab = 'listings' | 'received' | 'sent';
-const TAB_KEYS: readonly MyAdoptionsTab[] = ['listings', 'received', 'sent'];
+export type MyAdoptionsTab = 'listings' | 'received' | 'sent' | 'fostering';
+const TAB_KEYS: readonly MyAdoptionsTab[] = ['listings', 'received', 'sent', 'fostering'];
 
 const TABS: readonly FilterTab<MyAdoptionsTab>[] = [
   {
@@ -65,15 +66,23 @@ const TABS: readonly FilterTab<MyAdoptionsTab>[] = [
     activeColor: '#7C3AED',
     activeBg: '#EDE9FE',
   },
+  {
+    key: 'fostering',
+    labelKey: 'adoption.tabFostering',
+    icon: 'home-outline',
+    activeColor: '#B45309',
+    activeBg: '#FEF3C7',
+  },
 ];
 const PAGE_SIZE = 20;
 
 /**
- * My adoptions (`/community/adoption/mine?tab=listings|received|sent`, backend
+ * My adoptions (`/community/adoption/mine?tab=listings|received|sent|fostering`, backend
  * `docs/community/adoption-frontend.md` §6.3.5): the member's own listings, the requests on them,
  * and the requests they sent, each Open or Closed and paged by the server. A `listingId` narrows
  * Requests received to one listing (from "See requests" on it). Answering a request happens on its
- * card or its page.
+ * card or its page. Fostering (`fostering.md` §5.2, FE-FO2) lists the stays in progress on either
+ * side, soonest end first; it has no Open or Closed (an ended stay is a closed request).
  */
 export default function MyAdoptionsScreen() {
   const navigation = useNavigation<any>();
@@ -92,7 +101,8 @@ export default function MyAdoptionsScreen() {
   const tab: MyAdoptionsTab = requested && TAB_KEYS.includes(requested) ? requested : 'listings';
   const listingId = Number(route.params?.listingId);
   const forListing = tab === 'received' && Number.isFinite(listingId) ? listingId : undefined;
-  const open = route.params?.closed !== 'true' && route.params?.closed !== true;
+  const stays = tab === 'fostering';
+  const open = stays || (route.params?.closed !== 'true' && route.params?.closed !== true);
   const enabled = userId > 0 && !isProviderProfile;
 
   const fetchListings = useCallback(
@@ -111,8 +121,13 @@ export default function MyAdoptionsScreen() {
   const fetchRequests = useCallback(
     (page: number) =>
       getAdoptionRequestsPage({
-        view: tab === 'sent' ? AdoptionRequestView.Sent : AdoptionRequestView.Received,
-        isOpen: open,
+        view:
+          tab === 'fostering'
+            ? AdoptionRequestView.Stays
+            : tab === 'sent'
+              ? AdoptionRequestView.Sent
+              : AdoptionRequestView.Received,
+        isOpen: tab === 'fostering' ? undefined : open,
         adoptionListingId: forListing,
         page,
         perPage: PAGE_SIZE,
@@ -138,7 +153,7 @@ export default function MyAdoptionsScreen() {
   const actions = useRequestActions({
     onDone: (updated) =>
       requests.setItems((rows) =>
-        isOpenRequest(updated.status) === open
+        (stays ? !!updated.stay?.inProgress : isOpenRequest(updated.status) === open)
           ? rows.map((r) => (r.id === updated.id ? updated : r))
           : rows.filter((r) => r.id !== updated.id)
       ),
@@ -164,15 +179,21 @@ export default function MyAdoptionsScreen() {
       t('adoption.thisAnimal'))
     : null;
 
-  const emptyMessage = !open
-    ? t('adoption.emptyClosed')
-    : tab === 'listings'
-      ? t('adoption.emptyMyListings')
-      : tab === 'received'
-        ? t('adoption.emptyReceived')
-        : t('adoption.emptySent');
-  const emptyAction =
-    open && tab === 'listings'
+  const emptyMessage = stays
+    ? t('adoption.emptyStays')
+    : !open
+      ? t('adoption.emptyClosed')
+      : tab === 'listings'
+        ? t('adoption.emptyMyListings')
+        : tab === 'received'
+          ? t('adoption.emptyReceived')
+          : t('adoption.emptySent');
+  const emptyAction = stays
+    ? {
+        label: t('adoption.browseFoster'),
+        onPress: () => navigation.navigate('AdoptionList', { purpose: 'foster' }),
+      }
+    : open && tab === 'listings'
       ? { label: t('adoption.addListing'), onPress: addListing }
       : open && tab === 'sent'
         ? { label: t('adoption.browseAnimals'), onPress: () => navigation.navigate('AdoptionList') }
@@ -187,10 +208,11 @@ export default function MyAdoptionsScreen() {
         listings: counts.activeListings ?? 0,
         received: counts.receivedPending ?? 0,
         sent: counts.sentOpen ?? 0,
+        fostering: (counts.fosteringNow ?? 0) + (counts.fosteredOut ?? 0),
       }}
     />
   );
-  const filters = (
+  const filters = stays ? null : (
     <View
       style={{
         flexDirection: 'row',
@@ -255,21 +277,35 @@ export default function MyAdoptionsScreen() {
             }
           />
         ))
-      : requests.items.map((request) => (
-          <AdoptionRequestCard
-            key={request.id}
-            request={request}
-            role={tab === 'sent' ? 'requester' : 'lister'}
-            actions={actions}
-            contentActions={(() => {
-              const other = tab === 'sent' ? request.adoptionListing.listedBy : request.requester;
-              return [
-                moderation.reportRequest(request.id, other),
-                ...moderation.blockMember(other),
-              ];
-            })()}
-          />
-        ));
+      : stays
+        ? requests.items.map((request) => (
+            <FosterStayCard
+              key={request.id}
+              request={request}
+              today={today}
+              contentActions={(() => {
+                const other = request.isMine ? request.adoptionListing.listedBy : request.requester;
+                return request.isMine || request.isForMyListing
+                  ? [moderation.reportRequest(request.id, other), ...moderation.blockMember(other)]
+                  : [];
+              })()}
+            />
+          ))
+        : requests.items.map((request) => (
+            <AdoptionRequestCard
+              key={request.id}
+              request={request}
+              role={tab === 'sent' ? 'requester' : 'lister'}
+              actions={actions}
+              contentActions={(() => {
+                const other = tab === 'sent' ? request.adoptionListing.listedBy : request.requester;
+                return [
+                  moderation.reportRequest(request.id, other),
+                  ...moderation.blockMember(other),
+                ];
+              })()}
+            />
+          ));
 
   return (
     <ScreenLayout
@@ -303,7 +339,9 @@ export default function MyAdoptionsScreen() {
                 isLoading={active.isLoading}
                 error={active.error}
                 isEmpty={active.items.length === 0}
-                emptyIcon={tab === 'listings' ? 'paw-outline' : 'mail-open-outline'}
+                emptyIcon={
+                  tab === 'listings' ? 'paw-outline' : stays ? 'home-outline' : 'mail-open-outline'
+                }
                 emptyMessage={emptyMessage}
                 emptyAction={emptyAction}>
                 <ResponsiveGrid columns={{ mobile: 1, tablet: 1, desktop: 2 }} gap={12} rowGap={0}>

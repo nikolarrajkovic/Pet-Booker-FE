@@ -45,7 +45,7 @@ const AGE_MONTHS = {
 } as const;
 
 /** Whole days from `from` to `to` (both "YYYY-MM-DD"); null when either is unreadable. */
-function daysBetween(from: string, to: string): number | null {
+export function daysBetween(from: string, to: string): number | null {
   const a = parseDateOnly(from);
   const b = parseDateOnly(to);
   if (!a || !b) return null;

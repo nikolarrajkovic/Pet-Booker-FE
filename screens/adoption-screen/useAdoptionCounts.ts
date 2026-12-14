@@ -8,6 +8,10 @@ export type AdoptionCounts = {
   sentAccepted: number | null;
   sentOpen: number | null;
   activeListings: number | null;
+  /** Fostering: the member's stays as the carer, as the lister, and those ending within a week. */
+  fosteringNow: number | null;
+  fosteredOut: number | null;
+  staysEndingSoon: number | null;
 };
 
 /**
@@ -29,22 +33,30 @@ export function useAdoptionCounts(enabled = true): AdoptionCounts {
     sentAccepted: summary?.sentAccepted ?? null,
     sentOpen: summary?.sentOpen ?? null,
     activeListings: summary?.activeListings ?? null,
+    fosteringNow: summary?.fosteringNow ?? null,
+    fosteredOut: summary?.fosteredOut ?? null,
+    staysEndingSoon: summary?.staysEndingSoon ?? null,
   };
 }
 
 export type AdoptionTileTarget =
-  | { name: 'MyAdoptions'; params: { tab: 'received' | 'sent' } }
+  | { name: 'MyAdoptions'; params: { tab: 'received' | 'sent' | 'fostering' } }
   | { name: 'AdoptionList'; params?: undefined };
 
 /**
  * Where the Community hub's adoption card leads: to the requests waiting for the member's answer,
- * else to a request of theirs that was accepted, else to the list.
+ * else to the stays that end within a week (FE-FO2), else to a request of theirs that was
+ * accepted, else to the list.
  */
 export function adoptionTileTarget(
-  counts: Pick<AdoptionCounts, 'receivedPending' | 'sentAccepted'>
+  counts: Pick<AdoptionCounts, 'receivedPending' | 'sentAccepted'> &
+    Partial<Pick<AdoptionCounts, 'staysEndingSoon'>>
 ): AdoptionTileTarget {
   if ((counts.receivedPending ?? 0) > 0) {
     return { name: 'MyAdoptions', params: { tab: 'received' } };
+  }
+  if ((counts.staysEndingSoon ?? 0) > 0) {
+    return { name: 'MyAdoptions', params: { tab: 'fostering' } };
   }
   if ((counts.sentAccepted ?? 0) > 0) return { name: 'MyAdoptions', params: { tab: 'sent' } };
   return { name: 'AdoptionList' };

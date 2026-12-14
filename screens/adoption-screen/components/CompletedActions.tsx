@@ -10,6 +10,7 @@ import { showAlert } from '../../../services/alert';
 import { getErrorMessage } from '../../../services/http';
 import { deletePet, type PetResponse } from '../../../services/pets';
 import type { AdoptionRequestDto } from '../../../services/adoption-requests';
+import { isFosterRequest } from '../fosterStay';
 import { animalName } from '../requestActions';
 
 type Props = {
@@ -72,11 +73,14 @@ export default function CompletedActions({ request, listingPetId, pets, onPetRem
             })
           : t('adoption.completedAdopter', { name })}
       </Text>
-      <AdoptionAgreementCard
-        variant="completed"
-        role={isLister ? 'giver' : 'adopter'}
-        style={{ marginTop: 12 }}
-      />
+      {/* A carer who kept a foster animal never agreed to the adoption agreement's template. */}
+      {isFosterRequest(request) ? null : (
+        <AdoptionAgreementCard
+          variant="completed"
+          role={isLister ? 'giver' : 'adopter'}
+          style={{ marginTop: 12 }}
+        />
+      )}
       {request.isMine ? (
         <View className="mt-3">
           <Button

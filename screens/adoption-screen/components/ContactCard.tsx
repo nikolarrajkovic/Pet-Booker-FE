@@ -7,6 +7,7 @@ import { useLocale } from '../../../context/LocaleContext';
 import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import type { AdoptionRequestDto } from '../../../services/adoption-requests';
 import { contactLink } from '../adoptionFormat';
+import { isFosterRequest } from '../fosterStay';
 
 type Props = {
   request: AdoptionRequestDto;
@@ -18,8 +19,9 @@ type Props = {
  * The contacts an accepted request reveals (backend `docs/community/adoption-frontend.md` §6.3.6):
  * the other side's, with Call or E-mail when the value is a phone number or an address, and what
  * the viewer shared. On the request page it adds the safety tips and, under the contacts, the
- * agreement's handover card. Nothing renders while the other side's contact is not readable (before
- * acceptance, across a block, or removed by moderators).
+ * agreement's handover card; an offer of a temporary home, which has no agreement, the reminder to
+ * write down what the two agree. Nothing renders while the other side's contact is not readable
+ * (before acceptance, across a block, or removed by moderators).
  */
 export default function ContactCard({ request, compact }: Props) {
   const { t } = useLocale();
@@ -31,6 +33,7 @@ export default function ContactCard({ request, compact }: Props) {
     ? (request.requester?.displayName ?? t('community.deletedMember'))
     : (request.adoptionListing.listedBy?.displayName ?? t('community.deletedMember'));
   if (!theirs) return null;
+  const foster = isFosterRequest(request);
   const link = contactLink(theirs);
   const isMail = link?.startsWith('mailto:');
 
@@ -68,11 +71,18 @@ export default function ContactCard({ request, compact }: Props) {
         ) : null}
         {compact ? null : (
           <Text className={`mt-3 text-sm leading-5 ${subtextColor}`}>
-            {t('adoption.safetyTips')}
+            {t(foster ? 'adoption.safetyTipsFoster' : 'adoption.safetyTips')}
           </Text>
         )}
+        {!compact && foster ? (
+          <Text testID="foster-agree-notice" className={`mt-2 text-sm leading-5 ${textColor}`}>
+            {t('adoption.fosterAgreeNotice')}
+          </Text>
+        ) : null}
       </View>
-      {compact ? null : <AdoptionAgreementCard variant="handover" style={{ marginTop: 12 }} />}
+      {compact || foster ? null : (
+        <AdoptionAgreementCard variant="handover" style={{ marginTop: 12 }} />
+      )}
     </View>
   );
 }

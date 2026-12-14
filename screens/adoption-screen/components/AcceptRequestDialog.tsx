@@ -12,6 +12,7 @@ import {
   type ContactChoice,
   type ContactUser,
 } from '../contactChoice';
+import { isFosterRequest } from '../fosterStay';
 import { animalName } from '../requestActions';
 import ContactChoiceChips from './ContactChoiceChips';
 
@@ -67,6 +68,7 @@ export default function AcceptRequestDialog({
 
   const requester = request?.requester?.displayName ?? t('community.deletedMember');
   const name = request ? animalName(request.adoptionListing, t('adoption.thisAnimal')) : '';
+  const foster = !!request && isFosterRequest(request);
   const problem = validateContactReply(choice, user);
   const error = attempted && problem ? t(problem, { requester }) : (serverError ?? undefined);
 
@@ -87,10 +89,10 @@ export default function AcceptRequestDialog({
         <Text
           accessibilityRole="header"
           style={{ color: hex.text, fontSize: 18, fontWeight: '700', marginBottom: 6 }}>
-          {t('adoption.acceptTitle', { requester })}
+          {t(foster ? 'adoption.acceptOfferTitle' : 'adoption.acceptTitle', { requester })}
         </Text>
         <Text className={subtextColor} style={{ fontSize: 13, marginBottom: 16 }}>
-          {t('adoption.acceptBody', { name, requester })}
+          {t(foster ? 'adoption.acceptBodyFoster' : 'adoption.acceptBody', { name, requester })}
         </Text>
         <ContactChoiceChips
           label={t('adoption.contactReplyLabel', { requester })}

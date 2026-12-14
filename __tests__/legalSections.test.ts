@@ -84,6 +84,18 @@ describe.each(Object.entries(DICTIONARIES))('%s legal texts', (lang, dict) => {
     expect(legal.privacyS6Body).toMatch(/30/);
   });
 
+  it('covers fostering in the Terms and the Privacy Policy (FE-FO2, LAW-23)', () => {
+    // Terms 10 (a stay is the two members' arrangement) and Privacy 2, 4 and 6 (its data, its
+    // reminders, when its texts are erased) name the temporary home in each language.
+    const fosterWord = { en: /temporary home|stay/i, sr: /privremen/i, ru: /передержк/i }[lang]!;
+    for (const key of ['termsS10Body', 'privacyS2Body', 'privacyS4Body', 'privacyS6Body']) {
+      expect(legal[key]).toMatch(fosterWord);
+    }
+    // The stay's reminder is the week before (Community:Adoption:FosterEndingSoonDays).
+    const week = { en: /a week before/i, sr: /nedelju dana pre/i, ru: /за неделю/i }[lang]!;
+    expect(legal.privacyS4Body).toMatch(week);
+  });
+
   it("states the adoption follow-ups' periods (FE-A8, LAW-21)", () => {
     // Terms 10: an unconfirmed listing leaves the list (Community:Adoption:UnconfirmedHiddenAfter).
     expect(legal.termsS10Body).toMatch(/45/);
