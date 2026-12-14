@@ -3864,6 +3864,24 @@ const ru: TranslationDict = {
     empty: 'Платежей не найдено.',
     loadFailed: 'Не удалось загрузить платежи.',
   },
+  placeMap: {
+    largerMap: 'Открыть карту',
+    directions: 'Маршрут',
+    around: 'Район: {place}',
+    approximateArea: 'Примерный район',
+    areaHint: 'Примерный район. Точный адрес будет виден после бронирования.',
+    distanceFromYou: '{distance} от вас',
+    serviceHere: 'Услуга проходит здесь.',
+    comesToYou: 'Приходят к вам',
+    basedAround: 'Находятся в районе: {place}',
+    whereBased: 'Где находятся',
+    previewTitle: 'Что видят клиенты',
+    previewExact: 'Клиенты видят эту точку на вашей странице и могут проложить к ней маршрут.',
+    previewArea:
+      'До бронирования клиенты видят примерный район, а не вашу улицу. Добавьте адрес компании или адрес этой услуги, чтобы показать точную метку.',
+    businessAddress: 'Адрес компании',
+    accountAddress: 'Адрес аккаунта',
+  },
 };
 
 export default ru;

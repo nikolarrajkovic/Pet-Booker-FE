@@ -1,4 +1,6 @@
 import { addressLabel } from '../../../services/geocoding';
+import LocationCard from '../../../components/shared/LocationCard';
+import { areaName, providerPlace } from '../../../services/place-map';
 import BookingCartPill from '../../../components/shared/BookingCartPill';
 import React from 'react';
 import { ScrollView, Text, View, TouchableOpacity, ActivityIndicator } from 'react-native';
@@ -122,7 +124,18 @@ export default function ProviderDetailScreen() {
   // All of a provider's services are priced in the same currency (the server converts every amount
   // to the caller's display currency), so the first service's stamp speaks for the "from" price.
   const providerCurrency = services[0]?.currency;
-  const address = provider.address ? addressLabel(provider.address) : null;
+  // Where the partner is: their business address as a pin, else (their account address standing
+  // in) an area around it with the town's name, never the street (`services/place-map.ts`). The
+  // record carries both levels; a view model from a list only knows the effective one, so until
+  // the record arrives the town is all that is said.
+  const place = providerRecord ? providerPlace(providerRecord) : null;
+  const area = areaName(place?.address ?? provider.address);
+  const address =
+    place?.precision === 'exact' && place.address
+      ? addressLabel(place.address)
+      : area
+        ? t('placeMap.basedAround', { place: area })
+        : null;
 
   return (
     <View className={`flex-1 ${bgColor}`} style={{ paddingTop: topInset }}>
@@ -235,19 +248,23 @@ export default function ProviderDetailScreen() {
             {about ? <Text className={`${subtextColor} leading-6`}>{about}</Text> : null}
           </View>
         ) : null}
-        {/* Location — uses the real provider address when available */}
+        {/* Location: general information about the partner, wherever their services happen. */}
         <View className={`mb-4 ${gutter.px}`}>
           <Text className={`text-lg font-semibold ${textColor} mb-3`}>{t('shared.location')}</Text>
-          <View
-            className={`${isDarkMode ? 'bg-[#243447]' : 'bg-gray-50'} items-center rounded-2xl p-4`}>
-            <View className="mb-2 h-12 w-12 items-center justify-center rounded-full bg-brand-100">
-              <Ionicons name="location" size={24} color={BRAND_GREEN} />
+          {place ? (
+            <LocationCard places={[place]} title={provider.name} />
+          ) : (
+            <View
+              className={`${isDarkMode ? 'bg-[#243447]' : 'bg-gray-50'} items-center rounded-2xl p-4`}>
+              <View className="mb-2 h-12 w-12 items-center justify-center rounded-full bg-brand-100">
+                <Ionicons name="location" size={24} color={BRAND_GREEN} />
+              </View>
+              <Text
+                className={`${isDarkMode ? 'text-gray-300' : 'text-gray-700'} text-center font-medium`}>
+                {recordLoading ? t('shared.loadingMap') : t('providerDetail.locationAfterBooking')}
+              </Text>
             </View>
-            <Text
-              className={`${isDarkMode ? 'text-gray-300' : 'text-gray-700'} text-center font-medium`}>
-              {address || t('providerDetail.locationAfterBooking')}
-            </Text>
-          </View>
+          )}
         </View>
 
         {/* Services or loading */}

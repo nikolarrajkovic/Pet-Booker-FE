@@ -21,6 +21,8 @@ import { useLocale } from '../../../context/LocaleContext';
 import ScreenLayout from '../../../components/shared/ScreenLayout';
 import FormCard from '../../../components/shared/FormCard';
 import MapAddressPicker from '../../../components/shared/MapAddressPicker';
+import LocationCard from '../../../components/shared/LocationCard';
+import { exactPlace } from '../../../services/place-map';
 import PhoneInput from '../../../components/shared/PhoneInput';
 import ServiceTypePicker from '../../../components/shared/ServiceTypePicker';
 import {
@@ -500,6 +502,29 @@ export default function BusinessProfileScreen() {
                   {t('businessProfile.useAccountAddress')}
                 </Text>
               </TouchableOpacity>
+            ) : null}
+            {/* What customers see on the partner page: a pin for a business address, an area
+                around the account address otherwise (services/place-map.ts). */}
+            {currentAddress ? (
+              <View className="mt-4">
+                <Text className={`mb-2 text-sm font-semibold ${textColor}`}>
+                  {t('placeMap.previewTitle')}
+                </Text>
+                <LocationCard
+                  height={160}
+                  places={[
+                    ownAddress
+                      ? exactPlace('business-preview', 'business', ownAddress)
+                      : {
+                          ...exactPlace('business-preview', 'business', currentAddress)!,
+                          precision: 'area',
+                        },
+                  ]}
+                />
+                <Text className={`mt-2 text-xs ${subtextColor}`}>
+                  {ownAddress ? t('placeMap.previewExact') : t('placeMap.previewArea')}
+                </Text>
+              </View>
             ) : null}
           </View>
 
