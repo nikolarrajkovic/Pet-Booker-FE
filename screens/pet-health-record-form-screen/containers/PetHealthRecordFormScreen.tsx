@@ -33,6 +33,7 @@ import {
   toRecordBody,
   toRecordInput,
   updatePetHealthRecord,
+  uploadAttachments,
   type HealthRecordField,
   type PetHealthRecordDto,
   type PetHealthRecordInput,
@@ -41,6 +42,7 @@ import { useHealthOverview } from '../../health-records-screen/useHealthOverview
 import RecordTypePicker from '../components/RecordTypePicker';
 import DateField from '../components/DateField';
 import FollowUpPicker from '../components/FollowUpPicker';
+import AttachmentPicker from '../components/AttachmentPicker';
 import { addToDateOnly, todayDateOnly } from '../healthDates';
 import {
   EARLIEST_RECORD_DATE,
@@ -89,6 +91,7 @@ const emptyInput = (petId: number, type: number | null, today: string): PetHealt
   vetName: '',
   notes: '',
   followUpOfRecordId: null,
+  attachments: [],
 });
 
 /** "Log the next one": the new record starts as the due item's kind, product, title, clinic and vet. */
@@ -114,7 +117,7 @@ function followUpInput(
  * two routes: `AddPetHealthRecord` (`pets/:petId/health/new`, optionally `type` and `followUpOf`)
  * and `EditPetHealthRecord` (`pets/:petId/health/:recordId/edit`). Which details are asked for, and
  * which are required, comes from `/enums` (`fieldsFor`): the API's own table, never a copy here.
- * No attachments yet: that section arrives with FE-H3, with no placeholder before it.
+ * Files (FE-H3) come last: picked here, uploaded one by one when the record is saved.
  */
 export default function PetHealthRecordFormScreen() {
   const route = useRoute<any>();
@@ -231,6 +234,8 @@ function HealthRecordForm({ initial, recordId, today, dueSoonDays, onSaved }: Fo
   const [values, setValues] = useState<PetHealthRecordInput>(initial);
   const [hasAttemptedSave, setHasAttemptedSave] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // "Uploading {n} of {total}…" while the new files go up, one request each.
+  const [uploading, setUploading] = useState<{ n: number; total: number } | null>(null);
   const set = <K extends keyof PetHealthRecordInput>(key: K, value: PetHealthRecordInput[K]) =>
     setValues((v) => ({ ...v, [key]: value }));
 
@@ -269,7 +274,13 @@ function HealthRecordForm({ initial, recordId, today, dueSoonDays, onSaved }: Fo
     }
     setIsSubmitting(true);
     try {
-      const body = toRecordBody(values, fields);
+      // Files first, one request each; a file an earlier try already uploaded isn't sent again.
+      const uploaded = await uploadAttachments(values.attachments, (n, total) =>
+        setUploading({ n, total })
+      );
+      setUploading(null);
+      if (uploaded.items) set('attachments', uploaded.items);
+      const body = toRecordBody(values, fields, uploaded.body);
       if (recordId) await updatePetHealthRecord(recordId, body);
       else await createPetHealthRecord(body);
       showSuccess(t('health.saved'));
@@ -277,6 +288,7 @@ function HealthRecordForm({ initial, recordId, today, dueSoonDays, onSaved }: Fo
     } catch (error) {
       showError(getErrorMessage(error, t('health.saveFailed')));
     } finally {
+      setUploading(null);
       setIsSubmitting(false);
     }
   };
@@ -478,6 +490,15 @@ function HealthRecordForm({ initial, recordId, today, dueSoonDays, onSaved }: Fo
             />
 
             {textInput('notes', t('health.notes'))}
+
+            {/* An older API says nothing about files: the section then stays away. */}
+            {values.attachments ? (
+              <AttachmentPicker
+                value={values.attachments}
+                onChange={(next) => set('attachments', next)}
+                disabled={isSubmitting}
+              />
+            ) : null}
           </>
         ) : null}
 
@@ -488,7 +509,11 @@ function HealthRecordForm({ initial, recordId, today, dueSoonDays, onSaved }: Fo
           onPress={save}
           style={{ opacity: isSubmitting ? 0.7 : 1 }}
           className="mt-2 items-center rounded-2xl bg-brand-500 py-4">
-          {isSubmitting ? (
+          {uploading ? (
+            <Text className="text-lg font-bold text-white">
+              {t('health.uploading', { n: uploading.n, total: uploading.total })}
+            </Text>
+          ) : isSubmitting ? (
             <ActivityIndicator color="white" />
           ) : (
             <Text className="text-lg font-bold text-white">{t('health.save')}</Text>

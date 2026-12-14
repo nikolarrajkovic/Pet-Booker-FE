@@ -36,6 +36,19 @@ function dataUriToFile(dataUri: string, name: string): File {
   return new File([bytes], nameWithExt, { type });
 }
 
+/**
+ * Reads a browser `File` (what DocumentPicker hands back on the web) as a base64 data URI with
+ * FileReader: in memory, no network. The web upload path takes data URIs.
+ */
+export function fileToDataUri(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
 export type UploadedFile = {
   id: string;
   src: string;

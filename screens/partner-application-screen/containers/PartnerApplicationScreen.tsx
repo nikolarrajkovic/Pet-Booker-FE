@@ -35,6 +35,7 @@ import {
 import { getUser, UserDto } from '../../../services/users';
 import { ApiError, getErrorMessage } from '../../../services/http';
 import { addressLabel } from '../../../services/geocoding';
+import { fileToDataUri } from '../../../services/files';
 import LegalAgreement from '../../../components/shared/LegalAgreement';
 import { showAlert } from '../../../services/alert';
 import { usePageGutter } from '../../../hooks/usePageGutter';
@@ -56,16 +57,6 @@ const FIELD_LABELS: Record<ApplicationField, TranslationKey> = {
   profilePhoto: 'partnerApplication.profilePhoto',
   governmentIdFront: 'partnerApplication.governmentId',
 };
-
-// Reads a native File object as a base64 data URI using FileReader — pure memory, no network.
-function fileToDataUri(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result as string);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
 
 export default function PartnerApplicationScreen() {
   const gutter = usePageGutter();

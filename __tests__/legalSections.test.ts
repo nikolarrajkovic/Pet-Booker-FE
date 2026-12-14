@@ -45,6 +45,20 @@ describe.each(Object.entries(DICTIONARIES))('%s legal texts', (lang, dict) => {
     }
   });
 
+  it("covers a health record's files: the JMBG to cover, who sees them, when they go", () => {
+    // FE-H3: Terms 9 asks to cover the JMBG before attaching a document; Privacy 2 lists the files,
+    // 5 says only the owner sees them, 6 that a removed file is deleted within the hour (LAW-18).
+    const pdf = /PDF/;
+    expect(legal.termsS9Body).toMatch(pdf);
+    expect(legal.termsS9Body.match(/JMBG/g)?.length).toBeGreaterThanOrEqual(2);
+    for (const key of ['privacyS2Body', 'privacyS5Body', 'privacyS6Body']) {
+      expect(legal[key]).toMatch({ en: /file/i, sr: /fajl/i, ru: /файл/i }[lang]!);
+    }
+    expect(legal.privacyS6Body).toMatch(
+      { en: /within the hour/, sr: /u roku od sat vremena/, ru: /в течение часа/ }[lang]!
+    );
+  });
+
   it('covers adoption and the Community in the Terms and the Privacy Policy', () => {
     // FE-L1: Terms 10 (Adoption), and Privacy 2, 4, 5 and 6 name adoption.
     const adoptionWord = { en: /adopt/i, sr: /udomlj/i, ru: /пристро/i }[lang]!;

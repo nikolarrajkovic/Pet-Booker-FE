@@ -95,6 +95,12 @@ jest.mock('../services/pet-health-records', () => ({
   deletePetHealthRecord: (id: number) => mockDelete(id),
 }));
 
+// Files load with the session (PrivateImage); what's tested here is what the page offers.
+jest.mock('../components/shared/PrivateImage', () => {
+  const { View } = jest.requireActual('react-native');
+  return { __esModule: true, default: () => <View />, usePrivateImageSource: () => null };
+});
+
 import PetHealthRecordDetailScreen from '../screens/pet-health-record-screen/containers/PetHealthRecordDetailScreen';
 
 const RABIES: PetHealthRecordDto = {
@@ -213,5 +219,73 @@ describeBothLayouts('PetHealthRecordDetailScreen actions', ({ renderScreen }) =>
     expect(await screen.findByText('Edit')).toBeTruthy();
     expect(screen.queryByText('Log the next one')).toBeNull();
     expect(screen.queryByText('Remove the due date')).toBeNull();
+  });
+
+  it("lists the record's files, and warns that deleting the record takes them along", async () => {
+    mockRecord = {
+      ...RABIES,
+      attachments: [
+        {
+          id: 1,
+          name: 'sticker.jpg',
+          src: '/files/f1',
+          mimeType: 'image/jpeg',
+          contentType: 0,
+          sizeBytes: 90_000,
+        },
+        {
+          id: 2,
+          name: 'lab.pdf',
+          src: '/files/f2',
+          mimeType: 'application/pdf',
+          contentType: 1,
+          sizeBytes: 184_320,
+        },
+      ],
+    };
+    renderScreen(<PetHealthRecordDetailScreen />);
+
+    expect(await screen.findByText('Files (2)')).toBeTruthy();
+    expect(screen.getByLabelText('View sticker.jpg')).toBeTruthy();
+    expect(screen.getByText('lab.pdf')).toBeTruthy();
+    expect(screen.getByText('180 KB')).toBeTruthy();
+    expect(screen.getByText('Open PDF')).toBeTruthy();
+
+    fireEvent.press(screen.getByText('Delete'));
+    expect(mockAlert).toHaveBeenCalledWith(
+      'Delete this record?',
+      "It's erased at once with its files, and can't be restored.",
+      expect.any(Array)
+    );
+  });
+
+  it('leaves the files alone when the due date is removed', async () => {
+    mockRecord = {
+      ...RABIES,
+      attachments: [
+        {
+          id: 2,
+          name: 'lab.pdf',
+          src: '/files/f2',
+          mimeType: 'application/pdf',
+          contentType: 1,
+          sizeBytes: 1024,
+        },
+      ],
+    };
+    renderScreen(<PetHealthRecordDetailScreen />);
+
+    fireEvent.press(await screen.findByText('Remove the due date'));
+    await pressAlertButton('Remove the due date');
+
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalled());
+    expect(mockUpdate).toHaveBeenCalledWith(8, expect.objectContaining({ attachments: null }));
+  });
+
+  it('has no files section for a record without files', async () => {
+    renderScreen(<PetHealthRecordDetailScreen />);
+
+    expect(await screen.findByText('Edit')).toBeTruthy();
+    expect(screen.queryByText(/^Files/)).toBeNull();
   });
 });
