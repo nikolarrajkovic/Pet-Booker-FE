@@ -286,7 +286,7 @@ merges, since its CSP is the deployed one.
 
 ## 7e. Adoption: the list and a listing (Community)
 
-Opens by URL while adoption is dark (`/community/adoption`). Needs BE-1 on the stack and its seed (adoption-backend.md §8).
+Adoption (with fostering) is live since FE-C3 (2026-12-14). Needs BE-1 on the stack and its seed (adoption-backend.md §8). Rows 7e.11–7e.18 are the go-live's: run them at 360, 390, 820, 1280 and 1920 wide, in sr and ru as well as en, on the staging web (no `EXPO_PUBLIC_RELEASE_STAGE`), and 7e.17 with a public build.
 
 | #     | Step                                                           | Expected                                                                                |
 | ----- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
@@ -300,6 +300,14 @@ Opens by URL while adoption is dark (`/community/adoption`). Needs BE-1 on the s
 | 7e.8  | Open an id that isn't public (Pending, taken down)             | "This listing isn't available any more." and See other animals                          |
 | 7e.9  | Share (web, and a phone build with `EXPO_PUBLIC_WEB_BASE_URL`) | The system share sheet, or "Link copied" on a browser without one                       |
 | 7e.10 | 360, 390, 820, 1280, 1920 px; both themes; sr and ru           | Cards one per row on a phone; the rail and grid on the web; facts wrap; nothing clipped |
+| 7e.11 | Signed out: the phone tab bar / the web sidebar                | Community; on the web a Community group with Adoption and Health records                |
+| 7e.12 | Community tab, signed out and signed in                        | Adoption and Health records cards; List an animal and Responsible Adoption Agreement    |
+| 7e.13 | A member with a request waiting / one accepted                 | The Adoption card says "1 new request" / "1 accepted request: see the contact"          |
+| 7e.14 | As the admin: the Admin group and the Dashboard                | Adoption listings in the sidebar and a Dashboard tile with the pending count            |
+| 7e.15 | Adoption's write switch off: List an animal → Save             | The API's refusal (`Community_Disabled`) under the form; nothing is listed              |
+| 7e.16 | With `COMMUNITY_ADOPTION_WRITES=true`: List an animal → Save   | "Sent for review"; the admin's queue shows it; once approved it's on the public list    |
+| 7e.17 | A public build with no support address                         | No Adoption anywhere (tab, hub, sidebar, admin items); Health records stays             |
+| 7e.18 | Signed in: Settings                                            | Privacy & Security lists Blocked members (it shows while adoption or the forum is live) |
 
 ## 7f. Adoption: adding and managing a listing (Community)
 
@@ -434,7 +442,7 @@ Needs BE-F1 on the stack with `COMMUNITY_FORUM_WRITES` on (Docker has it), AuthA
 
 ## 7d. The adoption agreement (Community)
 
-Opens by URL while adoption is dark. Until a lawyer-approved version ships (BE-AG3), the API publishes nothing.
+Reached from a listing, the request form and the hub's quick action since FE-C3. Until a lawyer-approved version ships (BE-AG3), the API publishes nothing.
 
 | #    | Step                                                      | Expected                                                                                                               |
 | ---- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |

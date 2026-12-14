@@ -35,12 +35,17 @@ COPY . .
 #   EXPO_PUBLIC_API_BASE_URL        the backend origin the app calls (no trailing slash)
 #   EXPO_PUBLIC_SUPPORT_EMAIL /     The support contact shown to partners and in Settings. Optional:
 #   EXPO_PUBLIC_SUPPORT_PHONE       unset hides those surfaces instead of showing a made-up one.
+#   EXPO_PUBLIC_RELEASE_STAGE       `public` for a build made for the public; unset (staging)
+#                                   otherwise. A public build shows adoption and the forum only with
+#                                   EXPO_PUBLIC_SUPPORT_EMAIL (navigation/communityFeatures.ts).
 ARG EXPO_PUBLIC_API_BASE_URL
 ARG EXPO_PUBLIC_SUPPORT_EMAIL
 ARG EXPO_PUBLIC_SUPPORT_PHONE
+ARG EXPO_PUBLIC_RELEASE_STAGE
 ENV EXPO_PUBLIC_API_BASE_URL=${EXPO_PUBLIC_API_BASE_URL}
 ENV EXPO_PUBLIC_SUPPORT_EMAIL=${EXPO_PUBLIC_SUPPORT_EMAIL}
 ENV EXPO_PUBLIC_SUPPORT_PHONE=${EXPO_PUBLIC_SUPPORT_PHONE}
+ENV EXPO_PUBLIC_RELEASE_STAGE=${EXPO_PUBLIC_RELEASE_STAGE}
 
 # Fail the build rather than ship a bundle pointing at localhost, which would look fine until the
 # first API call from someone else's browser.

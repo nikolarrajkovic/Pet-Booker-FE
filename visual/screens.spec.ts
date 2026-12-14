@@ -29,6 +29,48 @@ test.describe('signed out', () => {
   }
 });
 
+/**
+ * The Community hub (FE-C3, backend `docs/community/foundations.md` §7): what a guest and a member
+ * see with adoption and health live. The member has one adoption request waiting, so the card
+ * carries its line; nothing is due in health.
+ */
+test.describe('community hub', () => {
+  test('community-guest', async ({ page }, testInfo) => {
+    await page.addInitScript(() => localStorage.setItem('app_language', 'en'));
+    await mockApi(page);
+    await open(page, '/community');
+    await expect(page).toHaveScreenshot(`community-guest-${testInfo.project.name}.png`, {
+      fullPage: true,
+    });
+  });
+
+  test('community', async ({ page }, testInfo) => {
+    await signIn(page);
+    await mockApi(page, {
+      '/api/pet-health-records/overview': { today: '2026-12-14', dueSoonDays: 7, pets: [] },
+      '/api/adoption-listings/summary': {
+        activeListings: 1,
+        listingsInReview: 0,
+        listingsDeclined: 0,
+        receivedPending: 1,
+        sentOpen: 0,
+        sentAccepted: 0,
+        awaitingModeration: null,
+        sentOpenTowardCap: 0,
+        maxOpenListings: 5,
+        maxOpenRequests: 5,
+        fosteringNow: 0,
+        fosteredOut: 0,
+        staysEndingSoon: 0,
+      },
+    });
+    await open(page, '/community');
+    await expect(page).toHaveScreenshot(`community-${testInfo.project.name}.png`, {
+      fullPage: true,
+    });
+  });
+});
+
 test.describe('signed in', () => {
   for (const [name, path] of [
     ['settings', '/settings'],

@@ -35,7 +35,8 @@
         "buildType": "app-bundle"
       },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://169.58.199.63.sslip.io"
+        "EXPO_PUBLIC_API_BASE_URL": "https://169.58.199.63.sslip.io",
+        "EXPO_PUBLIC_RELEASE_STAGE": "public"
       },
       "channel": "production"
     }
