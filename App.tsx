@@ -344,8 +344,8 @@ function AppContent() {
                     options={{ animation: 'fade' }}
                   />
                   <Stack.Screen name="MyPets" component={MyPetsScreen} />
-                  {/* Health records (Community). Registered for every signed-in account; nothing
-                      links here until `COMMUNITY_LIVE.health` is on (FE-C4). */}
+                  {/* Health records (Community), live since FE-C4. Registered for every signed-in
+                      account; a business login has no pets, so nothing links it here. */}
                   <Stack.Screen name="HealthRecords" component={HealthRecordsScreen} />
                   <Stack.Screen name="PetHealth" component={PetHealthScreen} />
                   <Stack.Screen

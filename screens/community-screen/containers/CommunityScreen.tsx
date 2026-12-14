@@ -44,7 +44,9 @@ export default function CommunityScreen() {
   // Health records are private to the pet's owner: a business login has no pets, so no card.
   const healthLive = isCommunityLive('health') && !isProviderProfile;
   const forumLive = isCommunityLive('forum');
-  const anyLive = isCommunityLive();
+  // An area this account can use. With health the only live area, a business login (which may
+  // still open the hub by URL) has none, and gets "not available yet" rather than an empty page.
+  const anyLive = adoptionLive || healthLive || forumLive;
 
   // The forum card's line: the member's topics with replies they haven't seen; with any, the card
   // opens My topics.

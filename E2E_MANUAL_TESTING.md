@@ -233,9 +233,10 @@ confirmed booking starting within 30 minutes.
 
 ## 7b. Health records (Community)
 
-Needs `COMMUNITY_LIVE.health` on to see the entry points (the hub card, the sidebar, the My Pets
-footer); while it is off, open the addresses directly. A personal account with two pets, one of
-them with a vaccination whose next due date is within a week.
+Health is live since FE-C4 (2026-12-14): the Community tab, the hub card, the sidebar item and the
+My Pets footer show. A personal account with two pets, one of them with a vaccination whose next due
+date is within a week; a managed business login; a guest. Rows 7b.14–7b.19 are the go-live's: run
+them at 360, 390, 820, 1280 and 1920 wide, in sr and ru as well as en.
 
 | #     | Step                                                         | Expected                                                                                                                                  |
 | ----- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -252,6 +253,12 @@ them with a vaccination whose next due date is within a week.
 | 7b.11 | A record → Delete → confirm                                  | Warned "It's erased at once and can't be restored."; back on the timeline, the record gone                                                |
 | 7b.12 | Reload `/pets/:petId/health/new?type=2&followUpOf=:id`       | The follow-up form again, from the address alone                                                                                          |
 | 7b.13 | A managed business login opens `/pets/1/health/new`          | "Health records need a personal account."                                                                                                 |
+| 7b.14 | Signed in, the phone tab bar / the web sidebar               | Phone: a Community tab. Web: Community among the top items and a Community group with Health records. No Adoption or Forum item           |
+| 7b.15 | Community tab                                                | One card, Health records, with the next due item ("Bela: Rabies in 3 days") or "Nothing due"; no quick actions                            |
+| 7b.16 | My Pets                                                      | Each card has a Health records footer; Delete warns that the pet's health records go with it                                              |
+| 7b.17 | Signed out, Community                                        | The card says "Sign in to keep your pets' vet history in one place."; pressing it asks to sign in, then lands on `/community/health`      |
+| 7b.18 | A managed business login                                     | No Community tab and no Health records item; opening `/community` says "Community isn't available yet."                                   |
+| 7b.19 | As the admin, the sidebar's Admin group                      | Reports and Giving are there (they follow any live area); no Adoption listings item                                                       |
 
 ## 7c. Terms and Privacy Policy (Community)
 

@@ -18,7 +18,8 @@ export type CommunityArea = 'adoption' | 'health' | 'forum';
 
 export const COMMUNITY_LIVE: Readonly<Record<CommunityArea, boolean>> = {
   adoption: false,
-  health: false,
+  // FE-C4 (2026-12-14): health records are live. Health has no backend write switch (D25).
+  health: true,
   forum: false,
 };
 

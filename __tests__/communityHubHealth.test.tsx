@@ -10,8 +10,13 @@ jest.mock('../navigation/communityFeatures', () => ({
   isCommunityLive: (area?: string) => area === undefined || area === 'health',
 }));
 
+let mockProviderProfile = false;
 jest.mock('../context/AuthContext', () => ({
-  useAuth: () => ({ isLoggedIn: true, isProviderProfile: false, currentUser: { id: 7 } }),
+  useAuth: () => ({
+    isLoggedIn: true,
+    isProviderProfile: mockProviderProfile,
+    currentUser: mockProviderProfile ? null : { id: 7 },
+  }),
 }));
 
 jest.mock('../context/LocaleContext', () => {
@@ -48,6 +53,7 @@ import CommunityScreen from '../screens/community-screen/containers/CommunityScr
 beforeEach(() => {
   clearCache();
   mockPets = [];
+  mockProviderProfile = false;
 });
 
 describeBothLayouts('the hub health card', ({ renderScreen }) => {
@@ -79,5 +85,15 @@ describeBothLayouts('the hub health card', ({ renderScreen }) => {
     renderScreen(<CommunityScreen />);
 
     expect(await screen.findByText('Nothing due')).toBeTruthy();
+  });
+});
+
+describeBothLayouts('the hub with health the only live area', ({ renderScreen }) => {
+  it('tells a business login nothing is available yet, rather than showing an empty page', async () => {
+    mockProviderProfile = true;
+    renderScreen(<CommunityScreen />);
+
+    expect(await screen.findByText("Community isn't available yet.")).toBeTruthy();
+    expect(screen.queryByText('Health records')).toBeNull();
   });
 });
