@@ -3,9 +3,10 @@ import { View, Image, type ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useThemeColors } from '../../hooks/useThemeColors';
 import { thumbnailUrl } from '../../services/service-providers';
+import { apiFileUrl } from '../../services/files';
 
 type ServicePhotoProps = {
-  /** Already-resolved absolute URL, or null/empty when there is no photo. */
+  /** The photo's address (a stored `/files/…` path gets the API's host), or null/empty for none. */
   uri?: string | null;
   /** Corner radius utility, matched to whatever the photo sits in. */
   radiusClass?: string;
@@ -64,7 +65,8 @@ export default function ServicePhoto({
   children,
 }: ServicePhotoProps) {
   const { isDarkMode } = useThemeColors();
-  const src = thumbWidth ? thumbnailUrl(uri, thumbWidth) : uri;
+  const resolved = apiFileUrl(uri);
+  const src = thumbWidth ? thumbnailUrl(resolved, thumbWidth) : resolved;
 
   return (
     <View

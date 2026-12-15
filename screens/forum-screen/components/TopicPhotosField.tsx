@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocale } from '../../../context/LocaleContext';
 import { useThemeColors } from '../../../hooks/useThemeColors';
-import { uploadSizeOf } from '../../../services/files';
+import { apiFileUrl, uploadSizeOf } from '../../../services/files';
 import {
   FORUM_MAX_PHOTOS,
   FORUM_MAX_PHOTO_BYTES,
@@ -19,7 +19,8 @@ type Props = {
   disabled?: boolean;
 };
 
-const srcOf = (p: TopicPhotoInput) => (p.kind === 'local' ? p.uri : p.photo.src);
+// A saved photo's address is a stored `/files/…` path: give it the API's host.
+const srcOf = (p: TopicPhotoInput) => (p.kind === 'local' ? p.uri : apiFileUrl(p.photo.src));
 
 /**
  * A topic's photos (optional, up to four; forum.md §6.3): pick several at once, remove any. The

@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useLocale } from '../../../context/LocaleContext';
 import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
-import { uploadSizeOf } from '../../../services/files';
+import { apiFileUrl, uploadSizeOf } from '../../../services/files';
 import {
   ADOPTION_MAX_PHOTOS,
   ADOPTION_MAX_PHOTO_BYTES,
@@ -21,8 +21,9 @@ type Props = {
   note?: string;
 };
 
+// A saved photo's address is a stored `/files/…` path: give it the API's host.
 const srcOf = (p: ListingPhotoInput) =>
-  p.kind === 'local' ? p.uri : p.kind === 'kept' ? p.photo.src : p.src;
+  p.kind === 'local' ? p.uri : apiFileUrl(p.kind === 'kept' ? p.photo.src : p.src);
 
 /**
  * A listing's photos (1–10): pick several at once, tap one to make it the cover, remove any.
