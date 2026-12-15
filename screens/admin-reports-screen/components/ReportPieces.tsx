@@ -26,6 +26,9 @@ export function Pill({ label, tone }: { label: string; tone: Tone }) {
         paddingHorizontal: 8,
         paddingVertical: 2,
         alignSelf: 'flex-start',
+        // Never wider than its column: a long label wraps inside the pill rather than running
+        // into the next column (the 1024px queue, local member run 2026-12-15).
+        maxWidth: '100%',
       }}>
       <Text style={{ color: TONE[tone].fg, fontSize: 11, fontWeight: '700' }}>{label}</Text>
     </View>
@@ -58,7 +61,8 @@ export function ReasonChips({ item }: { item: ReportItem }) {
   const { t } = useLocale();
   const { hex } = useThemeColors();
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
+    // The column's width, so a chip that doesn't fit starts a new line and a long one wraps.
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, alignSelf: 'stretch' }}>
       {item.reasons.map((r) => (
         <View
           key={r}
@@ -67,6 +71,7 @@ export function ReasonChips({ item }: { item: ReportItem }) {
             paddingHorizontal: 7,
             paddingVertical: 2,
             backgroundColor: hex.inputBg,
+            maxWidth: '100%',
           }}>
           <Text style={{ fontSize: 11, fontWeight: '600', color: hex.text }}>{r}</Text>
         </View>

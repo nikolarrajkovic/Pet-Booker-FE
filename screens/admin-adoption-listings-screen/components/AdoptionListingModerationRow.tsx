@@ -1,13 +1,13 @@
 import React from 'react';
 import { Text, View } from 'react-native';
 import { useLocale } from '../../../context/LocaleContext';
-import { useResponsive } from '../../../hooks/useResponsive';
 import { useThemeColors } from '../../../hooks/useThemeColors';
 import {
   WebListCell,
   WebListHeader,
   WebListRow,
   WebRowButton,
+  useShowsAllColumns,
   type WebColumn,
 } from '../../../components/shared/WebListRow';
 import type { ListingModerationItem } from '../listingToModerationItem';
@@ -25,9 +25,9 @@ export const LISTING_COLUMNS = {
 } satisfies Record<string, WebColumn>;
 
 export function AdoptionListingModerationListHeader() {
-  const { isDesktop } = useResponsive();
+  const allColumns = useShowsAllColumns();
   const c = LISTING_COLUMNS;
-  const columns: WebColumn[] = isDesktop
+  const columns: WebColumn[] = allColumns
     ? [c.animal, c.flags, c.lister, c.city, c.submitted, c.actions]
     : [c.animal, c.submitted, c.actions];
   return <WebListHeader columns={columns} />;
@@ -45,7 +45,8 @@ type Props = {
 
 /**
  * A listing on the web queue: the animal, the scanner's flags, who listed it, where, when, and the
- * decisions on the same line. Below desktop the flags, lister and city move to a second line.
+ * decisions on the same line. In a narrower window (`ALL_COLUMNS_MIN_WIDTH`) the flags, lister and
+ * city move to a second line.
  */
 export function AdoptionListingModerationRow({
   item,
@@ -55,7 +56,7 @@ export function AdoptionListingModerationRow({
   onApprove,
   onDecline,
 }: Props) {
-  const { isDesktop } = useResponsive();
+  const allColumns = useShowsAllColumns();
   const { textColor, subtextColor } = useThemeColors();
   const { t } = useLocale();
   const c = LISTING_COLUMNS;
@@ -124,10 +125,10 @@ export function AdoptionListingModerationRow({
     <WebListRow
       hasActions
       footer={
-        !isDesktop ? <View style={{ marginTop: 10, paddingLeft: 60 }}>{details}</View> : undefined
+        !allColumns ? <View style={{ marginTop: 10, paddingLeft: 60 }}>{details}</View> : undefined
       }>
       <WebListCell column={c.animal}>{animal}</WebListCell>
-      {isDesktop ? (
+      {allColumns ? (
         <>
           <WebListCell column={c.flags}>
             <FlagList flags={item.flags} />
