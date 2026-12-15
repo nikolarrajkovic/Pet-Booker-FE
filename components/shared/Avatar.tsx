@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { apiFileUrl } from '../../services/files';
 
 type AvatarProps = {
   /**
-   * Already-resolved image URL (see `resolveImageUrl`) or a locally-picked file uri. Null,
-   * undefined or empty means "no photo" — the initial is all that renders.
+   * The photo's address (a stored `/files/…` path gets the API's host) or a locally-picked file
+   * uri. Null, undefined or empty means "no photo" — the initial is all that renders.
    */
   uri?: string | null;
   /** Text the initial is taken from: a first name, a display name, an email. */
@@ -31,7 +32,7 @@ type AvatarProps = {
  * put until a photo covers it, and stays if none ever does.
  */
 export default function Avatar({
-  uri,
+  uri: rawUri,
   name,
   size,
   placeholderClassName = 'bg-white/25',
@@ -40,6 +41,7 @@ export default function Avatar({
   style,
 }: AvatarProps) {
   const [failed, setFailed] = useState(false);
+  const uri = apiFileUrl(rawUri);
 
   // A different photo deserves a fresh attempt — otherwise picking a replacement for a broken
   // one would stay hidden behind the previous failure.

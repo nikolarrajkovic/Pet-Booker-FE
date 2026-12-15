@@ -10,6 +10,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { apiAuthFetch } from '../../services/http';
 import { getValidAccessToken } from '../../services/session';
+import { apiFileUrl } from '../../services/files';
 
 /**
  * An image source that carries the session: a blob URL on the web (an `<img>` cannot send a
@@ -20,8 +21,10 @@ import { getValidAccessToken } from '../../services/session';
  * `<Image source={{ uri }}>` asks for them anonymously, the API answers 404 by design, and the
  * admin reviewing an application saw an empty box where the ID should be.
  */
-export function usePrivateImageSource(uri?: string | null): ImageSourcePropType | null | 'failed' {
+export function usePrivateImageSource(src?: string | null): ImageSourcePropType | null | 'failed' {
   const [source, setSource] = useState<ImageSourcePropType | null | 'failed'>(null);
+  // A stored `/files/…` path is the API's: asked of the web app's own host it never loads.
+  const uri = apiFileUrl(src);
 
   useEffect(() => {
     setSource(null);

@@ -37,6 +37,24 @@ function dataUriToFile(dataUri: string, name: string): File {
 }
 
 /**
+ * A stored file's address as an image can load it. The API answers a file's address as a path on
+ * itself (`/files/abc.png`), and the web app runs on another host (the Sandbox serves it from
+ * `app.…`), so a relative path is asked of the web server, which answers with the app's own page:
+ * an image that never draws. Until 2026-12-15 the Community screens passed those paths through, so
+ * no adoption, forum or report photo showed on the web. A path starting with `/` gets the API's
+ * origin; an absolute address and a `data:`, `file:` or `blob:` URI (a photo picked on this device)
+ * pass through untouched, and so does an empty one.
+ */
+export function apiFileUrl<T extends string | null | undefined>(src: T): T | string {
+  if (!src || !src.startsWith('/') || src.startsWith('//')) return src;
+  try {
+    return `${getApiBaseUrl()}${src}`;
+  } catch {
+    return src;
+  }
+}
+
+/**
  * Reads a browser `File` (what DocumentPicker hands back on the web) as a base64 data URI with
  * FileReader: in memory, no network. The web upload path takes data URIs.
  */
