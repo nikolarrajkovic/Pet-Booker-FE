@@ -1,6 +1,6 @@
 import React from 'react';
-import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
-import { describeBothLayouts, setPlatform } from './test-utils';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
+import { describeBothLayouts, setPlatform, withProviders } from './test-utils';
 import { clearCache } from '../services/cache';
 import { ApiError } from '../services/http';
 import type { ContentReportDto } from '../services/content-reports';
@@ -260,5 +260,38 @@ describeBothLayouts('AdminReportsScreen', ({ renderScreen }) => {
     mockOpen = [];
     renderScreen(<AdminReportsScreen />);
     expect(await screen.findByText('No reports are waiting.')).toBeTruthy();
+  });
+});
+
+// With the full sidebar a 1024px window left the queue's reasons and author columns under 70px,
+// and the chips ran into the next column (local member run, 2026-12-15). Below 1200px they move
+// under the row, as on a tablet; from 1200px the row is a full table again.
+describe('AdminReportsScreen on a narrow desktop window', () => {
+  const atWidth = (width: number) => {
+    setPlatform('web');
+    jest.spyOn(require('react-native'), 'useWindowDimensions').mockReturnValue({
+      width,
+      height: 800,
+      scale: 2,
+      fontScale: 1,
+    });
+    render(withProviders(<AdminReportsScreen />));
+  };
+  afterEach(() => jest.restoreAllMocks());
+
+  it('moves the reasons and the author under the row at 1024px', async () => {
+    atWidth(1024);
+    expect(await screen.findByText('Mila traži dom')).toBeTruthy();
+    expect(screen.queryByText('Reasons')).toBeNull();
+    expect(screen.queryByText('Author')).toBeNull();
+    expect(screen.getAllByText('Selling animals').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Ana P.').length).toBeGreaterThan(0);
+  });
+
+  it('shows every column from 1200px', async () => {
+    atWidth(1200);
+    expect(await screen.findByText('Mila traži dom')).toBeTruthy();
+    expect(screen.getByText('Reasons')).toBeTruthy();
+    expect(screen.getByText('Author')).toBeTruthy();
   });
 });

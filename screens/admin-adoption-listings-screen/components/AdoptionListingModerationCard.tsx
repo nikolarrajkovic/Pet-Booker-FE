@@ -34,7 +34,9 @@ export function StatusPill({ status }: { status: ModerationStatus }) {
 export function FlagList({ flags }: { flags: string[] }) {
   if (flags.length === 0) return null;
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
+    // The column's width, so a flag that doesn't fit starts a new line and a long one wraps
+    // inside its chip rather than running into the next column (the 1024px queue, 2026-12-15).
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4, alignSelf: 'stretch' }}>
       {flags.map((label) => (
         <View
           key={label}
@@ -46,9 +48,12 @@ export function FlagList({ flags }: { flags: string[] }) {
             paddingVertical: 2,
             borderRadius: 999,
             backgroundColor: '#FEF3C7',
+            maxWidth: '100%',
           }}>
           <Ionicons name="flag-outline" size={11} color="#92400E" />
-          <Text style={{ fontSize: 11, fontWeight: '600', color: '#92400E' }}>{label}</Text>
+          <Text style={{ fontSize: 11, fontWeight: '600', color: '#92400E', flexShrink: 1 }}>
+            {label}
+          </Text>
         </View>
       ))}
     </View>

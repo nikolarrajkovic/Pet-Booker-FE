@@ -2,13 +2,13 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocale } from '../../../context/LocaleContext';
-import { useResponsive } from '../../../hooks/useResponsive';
 import { useThemeColors } from '../../../hooks/useThemeColors';
 import {
   WebListCell,
   WebListHeader,
   WebListRow,
   WebRowButton,
+  useShowsAllColumns,
   type WebColumn,
 } from '../../../components/shared/WebListRow';
 import type { ReportItem } from '../reportToItem';
@@ -23,12 +23,12 @@ export const REPORT_COLUMNS = {
 } satisfies Record<string, WebColumn>;
 
 export function ReportModerationListHeader() {
-  const { isDesktop } = useResponsive();
+  const allColumns = useShowsAllColumns();
   const c = REPORT_COLUMNS;
   return (
     <WebListHeader
       columns={
-        isDesktop
+        allColumns
           ? [c.content, c.author, c.reasons, c.reported, c.actions]
           : [c.content, c.reported, c.actions]
       }
@@ -46,7 +46,7 @@ type Props = {
 
 /** A report case on the web queue: the content, who wrote it, the reasons, when, the decision. */
 export function ReportModerationRow({ item, busy, onView, onResolve, onDismiss }: Props) {
-  const { isDesktop } = useResponsive();
+  const allColumns = useShowsAllColumns();
   const { t } = useLocale();
   const { textColor, subtextColor, hex } = useThemeColors();
   const c = REPORT_COLUMNS;
@@ -105,9 +105,9 @@ export function ReportModerationRow({ item, busy, onView, onResolve, onDismiss }
   return (
     <WebListRow
       hasActions
-      footer={!isDesktop ? <View style={{ marginTop: 8 }}>{details}</View> : undefined}>
+      footer={!allColumns ? <View style={{ marginTop: 8 }}>{details}</View> : undefined}>
       <WebListCell column={c.content}>{content}</WebListCell>
-      {isDesktop ? (
+      {allColumns ? (
         <>
           <WebListCell column={c.author}>
             <Text className={`text-[13px] ${textColor}`} numberOfLines={2}>

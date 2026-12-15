@@ -3,6 +3,7 @@ import { View, Text, Pressable, TouchableOpacity, type ViewStyle } from 'react-n
 import { Ionicons } from '@expo/vector-icons';
 import { BRAND_GREEN, useThemeColors } from '../../hooks/useThemeColors';
 import { useLocale } from '../../context/LocaleContext';
+import { useResponsive } from '../../hooks/useResponsive';
 
 /**
  * One column of a web list: a header label and how much of the row it takes.
@@ -21,6 +22,21 @@ export type WebColumn = {
   /** `'right'` for trailing actions, so they line up on the row's far edge. */
   align?: 'left' | 'right';
 };
+
+/**
+ * The narrowest window in which a list of many columns (the report and adoption queues) shows
+ * them all. With the full sidebar, a 1024px window leaves a row 744px wide; a queue's fixed
+ * columns (the date, the buttons) take 380px of it, which squeezed the others under 70px each,
+ * and their chips ran into the next column (local member run, 2026-12-15). Below it such a list
+ * keeps its main columns and moves the rest to the row's footer, as on a tablet.
+ */
+export const ALL_COLUMNS_MIN_WIDTH = 1200;
+
+/** Whether a list of many columns has the room to show them all (`ALL_COLUMNS_MIN_WIDTH`). */
+export function useShowsAllColumns(): boolean {
+  const { isDesktop, width } = useResponsive();
+  return isDesktop && width >= ALL_COLUMNS_MIN_WIDTH;
+}
 
 /** Horizontal padding shared by the header and the rows, so the two line up. */
 const ROW_PADDING_X = 20;
