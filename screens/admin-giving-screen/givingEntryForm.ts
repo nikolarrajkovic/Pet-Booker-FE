@@ -1,4 +1,5 @@
 import type { TranslationKey } from '../../i18n';
+import { parseAmount } from '../../services/amount';
 import {
   GIVING_MAX_AMOUNT_RSD,
   GIVING_NOTE_MAX_LENGTH,
@@ -35,17 +36,9 @@ export function givingFormFromEntry(entry: CommunityGivingEntryDto): GivingEntry
   };
 }
 
-/**
- * The amount as a number: spaces dropped, and a comma read as the decimal mark unless a dot is
- * there too ("12500,50", "12 500.50", "12,500.50"); null when it isn't a number.
- */
+/** The amount as a number, read by the app's one amount parser (`services/amount.ts`). */
 export function parseGivingAmount(text: string): number | null {
-  let value = text.replace(/\s/g, '');
-  if (!value) return null;
-  value = value.includes('.') ? value.replace(/,/g, '') : value.replace(',', '.');
-  if (!/^\d+(\.\d{1,2})?$/.test(value)) return null;
-  const amount = Number(value);
-  return Number.isFinite(amount) ? amount : null;
+  return parseAmount(text);
 }
 
 export type GivingFormErrors = Partial<Record<keyof GivingEntryFormValues, TranslationKey>>;

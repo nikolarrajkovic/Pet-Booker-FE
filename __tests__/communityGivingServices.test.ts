@@ -125,9 +125,11 @@ describe('the admin form', () => {
     expect(parseGivingAmount('100')).toBe(100);
     expect(parseGivingAmount('')).toBeNull();
     expect(parseGivingAmount('abc')).toBeNull();
-    expect(parseGivingAmount('1.234,5')).toBeNull();
+    // The app's one amount parser (services/amount.ts): a dot before three digits groups thousands.
+    expect(parseGivingAmount('1.234,5')).toBe(1234.5);
     expect(parseGivingAmount('-5')).toBeNull();
-    expect(parseGivingAmount('1.239')).toBeNull();
+    expect(parseGivingAmount('1.239')).toBe(1239);
+    expect(parseGivingAmount('1.2391')).toBeNull();
   });
 
   it('names every missing or wrong field, as the server would', () => {

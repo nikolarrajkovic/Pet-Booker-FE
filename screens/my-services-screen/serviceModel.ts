@@ -1,6 +1,7 @@
 // Maps between the rich MyServices/AddEditService UI shape and the minimal
 // ServiceDto the API supports. UI features with no backend support are mocked
 // here and documented in BACKEND_GAPS.md (search for BACKEND-GAP tags).
+import { parseAmount } from '../../services/amount';
 import { ServiceDto, ServiceScheduleDto, ServicePricingOptionDto } from '../../services/services';
 import {
   AddressDto,
@@ -122,10 +123,8 @@ export { AdditionalServiceChargeType } from '../../services/service-addons';
 
 // --- Additional services <-> DTO ------------------------------------------
 
-const numOrNull = (v?: string): number | null => {
-  const n = parseFloat(v ?? '');
-  return Number.isFinite(n) ? n : null;
-};
+// Typed numbers go through the app's one amount parser: parseFloat read "1.200" as 1.2.
+const numOrNull = (v?: string): number | null => parseAmount(v);
 
 /** DTO → form row. */
 export function additionalServiceToEntry(dto: AdditionalServiceDto): AdditionalServiceEntry {
@@ -170,15 +169,15 @@ export function entryToAdditionalService(entry: AdditionalServiceEntry): Additio
     return {
       ...base,
       chargeType: AdditionalServiceChargeType.Flat,
-      price: parseFloat(entry.price) || 0,
+      price: parseAmount(entry.price) ?? 0,
     };
   }
   return {
     ...base,
     chargeType: AdditionalServiceChargeType.PerDistance,
     distancePrice: {
-      baseFee: parseFloat(entry.baseFee ?? '') || 0,
-      perKmFee: parseFloat(entry.perKmFee ?? '') || 0,
+      baseFee: parseAmount(entry.baseFee) ?? 0,
+      perKmFee: parseAmount(entry.perKmFee) ?? 0,
       freeDistanceKm: numOrNull(entry.freeDistanceKm),
       maxDistanceKm: numOrNull(entry.maxDistanceKm),
     },
@@ -275,8 +274,8 @@ export function pricingTiersToOptions(
   const out: ServicePricingOptionDto[] = [];
   for (const tier of tiers) {
     const durationMinutes = tier.duration ? durationLabelToMinutes(tier.duration) : null;
-    const price = parseFloat(tier.price);
-    if (durationMinutes == null || !Number.isFinite(price)) continue;
+    const price = parseAmount(tier.price);
+    if (durationMinutes == null || price == null) continue;
     out.push({
       id: tier.id ?? undefined,
       serviceId,
@@ -660,8 +659,8 @@ export function uiToServiceDto(form: ServiceFormInput, original?: ServiceDto): S
   // rules are honoured. The same validator now runs on this nested write too, so adding
   // discounts here would mean re-implementing them.
   const tierPrices = form.pricingTiers
-    .map((t) => parseFloat(t.price))
-    .filter((p) => Number.isFinite(p));
+    .map((t) => parseAmount(t.price))
+    .filter((p): p is number => p != null);
   const basePrice = tierPrices.length ? Math.min(...tierPrices) : 0;
 
   // Live tracking is server-restricted to Walker and Transporter services (422:

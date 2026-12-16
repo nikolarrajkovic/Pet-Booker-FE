@@ -1128,6 +1128,9 @@ const en = {
     priceAdjusted: 'Price updated. The customer has been notified.',
     adjustPriceFailed: "Couldn't change the price.",
     invalidPrice: 'Enter a price of 0 or more.',
+    lowerPriceWarning:
+      'This is lower than the current price, and a lower price applies at once, without asking the customer. Check the amount, then tap "Lower the price".',
+    lowerPriceButton: 'Lower the price',
     declineSubtitle: 'This cancels the booking request. Add a reason for the client (optional).',
     declinePlaceholder: 'e.g. Fully booked that day',
     declineTooShort: 'Please use at least 10 characters, or leave it blank.',

@@ -1,3 +1,4 @@
+import { parseAmount } from '../../../services/amount';
 import React, { useEffect, useState } from 'react';
 import {
   View,
@@ -254,8 +255,8 @@ export default function AddEditServiceScreen() {
       : ''
   );
   const weightOf = (text: string) => {
-    const n = parseFloat(text.replace(',', '.'));
-    return Number.isFinite(n) && n >= 0 ? n : null;
+    const n = parseAmount(text);
+    return n != null && n >= 0 ? n : null;
   };
   const weightsInvalid =
     weightOf(minWeightKg) != null &&
@@ -282,7 +283,7 @@ export default function AddEditServiceScreen() {
   const [depositValue, setDepositValue] = useState(
     initialDeposit.kind === 'none' ? '' : String(initialDeposit.value)
   );
-  const depositNumber = parseFloat(depositValue.replace(',', '.'));
+  const depositNumber = parseAmount(depositValue) ?? NaN;
   // Live location, for the two kinds of service that move.
   const [supportsLiveTracking, setSupportsLiveTracking] = useState<boolean>(
     params?.serviceDto?.details?.supportsLiveTracking ?? false
@@ -657,7 +658,7 @@ export default function AddEditServiceScreen() {
       name: serviceName,
       type: serviceType,
       description,
-      price: parseFloat(pricingTiers[0]?.price) || 0,
+      price: parseAmount(pricingTiers[0]?.price) ?? 0,
       duration: pricingTiers[0]?.duration || '',
       // Preview shows the offered extras by kind + headline price. Built through the real save
       // mapper so it matches what will persist. A per-distance one has no single number until a

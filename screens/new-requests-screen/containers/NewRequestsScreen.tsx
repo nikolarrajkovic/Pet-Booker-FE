@@ -1,3 +1,5 @@
+import { parseAmount } from '../../../services/amount';
+import { adjustPriceStep } from '../adjustPrice';
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { ScrollView, Text, View, TouchableOpacity, TextInput } from 'react-native';
 import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
@@ -188,6 +190,9 @@ export default function NewRequestsScreen() {
   // Adjust price: the request being re-priced and the amount typed for it.
   const [priceTarget, setPriceTarget] = useState<ServiceRequest | null>(null);
   const [priceInput, setPriceInput] = useState('');
+  // The lower price the partner was warned about; a second press for it applies it.
+  const [lowerConfirmed, setLowerConfirmed] = useState<number | null>(null);
+  const warnedLower = lowerConfirmed !== null && parseAmount(priceInput) === lowerConfirmed;
   const { prefix: pricePrefix, suffix: priceSuffix } = useCurrency(priceTarget?.currency);
   const [declineReason, setDeclineReason] = useState('');
   const [counts, setCounts] = useState<Record<FilterTab, number>>({
@@ -280,16 +285,23 @@ export default function NewRequestsScreen() {
     const request = filtered.find((r) => r.id === id);
     if (!request) return;
     setPriceInput(String(request.basePrice ?? ''));
+    setLowerConfirmed(null);
     setPriceTarget(request);
   };
 
   const confirmAdjustPrice = async () => {
     if (!priceTarget) return;
-    const value = Number(priceInput.replace(',', '.'));
-    if (!priceInput.trim() || !Number.isFinite(value) || value < 0) {
+    const step = adjustPriceStep(priceInput, priceTarget.basePrice, lowerConfirmed);
+    if (step.kind === 'invalid') {
       showError(t('requests.invalidPrice'));
       return;
     }
+    if (step.kind === 'confirmLower') {
+      // A lower price applies at once: say so, and take a second press for the same amount.
+      setLowerConfirmed(step.value);
+      return;
+    }
+    const value = step.value;
     const { id, currency } = priceTarget;
     setPriceTarget(null);
     setBusyId(id);
@@ -479,6 +491,11 @@ export default function NewRequestsScreen() {
             />
             {priceSuffix ? <Text className={`${inputText} ml-1`}>{priceSuffix}</Text> : null}
           </View>
+          {warnedLower ? (
+            <Text accessibilityLiveRegion="polite" className="mb-4 text-sm text-amber-700">
+              {t('requests.lowerPriceWarning')}
+            </Text>
+          ) : null}
           <View className="flex-row" style={{ gap: 12 }}>
             <TouchableOpacity
               accessibilityRole="button"
@@ -492,7 +509,9 @@ export default function NewRequestsScreen() {
               onPress={confirmAdjustPrice}
               activeOpacity={0.7}
               className="flex-1 items-center rounded-xl bg-brand-500 py-3">
-              <Text className="font-semibold text-white">{t('requests.savePrice')}</Text>
+              <Text className="font-semibold text-white">
+                {t(warnedLower ? 'requests.lowerPriceButton' : 'requests.savePrice')}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>

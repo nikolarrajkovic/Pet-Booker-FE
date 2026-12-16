@@ -1104,6 +1104,9 @@ const sr: TranslationDict = {
     priceAdjusted: 'Cena je izmenjena. Klijent je obavešten.',
     adjustPriceFailed: 'Izmena cene nije uspela.',
     invalidPrice: 'Unesite cenu od 0 ili više.',
+    lowerPriceWarning:
+      'Ovo je niže od trenutne cene, a niža cena važi odmah, bez pitanja korisnika. Proverite iznos, pa dodirnite „Snizi cenu”.',
+    lowerPriceButton: 'Snizi cenu',
     declineSubtitle: 'Ovo otkazuje zahtev za rezervaciju. Dodajte razlog za klijenta (opciono).',
     declinePlaceholder: 'npr. Popunjeni smo tog dana',
     declineTooShort: 'Unesite najmanje 10 karaktera ili ostavite prazno.',
