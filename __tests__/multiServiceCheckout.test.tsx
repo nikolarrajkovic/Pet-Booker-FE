@@ -15,6 +15,18 @@ jest.mock('../services/bookings', () => ({
   createBookings: (inputs: unknown[]) => mockCreateBookings(inputs),
 }));
 
+// Confirm prices the bookings again first (requote.ts): by default at the totals shown.
+const mockQuoteTotal = jest.fn(async (inputs: { totalPrice?: number }[]) =>
+  inputs.reduce((sum, i) => sum + (i.totalPrice ?? 0), 0)
+);
+jest.mock('../services/booking-quote', () => ({
+  ...jest.requireActual('../services/booking-quote'),
+  quoteTotal: (inputs: { totalPrice?: number }[]) => mockQuoteTotal(inputs),
+}));
+
+const mockAlert = jest.fn();
+jest.mock('../services/alert', () => ({ showAlert: (...args: unknown[]) => mockAlert(...args) }));
+
 jest.mock('../services/payment-methods', () => ({
   ensurePaymentMethodId: jest.fn(async () => 99),
 }));
@@ -135,5 +147,25 @@ describe('Review with several services', () => {
     ]);
     expect(sent[0].note).toBe('Pulls on the lead.');
     expect(mockNavigate).toHaveBeenCalledWith('BookingConfirmed', { serviceName: '2 services' });
+  });
+
+  // Backend review 2026-12-16, T16: the shown total was the form's quote, possibly minutes old.
+  it('stops at a price that changed since, and books at it on the next Confirm', async () => {
+    mockCreateBookings.mockClear();
+    mockAlert.mockClear();
+    mockQuoteTotal.mockImplementation(async () => 4200);
+    render(withProviders(<ReviewBookingScreen />));
+
+    fireEvent.press(await screen.findByText('Confirm Booking'));
+    await waitFor(() => expect(mockAlert).toHaveBeenCalledTimes(1));
+    expect(mockAlert.mock.calls[0][0]).toBe('The price has changed');
+    expect(mockCreateBookings).not.toHaveBeenCalled();
+    expect(await screen.findByText(/The total is now/)).toBeTruthy();
+
+    fireEvent.press(screen.getByText('Confirm Booking'));
+    await waitFor(() => expect(mockCreateBookings).toHaveBeenCalledTimes(1));
+    mockQuoteTotal.mockImplementation(async (inputs: { totalPrice?: number }[]) =>
+      inputs.reduce((sum, i) => sum + (i.totalPrice ?? 0), 0)
+    );
   });
 });

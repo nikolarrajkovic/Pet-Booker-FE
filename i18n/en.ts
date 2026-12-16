@@ -764,6 +764,10 @@ const en = {
     notSignedInTitle: 'Not signed in',
     notSignedInMsg: 'Please sign in again to complete your booking.',
     bookingFailed: 'Booking failed. Please try again.',
+    priceChangedTitle: 'The price has changed',
+    priceChangedMsg:
+      'Prices were updated since you chose: the total is now {total}. Check it, then tap Confirm Booking again.',
+    priceNow: 'The total is now {total}.',
     yourService: 'your service',
     pickupLine: 'Pickup: {address}',
     dropoffLine: 'Drop-off: {address}',

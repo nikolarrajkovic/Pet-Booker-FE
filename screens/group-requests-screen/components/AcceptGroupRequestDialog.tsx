@@ -1,3 +1,4 @@
+import { addWallMinutes, wallClockNow } from '../../../services/wall-clock';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -55,12 +56,12 @@ export default function AcceptGroupRequestDialog({ request, onClose, onConfirm }
   const needsOption = (chosen?.pricingOptions.length ?? 0) > 0;
   // The server starts it at the next whole minute plus the offer (AcceptedWindow) — say the same.
   const startAt = (minutes: number) => {
-    const next = new Date();
+    const next = wallClockNow();
     if (next.getSeconds() > 0 || next.getMilliseconds() > 0) {
       next.setSeconds(0, 0);
-      next.setMinutes(next.getMinutes() + 1);
+      return addWallMinutes(next, minutes + 1);
     }
-    return new Date(next.getTime() + minutes * 60000);
+    return addWallMinutes(next, minutes);
   };
   // An ASAP request has no start yet: the provider says how soon they can be there, no later than
   // the owner's deadline (which is the request's own "open until").

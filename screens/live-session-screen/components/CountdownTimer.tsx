@@ -1,3 +1,4 @@
+import { wallClockNowMs } from '../../../services/wall-clock';
 import React, { useEffect, useState } from 'react';
 import { View, Text } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -31,10 +32,11 @@ export default function CountdownTimer({ endTime, isDarkMode }: Props) {
   // Booking times are naive wall-clock (see parseBookingDate) — count down to the
   // local wall-clock end, not a UTC-shifted one.
   const end = parseBookingDate(endTime).getTime();
-  const [now, setNow] = useState(() => Date.now());
+  // Counted on the booking wall clock, which the end is written in.
+  const [now, setNow] = useState(() => wallClockNowMs());
 
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
+    const id = setInterval(() => setNow(wallClockNowMs()), 1000);
     return () => clearInterval(id);
   }, []);
 

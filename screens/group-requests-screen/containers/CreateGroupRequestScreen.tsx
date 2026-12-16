@@ -1,3 +1,9 @@
+import {
+  addWallMinutes,
+  wallClockNow,
+  wallClockNowMs,
+  wallClockToday,
+} from '../../../services/wall-clock';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -126,10 +132,9 @@ function toPickItem(svc: ServiceDto, typeLabel: string): ServiceSearchItem | nul
 
 /** Next whole hour at least two hours ahead — a sensible default start that is never in the past. */
 function defaultStart(): Date {
-  const d = new Date();
+  const d = wallClockNow();
   d.setMinutes(0, 0, 0);
-  d.setHours(d.getHours() + 2);
-  return d;
+  return addWallMinutes(d, 120);
 }
 
 /**
@@ -177,7 +182,7 @@ export default function CreateGroupRequestScreen() {
   // PetResponse ids are strings on the wire type; the request body takes the number.
   const [petId, setPetId] = useState<string | null>(null);
   const [from, setFrom] = useState<Date>(defaultStart);
-  const [to, setTo] = useState<Date>(() => new Date(defaultStart().getTime() + 3600000));
+  const [to, setTo] = useState<Date>(() => addWallMinutes(defaultStart(), 60));
   const [picker, setPicker] = useState<null | 'fromDate' | 'fromTime' | 'toDate' | 'toTime'>(null);
   // The row a picker opened from: on the web design it opens under it.
   const [pickerAnchor, setPickerAnchor] = useState<PopoverAnchor>(null);
@@ -328,7 +333,7 @@ export default function CreateGroupRequestScreen() {
       onSaleOnly: filters.onSaleOnly || undefined,
       // ASAP: the ones working today. The server's audience is narrower still — working between
       // now and the deadline — which a browse filter cannot say.
-      availableOn: asap ? formatDateOnly(new Date()) : undefined,
+      availableOn: asap ? formatDateOnly(wallClockNow()) : undefined,
     }),
     [filters, priceBounded, facets.maxPrice, displayCurrency, asap]
   );
@@ -375,7 +380,7 @@ export default function CreateGroupRequestScreen() {
     ? null
     : to <= from
       ? t('groupRequest.endBeforeStart')
-      : from <= new Date()
+      : from.getTime() <= wallClockNowMs()
         ? t('groupRequest.startInPast')
         : null;
   const step1Error =
@@ -408,14 +413,14 @@ export default function CreateGroupRequestScreen() {
       const addressId = await place.resolveAddressId(createAddress);
 
       // ASAP: now and now + the length; the server restamps "now" with its own clock.
-      const now = new Date();
+      const now = wallClockNow();
       const created = await createGroupBookingRequest({
         petId: Number(petId),
         serviceType: serviceType!,
         bookingFrom: formatBookingDate(asap ? now : from),
-        bookingTo: formatBookingDate(asap ? new Date(now.getTime() + asapLength * 60000) : to),
+        bookingTo: formatBookingDate(asap ? addWallMinutes(now, asapLength) : to),
         isAsap: asap,
-        activeUntil: asap ? formatBookingDate(new Date(now.getTime() + asapOpenFor * 60000)) : null,
+        activeUntil: asap ? formatBookingDate(addWallMinutes(now, asapOpenFor)) : null,
         addressId,
         note: note.trim() || null,
         paymentType,
@@ -514,7 +519,7 @@ export default function CreateGroupRequestScreen() {
   const setStart = (next: Date) => {
     const length = to.getTime() - from.getTime();
     setFrom(next);
-    setTo(new Date(next.getTime() + (length > 0 ? length : 3600000)));
+    setTo(addWallMinutes(next, length > 0 ? Math.round(length / 60000) : 60));
   };
   const withDate = (base: Date, date: Date) => {
     const d = new Date(base);
@@ -917,7 +922,7 @@ export default function CreateGroupRequestScreen() {
       {asap
         ? summaryLine(
             'flash-outline',
-            formatAsapWindow(t, asapLength, new Date(Date.now() + asapOpenFor * 60000))
+            formatAsapWindow(t, asapLength, addWallMinutes(wallClockNow(), asapOpenFor))
           )
         : summaryLine('calendar-outline', formatDateWindow(t, from, to))}
       {summaryLine('location-outline', whereLabel)}
@@ -955,7 +960,7 @@ export default function CreateGroupRequestScreen() {
     <DatePicker
       bare={bare}
       value={picker === 'toDate' ? to : from}
-      minDate={picker === 'toDate' ? from : new Date()}
+      minDate={picker === 'toDate' ? from : wallClockToday()}
       isDarkMode={isDarkMode}
       onChange={(date) => {
         if (date) {

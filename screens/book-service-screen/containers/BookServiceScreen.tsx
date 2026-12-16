@@ -1,3 +1,4 @@
+import { addWallMinutes, wallClockNow, wallClockToday } from '../../../services/wall-clock';
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   ScrollView,
@@ -302,8 +303,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
   // still ahead — a day in the past (an old link) starts empty instead.
   const [selectedDate, setSelectedDate] = useState<Date | null>(() => {
     const searched = parseDateOnly(initialDate);
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = wallClockToday();
     return searched && searched >= today ? searched : null;
   });
   const [startDateTime, setStartDateTime] = useState<Date | null>(null);
@@ -454,7 +454,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
   // The month two weeks on is loaded too, so "Repeat on other days" can tell which of the next
   // fourteen days are free at the chosen time. One month at a time: the effect re-runs as each lands.
   const monthsToLoad = useMemo(() => {
-    const base = selectedDate ?? new Date();
+    const base = selectedDate ?? wallClockToday();
     // A weekly pattern reaches further: every month its weeks touch.
     const horizon = repeatMode === 'weekly' ? weeklyWeeks * 7 : REPEAT_HORIZON_DAYS;
     const months = [monthKeyOf(base)];
@@ -570,7 +570,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
     (day: Date, startMin: number): { start: Date; covered: boolean; available: boolean } => {
       const start = new Date(day);
       start.setHours(Math.floor(startMin / 60), startMin % 60, 0, 0);
-      const end = start.getTime() + slotMs;
+      const end = addWallMinutes(start, slotMinutes).getTime();
       const room = isStay
         ? stayRoom(
             Array.from(
@@ -593,23 +593,15 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
           end
         )
       ).length;
-      const earliest = Date.now() + Math.max(0, leadTimeHours) * 60 * 60 * 1000;
+      // The booking notice, on the clock the server judges it by (IBookingWallClock).
+      const earliest = addWallMinutes(wallClockNow(), Math.max(0, leadTimeHours) * 60).getTime();
       return {
         start,
         covered: room != null,
         available: room != null && start.getTime() > earliest && room - localTaken >= petCount,
       };
     },
-    [
-      segmentsOn,
-      heldAppointments,
-      slotMs,
-      slotMinutes,
-      leadTimeHours,
-      petCount,
-      isStay,
-      availByDate,
-    ]
+    [segmentsOn, heldAppointments, slotMinutes, leadTimeHours, petCount, isStay, availByDate]
   );
 
   const timeSlots: TimeSlot[] = useMemo(() => {
@@ -776,7 +768,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
   const currentUnits = () => {
     if (pricingUnit === PricingUnit.PerVisit) return 1;
     const from = startDateTime ?? new Date(2000, 0, 1, 10);
-    return unitsFor(pricingUnit, from, new Date(from.getTime() + slotMs));
+    return unitsFor(pricingUnit, from, addWallMinutes(from, slotMs / 60000));
   };
 
   // The body the quote (and later the create) is built from. Serialized into the effect's dep so
@@ -789,7 +781,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
       serviceId: selectedService.id ?? 0,
       petId: selectedPet,
       bookingFrom: formatBookingDate(startDateTime),
-      bookingTo: formatBookingDate(new Date(startDateTime.getTime() + slotMs)),
+      bookingTo: formatBookingDate(addWallMinutes(startDateTime, slotMs / 60000)),
       basePrice: currentServicePrice(),
       discountAmount: 0,
       pricingOptionId: selectedOption?.id ?? null,
@@ -958,7 +950,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
       // End = start + the chosen option's duration (1h for option-less services);
       // for option bookings the server re-derives it from the option anyway.
       bookingFrom: formatBookingDate(start),
-      bookingTo: formatBookingDate(new Date(start.getTime() + slotMs)),
+      bookingTo: formatBookingDate(addWallMinutes(start, slotMs / 60000)),
       total: currentTotal(),
       pricingOptionId: selectedOption?.id ?? undefined,
       pricingOptionName: selectedOption?.name,
@@ -1442,8 +1434,8 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
       )}
       {showDatePicker && (
         <DatePicker
-          value={selectedDate ?? new Date()}
-          minDate={new Date()}
+          value={selectedDate ?? wallClockToday()}
+          minDate={wallClockToday()}
           isDarkMode={isDarkMode}
           // Grey out days that are genuinely unbookable — no schedule window, or fully
           // booked — using the month of availability already fetched, falling back to the

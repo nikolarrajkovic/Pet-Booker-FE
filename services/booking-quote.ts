@@ -1,5 +1,6 @@
 import { apiJson } from './http';
-import type { BookingAdditionalServiceReadDto, BookingDto } from './bookings';
+import type { BookingAdditionalServiceReadDto, BookingDto, CreateBookingInput } from './bookings';
+import { bookingCreateBody } from './bookings';
 
 /**
  * What a prospective booking would cost, straight from the server.
@@ -49,4 +50,15 @@ export function getBookingQuote(booking: BookingDto): Promise<BookingQuote> {
     fallback: 'Failed to price this booking.',
     context: 'getBookingQuote',
   });
+}
+
+/**
+ * What the server would charge for these bookings now, all together: each is quoted with the body
+ * it will be created with. The Review screen asks this before Confirm (requote.ts).
+ */
+export async function quoteTotal(inputs: CreateBookingInput[]): Promise<number> {
+  const quotes = await Promise.all(
+    inputs.map((input) => getBookingQuote(bookingCreateBody(input) as unknown as BookingDto))
+  );
+  return quotes.reduce((sum, quote) => sum + quote.totalPrice, 0);
 }

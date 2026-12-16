@@ -747,6 +747,10 @@ const ru: TranslationDict = {
     notSignedInTitle: 'Вы не вошли',
     notSignedInMsg: 'Войдите снова, чтобы завершить бронирование.',
     bookingFailed: 'Бронирование не удалось. Попробуйте снова.',
+    priceChangedTitle: 'Цена изменилась',
+    priceChangedMsg:
+      'С момента выбора цены обновились: теперь итого {total}. Проверьте и снова нажмите «Подтвердить бронирование».',
+    priceNow: 'Теперь итого {total}.',
     yourService: 'вашу услугу',
     pickupLine: 'Забрать: {address}',
     dropoffLine: 'Вернуть: {address}',
