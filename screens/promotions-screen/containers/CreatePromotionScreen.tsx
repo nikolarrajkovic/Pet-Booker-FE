@@ -1,3 +1,4 @@
+import { parseAmount } from '../../../services/amount';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ScrollView,
@@ -80,7 +81,7 @@ export default function CreatePromotionScreen() {
     };
   }, [providerId, showError, t]);
 
-  const amountNum = useMemo(() => parseFloat(amount), [amount]);
+  const amountNum = useMemo(() => parseAmount(amount) ?? NaN, [amount]);
 
   // Create stays pressable while the form is incomplete: each check below says what is missing.
   // It used to be greyed out until all of them passed, so none of these messages could ever show

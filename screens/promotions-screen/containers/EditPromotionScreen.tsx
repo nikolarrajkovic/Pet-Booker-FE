@@ -1,3 +1,4 @@
+import { parseAmount } from '../../../services/amount';
 import React, { useState } from 'react';
 import { PROMOTION_ANALYTICS_AVAILABLE } from '../components/PromotionCard';
 import {
@@ -158,7 +159,7 @@ function EditPromotionForm({ promotion }: { promotion: Promotion }) {
       navigation.goBack();
       return;
     } // boost/featured: mock, no persistence
-    const val = parseFloat(discount) || 0;
+    const val = parseAmount(discount) ?? 0;
     if (val <= 0) {
       showAlert(t('promotions.enterAmountTitle'), t('promotions.enterAmountMsg'));
       return;
@@ -203,7 +204,7 @@ function EditPromotionForm({ promotion }: { promotion: Promotion }) {
       navigation.goBack();
       return;
     }
-    const val = parseFloat(discount) || 0;
+    const val = parseAmount(discount) ?? 0;
     setIsSubmitting(true);
     try {
       await updateServiceDiscount(promotion.discountId!, {
