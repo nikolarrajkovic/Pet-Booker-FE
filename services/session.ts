@@ -36,6 +36,15 @@ export class SessionEndedError extends Error {
 let inFlight: Promise<string> | null = null;
 
 /**
+ * How long a caller waits for a refresh. The refresh's own request has a limit (`apiFetch`), but
+ * on the web it also waits for the cross-tab lock, which a frozen tab can hold: without this every
+ * request in the app waited behind it (backend review 2026-12-16, T16). A refresh that takes
+ * longer is reported as a network failure, which keeps the session, and the next caller tries
+ * again. The tokens are kept either way; a refresh that finishes late still stores its tokens.
+ */
+export const REFRESH_TIMEOUT_MS = 30_000;
+
+/**
  * Whether anyone is signed in on this device: a stored access token, or a refresh token to renew
  * one with. A guest browsing (app review G7) has neither.
  */
@@ -62,7 +71,10 @@ export function refreshSession(
   options: { force?: boolean; staleToken?: string } = {}
 ): Promise<string> {
   if (inFlight) return inFlight;
-  inFlight = withRefreshLock(() => renew(options)).finally(() => {
+  inFlight = withTimeout(
+    withRefreshLock(() => renew(options)),
+    REFRESH_TIMEOUT_MS
+  ).finally(() => {
     inFlight = null;
   });
   return inFlight;
@@ -102,6 +114,26 @@ async function endSession(): Promise<never> {
   await clearTokens();
   notifySessionExpired();
   throw new SessionEndedError();
+}
+
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(
+      () =>
+        reject(new ApiError('Cannot reach the server. Check your connection and try again.', 0)),
+      ms
+    );
+    work.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error) => {
+        clearTimeout(timer);
+        reject(error);
+      }
+    );
+  });
 }
 
 type LockManager = {
