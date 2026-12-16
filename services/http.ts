@@ -355,6 +355,26 @@ export function extractPage<T>(raw: unknown): PagedResult<T> {
   };
 }
 
+/**
+ * How long a request may take before it is given up as a network failure (status 0). No request
+ * had a limit: a server that accepted the connection and never answered left a screen spinning
+ * for good, and a stalled token refresh froze every call behind it (backend review 2026-12-16,
+ * T16). An upload sends the file first, so it gets longer.
+ */
+export const REQUEST_TIMEOUT_MS = 20_000;
+export const UPLOAD_TIMEOUT_MS = 120_000;
+
+/**
+ * Whether the UI believes someone is signed in, registered by `AuthContext`. `apiAuthFetch` asks
+ * it when no tokens are left, so a signed-in screen whose session vanished (cleared in another
+ * tab, or by storage) ends the session instead of quietly calling the API as a guest.
+ */
+let signedInProbe: (() => boolean) | null = null;
+
+export function registerSignedInProbe(probe: () => boolean): void {
+  signedInProbe = probe;
+}
+
 export async function apiFetch(url: string, init?: RequestInit): Promise<Response> {
   if (__DEV__) {
     console.log('[API Request]', init?.method ?? 'GET', url, init?.body ?? '');
@@ -372,11 +392,30 @@ export async function apiFetch(url: string, init?: RequestInit): Promise<Respons
   // ("Failed to fetch" / "Network request failed") that carries no status, so callers used to
   // see it as indistinguishable from a 401. Tag it as status 0 here, once, rather than asking
   // every screen to sniff the message text.
+  //
+  // A request that takes longer than its limit is aborted and reported the same way: to the user
+  // it is the same thing, the server did not answer. A caller's own abort is passed through.
+  const timeoutMs = init?.body instanceof FormData ? UPLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
+  const controller = new AbortController();
+  const callerSignal = init?.signal ?? undefined;
+  const onCallerAbort = () => controller.abort(callerSignal?.reason);
+  if (callerSignal?.aborted) controller.abort(callerSignal.reason);
+  else callerSignal?.addEventListener('abort', onCallerAbort);
+  let timedOut = false;
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+
   let response: Response;
   try {
-    response = await fetch(url, { ...init, headers });
-  } catch {
+    response = await fetch(url, { ...init, headers, signal: controller.signal });
+  } catch (error) {
+    if (callerSignal?.aborted && !timedOut) throw error;
     throw new ApiError('Cannot reach the server. Check your connection and try again.', 0);
+  } finally {
+    clearTimeout(timer);
+    callerSignal?.removeEventListener('abort', onCallerAbort);
   }
 
   // Cloned only for the dev log: an unread clone still tees the body and holds it in memory.
@@ -433,7 +472,16 @@ export async function apiAuthFetch(url: string, init?: RequestInit): Promise<Res
   // A guest browsing (app review G7) has no session at all: the request goes without a token.
   // The catalogue answers it; anything that needs an account answers 401 as usual — without
   // "ending a session" (and showing "Session expired") for someone who never signed in.
-  if (!(await session.hasSession())) return send(null);
+  if (!(await session.hasSession())) {
+    // No tokens, yet the UI shows someone signed in: their session is gone. Calling as a guest
+    // answered their own screens with 401s and empty lists while they still looked signed in
+    // (backend review 2026-12-16, T16). End it, as a refused refresh does.
+    if (signedInProbe?.()) {
+      notifySessionExpired();
+      throw new session.SessionEndedError();
+    }
+    return send(null);
+  }
 
   // Throws SessionEndedError (and has already signed the user out) when the session is over.
   const token = await session.getValidAccessToken();

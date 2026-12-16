@@ -1,15 +1,11 @@
-import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
+import React, { createContext, useState, useContext, useEffect, useRef, ReactNode } from 'react';
 import { loginWithEmailPassword, getMe, CurrentUser } from '../services/auth';
-import {
-  saveTokens,
-  getAccessToken,
-  getRefreshToken,
-  clearTokens,
-} from '../services/token-storage';
+import { getAccessToken, getRefreshToken, clearTokens } from '../services/token-storage';
 import { endSession } from '../services/end-session';
 import { SessionEndedError } from '../services/session';
 import { clearCache } from '../services/cache';
-import { registerSessionExpiredHandler, statusOf } from '../services/http';
+import { registerSessionExpiredHandler, registerSignedInProbe, statusOf } from '../services/http';
+import { beginSession } from '../services/begin-session';
 import { resetShownOnce } from '../hooks/useShowOnce';
 import { registerDisplayCurrency, DEFAULT_CURRENCY } from '../services/currency';
 import { savePreferredLanguage } from '../services/notifications';
@@ -135,8 +131,17 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
   }, []);
 
+  // What the UI believes, for apiAuthFetch: a signed-in screen with no tokens left ends the
+  // session rather than calling the API as a guest.
+  const isLoggedInRef = useRef(isLoggedIn);
+  isLoggedInRef.current = isLoggedIn;
+  useEffect(() => {
+    registerSignedInProbe(() => isLoggedInRef.current);
+  }, []);
+
   const signIn = async (accessToken: string, refreshToken?: string) => {
-    await saveTokens(accessToken, refreshToken);
+    // Empties the cache the guest filled, then stores the tokens.
+    await beginSession(accessToken, refreshToken);
     const user = await getMe();
     setCurrentUser(user);
     setIsLoggedIn(true);
