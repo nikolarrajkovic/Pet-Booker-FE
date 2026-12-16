@@ -2,6 +2,7 @@ import { Linking, Platform } from 'react-native';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import Constants from 'expo-constants';
+import { getDeviceId } from './device-id';
 import { apiJson, apiList, apiVoid } from './http';
 
 /**
@@ -17,7 +18,8 @@ import { apiJson, apiList, apiVoid } from './http';
  * Expo reissues a token on reinstall, and a user signs in on more than one device. Keying the
  * row on a stable per-install `deviceId` means a refreshed token UPDATES the row rather than
  * accumulating dead siblings the backend has to prune — it prunes the ones it can detect
- * (DeviceNotRegistered), but not registering duplicates in the first place is cheaper.
+ * (DeviceNotRegistered), but not registering duplicates in the first place is cheaper. The id is
+ * generated once and kept on the device (`device-id.ts`).
  *
  * ## Not on web
  *
@@ -69,15 +71,6 @@ async function ensureAndroidChannel(): Promise<void> {
     importance: Notifications.AndroidImportance.DEFAULT,
     lockscreenVisibility: Notifications.AndroidNotificationVisibility.PRIVATE,
   });
-}
-
-/** A stable id for this install, so a refreshed token updates its row instead of adding one. */
-function resolveDeviceId(): string {
-  const installationId =
-    (Constants as unknown as { installationId?: string }).installationId ??
-    Constants.sessionId ??
-    `${Device.modelName ?? 'device'}-${Device.osName ?? Platform.OS}`;
-  return String(installationId).slice(0, 200);
 }
 
 function currentPlatform(): number {
@@ -205,7 +198,7 @@ export async function registerPushDevice(userId: number): Promise<boolean> {
   const pushToken = await getExpoPushToken();
   if (!pushToken) return false;
 
-  const deviceId = resolveDeviceId();
+  const deviceId = await getDeviceId();
 
   try {
     // The generated CRUD has no upsert, so find this device's existing row first. Scoped to the
@@ -249,11 +242,12 @@ export async function registerPushDevice(userId: number): Promise<boolean> {
  * the same handset reuses the row instead of creating another.
  *
  * Without this, a shared or resold device keeps buzzing with the previous account's messages.
+ * Needs the session: sign-out calls it before the tokens are cleared (`end-session.ts`).
  */
 export async function unregisterPushDevice(userId: number): Promise<void> {
   if (Platform.OS === 'web' || !Device.isDevice) return;
 
-  const deviceId = resolveDeviceId();
+  const deviceId = await getDeviceId();
   try {
     const mine = await apiList<UserPushDeviceDto>('/api/user-push-devices', {
       query: { PerPage: 200 },
