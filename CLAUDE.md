@@ -1192,8 +1192,13 @@ is parked: its code is kept, but nothing imports it, so no bundle or build loads
     there. A service that comes to the customer, or that has only the partner's account address
     (their home), shows a shaded area (`AREA_RADIUS_M`, its centre moved by a fixed per-place
     offset so it never sits on the door) and the town, never the street. After booking, and for
-    admins, places are exact. The API still returns the full address; coarsening it there is a
-    backend follow-up.
+    admins, places are exact. **The API applies the same rule** (backend `IBrowsePrivacy`, review
+    2026-12-16, T03): for anyone but an admin, the partner, or a customer whose booking the
+    partner accepted, an area arrives with an empty `line1`, no building details and its point
+    snapped to a 0.005° grid (at most about 340 m from the door, so the shaded circle still
+    covers the place), and a published place arrives without entrance, floor or flat. The rule
+    here still decides how a place is drawn; it no longer has anything to hide. A review's
+    `user.userName` arrives blank for other readers: name people with `customerName`.
 - **A native change:** `react-native-webview` is a native module, so the phone maps need a new
   build (app version 1.1.0); an over-the-air update can't bring them to an older APK.
 
