@@ -1,12 +1,13 @@
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
-import { loginWithEmailPassword, getMe, logout as logoutApi, CurrentUser } from '../services/auth';
+import { loginWithEmailPassword, getMe, CurrentUser } from '../services/auth';
 import {
   saveTokens,
   getAccessToken,
   getRefreshToken,
   clearTokens,
 } from '../services/token-storage';
-import { getValidAccessToken, SessionEndedError } from '../services/session';
+import { endSession } from '../services/end-session';
+import { SessionEndedError } from '../services/session';
 import { clearCache } from '../services/cache';
 import { registerSessionExpiredHandler, statusOf } from '../services/http';
 import { resetShownOnce } from '../hooks/useShowOnce';
@@ -157,16 +158,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const signOut = async () => {
-    // Best-effort server-side logout of THIS device's session; clear local state regardless of
-    // the result. The token is read after any renewal the call itself needs, so the one named is
-    // the current one rather than a token the renewal has just replaced.
-    try {
-      await getValidAccessToken();
-      await logoutApi(await getRefreshToken());
-    } catch {
-      /* ignore — proceed with local sign-out */
-    }
-    await clearTokens();
+    // This device's push row is retired and its session ended on the server (both best effort),
+    // then the tokens are forgotten: in that order, because the first two need the session
+    // (services/end-session.ts).
+    await endSession(currentUser?.id);
     // The server-state cache outlives any one screen, so it has to be emptied with the session:
     // whoever signs in next on this device must not be handed the previous account's bookings,
     // pets or messages out of it.
