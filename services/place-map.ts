@@ -12,8 +12,10 @@ import type { GeoPoint } from './geocoding';
  * happens there. A service that comes to the customer, or that has only the partner's account
  * address (their home, standing in for a business address), shows an approximate area around it
  * and no street, the way accommodation sites show a home before it is booked. After a booking
- * both sides see exact places. The API still returns the full address (a backend follow-up); this
- * is what the apps show.
+ * both sides see exact places. The API applies the same rule (backend `IBrowsePrivacy`): to anyone
+ * but an admin, the partner or a customer whose booking the partner accepted, an area arrives
+ * with no street, no building details and its point snapped to a grid, so nothing here has to be
+ * hidden; this decides how a place is drawn.
  */
 
 export type PlacePrecision = 'exact' | 'area';

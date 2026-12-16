@@ -162,3 +162,30 @@ describe('areas', () => {
     expect(shapes.areas[0].center).not.toEqual(home.location);
   });
 });
+
+// What the API sends a stranger for a partner's home (backend IBrowsePrivacy, review 2026-12-16,
+// T03): the town and postcode, no street, and the point snapped to a 0.005° grid.
+describe('an area the server already coarsened', () => {
+  const door = { latitude: 44.812345, longitude: 20.461234 };
+  // The grid point furthest from a door: half a cell away on both axes.
+  const snapped = { latitude: door.latitude + 0.0025, longitude: door.longitude + 0.0025 };
+  const coarse: AddressDto = { line1: '', postalCode: '11000', city: 'Beograd', location: snapped };
+  const partner = { id: 3, address: null, effectiveAddress: coarse, isAddressInherited: true };
+
+  it('is drawn as an area named by its town', () => {
+    const place = servicePlace(
+      service({ effectiveAddress: coarse, isAddressInherited: true, mapLocation: snapped }),
+      partner as ServiceProviderDto
+    );
+    expect(place?.precision).toBe('area');
+    expect(areaName(place?.address)).toBe('11000 Beograd');
+    expect(providerPlace(partner as ServiceProviderDto)?.precision).toBe('area');
+  });
+
+  it('still shades the real place, wherever the grid and the offset put the centre', () => {
+    for (const id of ['service-1', 'service-7', 'provider-3', 'service-4821']) {
+      const metres = haversineKm(areaCenter(snapped, id), door) * 1000;
+      expect(metres).toBeLessThan(AREA_RADIUS_M);
+    }
+  });
+});
