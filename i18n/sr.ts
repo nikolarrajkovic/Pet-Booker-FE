@@ -745,6 +745,10 @@ const sr: TranslationDict = {
     notSignedInTitle: 'Niste prijavljeni',
     notSignedInMsg: 'Prijavite se ponovo da biste završili rezervaciju.',
     bookingFailed: 'Rezervacija nije uspela. Pokušajte ponovo.',
+    priceChangedTitle: 'Cena se promenila',
+    priceChangedMsg:
+      'Cene su se promenile otkako ste izabrali: ukupno je sada {total}. Proverite, pa ponovo dodirnite „Potvrdi rezervaciju”.',
+    priceNow: 'Ukupno je sada {total}.',
     yourService: 'vašu uslugu',
     pickupLine: 'Preuzimanje: {address}',
     dropoffLine: 'Vraćanje kući: {address}',

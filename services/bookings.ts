@@ -1,3 +1,4 @@
+import { wallClockNowMs } from './wall-clock';
 import { apiJson, apiList, apiPage, apiVoid } from './http';
 import type { PagedResult } from './http';
 import { resolveImageUrl, AddressDto } from './service-providers';
@@ -97,7 +98,7 @@ export function awaitingDeposit(
  * Mirrors `BookingWorkflow.CanMarkNoShow`: a confirmed booking (deposit paid or not), from its
  * start until a day after its end (app review G6).
  */
-export function canMarkNoShow(b: LifecycleFields, now: number = Date.now()): boolean {
+export function canMarkNoShow(b: LifecycleFields, now: number = wallClockNowMs()): boolean {
   if (
     b.currentStatus !== BookingStatusType.ServiceConfirmedByProvider &&
     b.currentStatus !== BookingStatusType.PrePayment
@@ -121,7 +122,7 @@ export const canReportProviderNoShow = canMarkNoShow;
  */
 export function canChangeTime(
   b: LifecycleFields & { isExpired?: boolean },
-  now: number = Date.now()
+  now: number = wallClockNowMs()
 ): boolean {
   if (
     b.currentStatus !== BookingStatusType.ServiceRequestedByUser &&
@@ -415,6 +416,11 @@ export type BookingViewModel = {
 export function parseBookingDate(iso?: string | null): Date {
   if (!iso) return new Date(NaN);
   return new Date(iso.replace(/(?:Z|[+-]\d{2}:?\d{2})$/, ''));
+}
+
+/** The body one booking is created (and quoted) with. */
+export function bookingCreateBody(input: CreateBookingInput): WritableBookingCreate {
+  return round2Payload(toCreateBody(input));
 }
 
 /**
@@ -801,7 +807,7 @@ export const MAX_BATCH_APPOINTMENTS = 60;
 export async function createBookings(inputs: CreateBookingInput[]): Promise<BookingDto[]> {
   const created = await apiJson<BookingDto[]>('/api/bookings/batch', {
     method: 'POST',
-    body: inputs.map((input) => round2Payload(toCreateBody(input))),
+    body: inputs.map(bookingCreateBody),
     fallback: 'Failed to create booking.',
     context: 'createBookings',
   });
@@ -1064,7 +1070,7 @@ export type AdminBookingActionValue = (typeof AdminBookingAction)[keyof typeof A
 /** The actions that fit a booking's status — the server's `AdminBookingActionCommand.Fits`. */
 export function adminActionsFor(
   booking: Pick<BookingDto, 'currentStatus' | 'bookingFrom'>,
-  now: number = Date.now()
+  now: number = wallClockNowMs()
 ): AdminBookingActionValue[] {
   const s = booking.currentStatus;
   const notStarted =

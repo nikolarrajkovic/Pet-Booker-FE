@@ -1,3 +1,4 @@
+import { wallClockNowMs } from '../../../services/wall-clock';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ScrollView,
@@ -120,7 +121,7 @@ function pickPartnerSessions(bookings: BookingDto[]): BookingDto[] {
   const started = active
     .filter((b) => b.currentStatus === BookingStatusType.ServiceStarted)
     .sort(byFrom);
-  const now = Date.now();
+  const now = wallClockNowMs();
   const ready = active
     .filter(
       (b) =>
@@ -160,7 +161,7 @@ function pickUserSessions(bookings: BookingDto[]): BookingDto[] {
     .sort(byFrom);
   if (started.length) return [started[0]];
 
-  const now = Date.now();
+  const now = wallClockNowMs();
   const upcoming = active
     .filter(
       (b) =>

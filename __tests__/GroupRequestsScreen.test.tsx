@@ -63,6 +63,7 @@ jest.mock('@react-navigation/native', () => {
 
 import GroupRequestsScreen from '../screens/group-requests-screen/containers/GroupRequestsScreen';
 import { withProviders } from './test-utils';
+import { wallClockNowMs } from '../services/wall-clock';
 import {
   GroupBookingAudience,
   GroupBookingRequestView,
@@ -150,7 +151,8 @@ describe('GroupRequestsScreen', () => {
   it('takes an ASAP request with how soon the provider can start, only by its deadline', async () => {
     // Open for another 40 minutes: 0/15/30 are offers that fit, 45 and later do not.
     const pad = (n: number) => String(n).padStart(2, '0');
-    const until = new Date(Date.now() + 40 * 60000);
+    // On the booking wall clock (Belgrade), which the deadline is written in and the dialog reads.
+    const until = new Date(wallClockNowMs() + 40 * 60000);
     const wall = `${until.getFullYear()}-${pad(until.getMonth() + 1)}-${pad(until.getDate())}T${pad(
       until.getHours()
     )}:${pad(until.getMinutes())}:00+00:00`;

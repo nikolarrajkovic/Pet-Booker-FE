@@ -1,5 +1,6 @@
 import { apiJson } from './http';
-import type { BookingAdditionalServiceReadDto, BookingDto } from './bookings';
+import type { BookingAdditionalServiceReadDto, BookingDto, CreateBookingInput } from './bookings';
+import { bookingCreateBody } from './bookings';
 
 /**
  * What a prospective booking would cost, straight from the server.
@@ -49,4 +50,49 @@ export function getBookingQuote(booking: BookingDto): Promise<BookingQuote> {
     fallback: 'Failed to price this booking.',
     context: 'getBookingQuote',
   });
+}
+
+/**
+ * What prices a booking the same as another: everything it is created with but its day. A
+ * promotion is judged at the moment of booking, not on the booking's date, and the units (hours,
+ * days, nights) follow the length and the time of day, so two appointments that differ only by
+ * date cost the same. The note and the totals sent are not read by the server's pricing.
+ */
+function priceShape(body: ReturnType<typeof bookingCreateBody>): string {
+  const time = (iso?: string | null) => (iso ?? '').slice(11);
+  const length =
+    body.bookingFrom && body.bookingTo
+      ? Date.parse(body.bookingTo.slice(0, 19)) - Date.parse(body.bookingFrom.slice(0, 19))
+      : null;
+  return JSON.stringify({
+    ...body,
+    bookingFrom: time(body.bookingFrom),
+    bookingTo: length,
+    totalPrice: null,
+    note: null,
+  });
+}
+
+/**
+ * What the server would charge for these bookings now, all together: each is quoted with the body
+ * it will be created with. The Review screen asks this before Confirm (requote.ts). A quote is a
+ * POST, so it counts toward the account's write limit (120 a minute): appointments priced alike
+ * share one quote, so a month of weekly walks asks once, not sixty times.
+ */
+export async function quoteTotal(inputs: CreateBookingInput[]): Promise<number> {
+  const shapes = new Map<string, { body: ReturnType<typeof bookingCreateBody>; count: number }>();
+  for (const input of inputs) {
+    const body = bookingCreateBody(input);
+    const key = priceShape(body);
+    const seen = shapes.get(key);
+    if (seen) seen.count += 1;
+    else shapes.set(key, { body, count: 1 });
+  }
+  const quoted = await Promise.all(
+    [...shapes.values()].map(async ({ body, count }) => {
+      const quote = await getBookingQuote(body as unknown as BookingDto);
+      return quote.totalPrice * count;
+    })
+  );
+  return quoted.reduce((sum, total) => sum + total, 0);
 }

@@ -1,3 +1,5 @@
+import { quoteTotal } from '../../../services/booking-quote';
+import { requoteStep } from '../requote';
 import React, { useState } from 'react';
 import {
   ScrollView,
@@ -168,6 +170,9 @@ export default function ReviewBookingScreen() {
   const payingCash = selectedPaymentMethod === 'cash';
   const asksDeposit = !payingCash && sections.some((sec) => serviceAsksDeposit(sec.service));
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // The total the server quoted at Confirm when it differed from the one shown; the next Confirm
+  // books at it (requote.ts).
+  const [repricedTotal, setRepricedTotal] = useState<number | null>(null);
 
   const priced = sections.map((section) => ({ section, ...priceSection(t, section) }));
   const grandTotal = priced.reduce((sum, p) => sum + p.total, 0);
@@ -195,38 +200,52 @@ export default function ReviewBookingScreen() {
         isCash ? PaymentType.Cash : PaymentType.Card
       );
 
+      const inputs = sections.flatMap(({ service, appointments }) =>
+        appointments.map((apt) => ({
+          userId: currentUser.id,
+          serviceProviderId: service.serviceProviderId,
+          serviceId: apt.service.id,
+          petId: apt.pet.id,
+          paymentMethodId,
+          bookingFrom: apt.bookingFrom,
+          // For option bookings the server derives bookingTo/basePrice from the
+          // option — the values below are sent but ignored in that case.
+          bookingTo: apt.bookingTo,
+          basePrice: apt.service.price,
+          discountAmount: 0,
+          totalPrice: apt.total,
+          pricingOptionId: apt.pricingOptionId,
+          paymentType: isCash ? PaymentType.Cash : PaymentType.Card,
+          pickupAddress: apt.pickupAddress,
+          leaveOverAddress: apt.leaveOverAddress,
+          venueAddress: apt.venueAddress,
+          // Ids only — the server re-resolves each extra's price from the service's catalog and
+          // re-measures each trip leg from the addresses above. No distance is sent: a
+          // client-supplied one would override the measurement that sets the price.
+          additionalServiceIds: apt.addonIds,
+          note: apt.note,
+        }))
+      );
+
+      // Priced again now: the shown total came from the form's quote, and the server books at its
+      // own price at this moment. A different total is shown and needs another Confirm.
+      const step = requoteStep(grandTotal, await quoteTotal(inputs), repricedTotal);
+      if (step.kind === 'changed') {
+        setRepricedTotal(step.total);
+        showAlert(
+          t('reviewBooking.priceChangedTitle'),
+          t('reviewBooking.priceChangedMsg', {
+            total: formatMoney(step.total, serviceCurrency(sections[0].service)),
+          })
+        );
+        return;
+      }
+
       // Every appointment in one all-or-nothing call: if any is refused (a slot taken meanwhile, a
       // lead time missed) none is kept. They used to be created one by one, so a failure on the
       // second left the first booked while this screen said "booking failed", and retrying
       // booked the first one again.
-      await createBookings(
-        sections.flatMap(({ service, appointments }) =>
-          appointments.map((apt) => ({
-            userId: currentUser.id,
-            serviceProviderId: service.serviceProviderId,
-            serviceId: apt.service.id,
-            petId: apt.pet.id,
-            paymentMethodId,
-            bookingFrom: apt.bookingFrom,
-            // For option bookings the server derives bookingTo/basePrice from the
-            // option — the values below are sent but ignored in that case.
-            bookingTo: apt.bookingTo,
-            basePrice: apt.service.price,
-            discountAmount: 0,
-            totalPrice: apt.total,
-            pricingOptionId: apt.pricingOptionId,
-            paymentType: isCash ? PaymentType.Cash : PaymentType.Card,
-            pickupAddress: apt.pickupAddress,
-            leaveOverAddress: apt.leaveOverAddress,
-            venueAddress: apt.venueAddress,
-            // Ids only — the server re-resolves each extra's price from the service's catalog and
-            // re-measures each trip leg from the addresses above. No distance is sent: a
-            // client-supplied one would override the measurement that sets the price.
-            additionalServiceIds: apt.addonIds,
-            note: apt.note,
-          }))
-        )
-      );
+      await createBookings(inputs);
 
       // Booked: what was waiting in the cart is done with.
       cart.clear();
@@ -272,6 +291,15 @@ export default function ReviewBookingScreen() {
           </Text>
           <Text className="text-2xl font-bold text-brand-600">
             {formatMoney(grandTotal, serviceCurrency(sections[0].service))}
+          </Text>
+        </View>
+      ) : null}
+      {repricedTotal != null ? (
+        <View className={`border-t ${gutter.px} py-4 ${borderColor}`}>
+          <Text accessibilityLiveRegion="polite" className="text-sm font-semibold text-amber-700">
+            {t('reviewBooking.priceNow', {
+              total: formatMoney(repricedTotal, serviceCurrency(sections[0].service)),
+            })}
           </Text>
         </View>
       ) : null}

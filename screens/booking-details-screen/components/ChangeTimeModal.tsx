@@ -1,3 +1,4 @@
+import { addWallMinutes, wallClockNowMs, wallClockToday } from '../../../services/wall-clock';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import ResponsiveModal from '../../../components/shared/ResponsiveModal';
@@ -16,7 +17,6 @@ import {
 } from '../../book-service-screen/slotMath';
 
 const DAY_MINUTES = 24 * 60;
-const DAY_MS = DAY_MINUTES * 60_000;
 /** The availability endpoint answers at most a month at a time. */
 const DAYS_AHEAD = 30;
 const STEP_MINUTES = 30;
@@ -64,13 +64,9 @@ export default function ChangeTimeModal({
   );
   const isStay = lengthMinutes >= DAY_MINUTES;
 
-  const today = useMemo(() => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    return d;
-  }, []);
+  const today = useMemo(() => wallClockToday(), []);
   const rangeFrom = ymd(today);
-  const rangeTo = ymd(new Date(today.getTime() + DAYS_AHEAD * DAY_MS));
+  const rangeTo = ymd(addWallMinutes(today, DAYS_AHEAD * DAY_MINUTES));
   const { data: availability, isLoading } = useResource(
     ['services', serviceId, 'availability', rangeFrom, rangeTo],
     () => getServiceAvailability(serviceId, rangeFrom, rangeTo),
@@ -93,23 +89,24 @@ export default function ChangeTimeModal({
 
   // The booking holds its own place; moving it within that time must not read as "full".
   const ownStart = current.getTime();
-  const ownEnd = ownStart + lengthMinutes * 60_000;
+  const ownEnd = addWallMinutes(current, lengthMinutes).getTime();
   const startsOn = (key: string): number[] => {
-    const dayStart = new Date(`${key}T00:00:00`).getTime();
-    const next = ymd(new Date(dayStart + DAY_MS));
+    const day = new Date(`${key}T00:00:00`);
+    const next = ymd(addWallMinutes(day, DAY_MINUTES));
     const segments = daySegments(windowsOn(key), windowsOn(next));
     const candidates = isStay
       ? stayStartCandidates(segments, STEP_MINUTES)
       : startCandidates(segments, lengthMinutes, STEP_MINUTES);
-    const now = Date.now();
+    const now = wallClockNowMs();
     return candidates.filter((m) => {
-      const at = dayStart + m * 60_000;
+      const at = addWallMinutes(day, m).getTime();
       if (at <= now || at === ownStart) return false;
-      const overlapsOwn = at < ownEnd && at + lengthMinutes * 60_000 > ownStart;
+      const overlapsOwn =
+        at < ownEnd && addWallMinutes(day, m + lengthMinutes).getTime() > ownStart;
       const room = isStay
         ? stayRoom(
             Array.from({ length: Math.floor((m + lengthMinutes) / DAY_MINUTES) + 1 }, (_, i) =>
-              windowsOn(ymd(new Date(dayStart + i * DAY_MS)))
+              windowsOn(ymd(addWallMinutes(day, i * DAY_MINUTES)))
             ),
             m,
             lengthMinutes
@@ -122,7 +119,7 @@ export default function ChangeTimeModal({
 
   const submit = () => {
     if (!date || startMin == null) return;
-    const at = new Date(new Date(`${date}T00:00:00`).getTime() + startMin * 60_000);
+    const at = addWallMinutes(new Date(`${date}T00:00:00`), startMin);
     onSubmit(formatBookingDate(at));
   };
 

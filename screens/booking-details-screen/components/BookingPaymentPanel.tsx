@@ -1,3 +1,4 @@
+import { wallClockNowMs } from '../../../services/wall-clock';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -133,7 +134,7 @@ export default function BookingPaymentPanel({
     currentStatus === BookingStatusType.ServiceEnded &&
     summary.balanceDue > 0 &&
     bookingTo != null &&
-    Date.now() > parseBookingDate(bookingTo).getTime() + BALANCE_OVERDUE_AFTER_MS;
+    wallClockNowMs() > parseBookingDate(bookingTo).getTime() + BALANCE_OVERDUE_AFTER_MS;
 
   const confirmCash = () => {
     const amount = formatMoney(summary.balanceDue, currency);
