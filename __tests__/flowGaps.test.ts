@@ -14,6 +14,7 @@ import {
   formatBookingDate,
   toBookingLocation,
 } from '../services/bookings';
+import { wallClockNowMs } from '../services/wall-clock';
 
 /**
  * The app's side of the 2026-11-13 review's flow gaps (17–29), decided on 2026-11-18: who may say
@@ -43,7 +44,8 @@ const form = {
   workingHours: everyDay(),
 };
 
-const at = (offsetMs: number) => formatBookingDate(new Date(Date.now() + offsetMs));
+// Booking times are Belgrade wall-clock: "now" for them is the wall clock's, whatever the device's zone.
+const at = (offsetMs: number) => formatBookingDate(new Date(wallClockNowMs() + offsetMs));
 const HOUR = 60 * 60 * 1000;
 
 describe('the service editor writes the new settings', () => {
