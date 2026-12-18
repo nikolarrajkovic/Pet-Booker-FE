@@ -49,7 +49,9 @@ export default function AppHeader({
   const { t } = useLocale();
   const topInset = useTopInset();
 
-  const bgColor = isDarkMode ? 'bg-[#0f1621]' : 'bg-brand-500';
+  // `brand-700`, not the brand green: white on the brand green is 2.2:1, on this 5.1:1 (review
+  // 2026-12-16, T22).
+  const bgColor = isDarkMode ? 'bg-[#0f1621]' : 'bg-brand-700';
 
   // Breathing room between the status bar and the header's own content. Pure spacing: clearing
   // the status bar is the inset's job below, not a number baked into these.
@@ -139,7 +141,7 @@ export default function AppHeader({
         <View className="items-center">
           <Text className="text-2xl font-bold text-white">{title}</Text>
           {subtitle && (
-            <Text className={`${isDarkMode ? 'text-gray-400' : 'text-brand-100'} mt-2`}>
+            <Text className={`${isDarkMode ? 'text-gray-400' : 'text-brand-50'} mt-2`}>
               {subtitle}
             </Text>
           )}

@@ -44,7 +44,8 @@ export default function AuthLayout({ title, subtitle, children }: AuthLayoutProp
   const topInset = useTopInset();
   const bottomInset = useBottomInset();
 
-  const bandBg = isDarkMode ? 'bg-[#1a2332]' : 'bg-brand-500';
+  // `brand-700` under white text: the brand green is 2.2:1 (review 2026-12-16, T22).
+  const bandBg = isDarkMode ? 'bg-[#1a2332]' : 'bg-brand-700';
 
   const band = (
     <View
@@ -72,9 +73,7 @@ export default function AuthLayout({ title, subtitle, children }: AuthLayoutProp
       />
       <Text className="text-2xl font-bold text-white">{title}</Text>
       {!!subtitle && (
-        <Text className={`mt-1 ${isDarkMode ? 'text-gray-400' : 'text-brand-100'}`}>
-          {subtitle}
-        </Text>
+        <Text className={`mt-1 ${isDarkMode ? 'text-gray-400' : 'text-brand-50'}`}>{subtitle}</Text>
       )}
     </View>
   );

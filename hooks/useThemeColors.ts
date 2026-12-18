@@ -16,11 +16,23 @@ export const BRAND = {
   400: '#2CE07F',
   500: '#00C870',
   600: '#00A85A',
+  700: '#007F42',
+  800: '#005B33',
   900: '#003822',
 } as const;
 
 /** The primary brand green (`brand-500`) — the default for spinners and active icons. */
 export const BRAND_GREEN = BRAND[500];
+
+/**
+ * The green behind white text (`brand-700`): a filled button, the phone header, a selected chip.
+ *
+ * White on the brand green itself is 2.2:1 and on `brand-600` 3.1:1, both under the 4.5:1 WCAG AA
+ * asks of text; on `brand-700` it is 5.1:1 (review 2026-12-16, T22). The brand green stays for
+ * what carries no text: icons, spinners, dots and bars. `__tests__/brandContrast.test.tsx` holds
+ * the pairs to 4.5:1.
+ */
+export const BRAND_FILL = BRAND[700];
 
 /**
  * One colour per service type, keyed by the `ServiceProviderType` value, for everywhere a type is
@@ -86,6 +98,13 @@ export function themeColors(isDarkMode: boolean) {
     inputText: isDarkMode ? 'text-white' : 'text-gray-900',
     borderColor: isDarkMode ? 'border-gray-700' : 'border-gray-200',
 
+    // Green text on the page or a card: links, "See all", a selected tab's label, an outline
+    // button. `brand-700` on light grounds (5.1:1 on white, 4.7:1 on the page); on the dark ones it
+    // is 3.1:1, so dark mode keeps the brand green, which reads at 7:1 there (review 2026-12-16,
+    // T22). `linkBorder` is the same green for an outline, which needs 3:1.
+    linkText: isDarkMode ? 'text-brand-500' : 'text-brand-700',
+    linkBorder: isDarkMode ? 'border-brand-500' : 'border-brand-700',
+
     // raw hex for placeholderTextColor=
     placeholderColor: isDarkMode ? '#9CA3AF' : '#6B7280',
 
@@ -95,6 +114,8 @@ export function themeColors(isDarkMode: boolean) {
       card: isDarkMode ? '#1a2332' : '#ffffff',
       text: isDarkMode ? '#F9FAFB' : '#111827',
       subtext: isDarkMode ? '#9CA3AF' : '#6B7280',
+      /** `linkText` as a raw colour, for an icon or a `style` beside a link. */
+      link: isDarkMode ? BRAND[500] : BRAND[700],
       border: isDarkMode ? '#2d3748' : '#E5E7EB',
       inputBg: isDarkMode ? '#243447' : '#F9FAFB',
       /** Large decorative glyphs — the icon on an empty/error state. Dimmer than `subtext`. */
