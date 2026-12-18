@@ -113,8 +113,14 @@ export default function AppHeader({
           )}
 
           {/* Center - Title in navigation row */}
+          {/* The page's h1, in either layout of the header. */}
           {title && (
-            <Text className="flex-1 text-center text-lg font-semibold text-white">{title}</Text>
+            <Text
+              role="heading"
+              aria-level={1}
+              className="flex-1 text-center text-lg font-semibold text-white">
+              {title}
+            </Text>
           )}
 
           {/* Right side - Notification or custom action */}
@@ -137,7 +143,9 @@ export default function AppHeader({
       {/* Title and Subtitle (full width centered style - only if no nav row) */}
       {title && !showBackButton && !showNotificationButton && !rightAction && (
         <View className="items-center">
-          <Text className="text-2xl font-bold text-white">{title}</Text>
+          <Text role="heading" aria-level={1} className="text-2xl font-bold text-white">
+            {title}
+          </Text>
           {subtitle && (
             <Text className={`${isDarkMode ? 'text-gray-400' : 'text-brand-100'} mt-2`}>
               {subtitle}

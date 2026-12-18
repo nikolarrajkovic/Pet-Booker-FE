@@ -50,6 +50,7 @@ export function DeclineReviewDialog({
           {t('admin.declineReviewMsg')}
         </Text>
         <TextInput
+          accessibilityLabel={t('admin.declineReason')}
           value={reason}
           onChangeText={onChangeReason}
           placeholder={t('admin.declineReasonPlaceholder')}

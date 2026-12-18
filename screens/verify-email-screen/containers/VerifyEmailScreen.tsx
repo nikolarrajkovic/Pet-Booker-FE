@@ -278,6 +278,7 @@ export default function VerifyEmailScreen() {
         {Array.from({ length: CODE_LENGTH }).map((_, index) => (
           <TextInput
             key={index}
+            accessibilityLabel={t('verifyEmail.codeDigit', { n: index + 1, total: CODE_LENGTH })}
             ref={(ref) => {
               inputRefs.current[index] = ref;
             }}

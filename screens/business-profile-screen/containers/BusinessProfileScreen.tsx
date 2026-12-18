@@ -383,6 +383,7 @@ export default function BusinessProfileScreen() {
               {t('businessProfile.phone')}
             </Text>
             <PhoneInput
+              label={t('businessProfile.phone')}
               value={phone}
               onChangeText={setPhone}
               isDarkMode={isDarkMode}

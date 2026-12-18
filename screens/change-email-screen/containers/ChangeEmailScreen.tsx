@@ -83,6 +83,7 @@ export default function ChangeEmailScreen() {
     <View className="mb-4">
       <Text className={`mb-2 text-sm font-semibold ${textColor}`}>{label}</Text>
       <TextInput
+        accessibilityLabel={label}
         testID={testID}
         value={value}
         onChangeText={onChange}

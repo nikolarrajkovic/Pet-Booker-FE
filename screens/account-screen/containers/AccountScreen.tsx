@@ -287,6 +287,7 @@ export default function AccountScreen() {
                 {t('account.firstName')}
               </Text>
               <TextInput
+                accessibilityLabel={t('account.firstName')}
                 {...form.field('firstName')}
                 value={firstName}
                 onChangeText={setFirstName}
@@ -301,6 +302,7 @@ export default function AccountScreen() {
                 {t('account.lastName')}
               </Text>
               <TextInput
+                accessibilityLabel={t('account.lastName')}
                 {...form.field('lastName')}
                 value={lastName}
                 onChangeText={setLastName}
@@ -315,6 +317,7 @@ export default function AccountScreen() {
                 {t('account.email')}
               </Text>
               <TextInput
+                accessibilityLabel={t('account.email')}
                 value={email}
                 editable={false}
                 autoCapitalize="none"
@@ -339,6 +342,7 @@ export default function AccountScreen() {
                 {t('account.phoneNumber')}
               </Text>
               <PhoneInput
+                label={t('account.phoneNumber')}
                 value={phone}
                 onChangeText={setPhone}
                 isDarkMode={isDarkMode}

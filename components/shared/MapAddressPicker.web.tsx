@@ -219,6 +219,7 @@ export default function MapAddressPicker({
             }}>
             <Ionicons name="search" size={18} color={hex.subtext} />
             <TextInput
+              accessibilityLabel={t('shared.searchAddress')}
               value={query}
               onChangeText={(text) => {
                 setQuery(text);

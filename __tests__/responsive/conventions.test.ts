@@ -302,6 +302,7 @@ describe('className only goes where NativeWind can see it', () => {
     'ServicePhoto',
     'LegalAgreement',
     'FormIssues',
+    'SectionTitle',
   ]);
 
   /**
