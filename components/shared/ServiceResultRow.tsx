@@ -75,7 +75,7 @@ function ratingWordKey(rating: number): string {
   return 'card.ratingPleasant';
 }
 
-export default function ServiceResultRow({
+function ServiceResultRow({
   service,
   image,
   typeLabel,
@@ -398,3 +398,7 @@ export default function ServiceResultRow({
     </TouchableOpacity>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export default React.memo(ServiceResultRow);

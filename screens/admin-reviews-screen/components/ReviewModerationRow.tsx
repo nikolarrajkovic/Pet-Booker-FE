@@ -45,7 +45,7 @@ type Props = {
  * The comment gets the widest column and two lines before it ellipsises: it is the thing being
  * moderated, and a reviewer should not have to open anything to judge an ordinary review.
  */
-export function ReviewModerationRow({ review, busy, onApprove, onDecline }: Props) {
+function ReviewModerationRowItem({ review, busy, onApprove, onDecline }: Props) {
   const { isDesktop } = useResponsive();
   const { isDarkMode, textColor, subtextColor } = useThemeColors();
   const { t } = useLocale();
@@ -142,3 +142,7 @@ export function ReviewModerationRow({ review, busy, onApprove, onDecline }: Prop
     </WebListRow>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export const ReviewModerationRow = React.memo(ReviewModerationRowItem);

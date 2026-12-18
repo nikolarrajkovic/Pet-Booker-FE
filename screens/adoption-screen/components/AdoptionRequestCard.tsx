@@ -45,12 +45,7 @@ const shortDate = (instant: string | null | undefined) => {
  * because it holds buttons: "View request" opens its page. A received request shows who asked; a
  * sent one shows the animal and its giver, and once accepted the giver's contact.
  */
-export default function AdoptionRequestCard({
-  request,
-  role,
-  actions,
-  contentActions = [],
-}: Props) {
+function AdoptionRequestCard({ request, role, actions, contentActions = [] }: Props) {
   const navigation = useNavigation<any>();
   const locale = useLocale();
   const { t } = locale;
@@ -134,3 +129,7 @@ export default function AdoptionRequestCard({
     </View>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export default React.memo(AdoptionRequestCard);

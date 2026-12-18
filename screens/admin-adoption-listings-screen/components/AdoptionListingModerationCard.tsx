@@ -72,7 +72,7 @@ type Props = {
  * A listing on the phone queue: the first three photos, the title and facts, the flags, who and
  * where, three lines of the description, and the decisions.
  */
-export function AdoptionListingModerationCard({ item, busy, onOpen, onApprove, onDecline }: Props) {
+function AdoptionListingModerationCardItem({ item, busy, onOpen, onApprove, onDecline }: Props) {
   const { t } = useLocale();
   const { hex } = useThemeColors();
   const muted = { color: hex.subtext, fontSize: 12 };
@@ -168,3 +168,7 @@ export function AdoptionListingModerationCard({ item, busy, onOpen, onApprove, o
     </View>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export const AdoptionListingModerationCard = React.memo(AdoptionListingModerationCardItem);

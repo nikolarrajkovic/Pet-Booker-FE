@@ -77,7 +77,7 @@ type Props = {
   onPress: () => void;
 };
 
-export function PartnerCard({
+function PartnerCardItem({
   partner,
   isDarkMode,
   cardBg,
@@ -224,3 +224,7 @@ export function PartnerCard({
     </TouchableOpacity>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export const PartnerCard = React.memo(PartnerCardItem);

@@ -42,7 +42,7 @@ interface PetCardProps {
   healthLink?: { href?: string; onPress: (event?: GestureResponderEvent) => void };
 }
 
-export default function PetCard({
+function PetCard({
   pet,
   isDarkMode,
   cardBg,
@@ -135,3 +135,7 @@ export default function PetCard({
     </View>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export default React.memo(PetCard);

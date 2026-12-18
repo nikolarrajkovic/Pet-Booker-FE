@@ -23,7 +23,7 @@ type Props = {
  * it. Category, pinned and locked marks, a "Hidden" pill (only its author and admins ever receive a
  * hidden topic), the title and excerpt, an optional thumbnail, and who and when.
  */
-export default function ForumTopicCard({ topic, showNew, href, onPress }: Props) {
+function ForumTopicCard({ topic, showNew, href, onPress }: Props) {
   const { t, tEnum, tPlural } = useLocale();
   const { textColor, subtextColor, cardBg, borderColor, hex } = useThemeColors();
   const category = tEnum('forumCategory', topic.category);
@@ -106,3 +106,7 @@ export default function ForumTopicCard({ topic, showNew, href, onPress }: Props)
     </Pressable>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export default React.memo(ForumTopicCard);

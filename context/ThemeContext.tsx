@@ -1,4 +1,12 @@
-import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useState,
+  useContext,
+  useEffect,
+  useMemo,
+  ReactNode,
+} from 'react';
 import { getTheme, saveTheme } from '../services/theme-storage';
 
 type ThemeContextType = {
@@ -30,7 +38,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     };
   }, []);
 
-  const toggleDarkMode = () => {
+  const toggleDarkMode = useCallback(() => {
     setIsDarkMode((prev) => {
       const next = !prev;
       // Fire-and-forget: the UI must not wait on storage to flip, and a failed write costs the
@@ -38,11 +46,14 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
       void saveTheme(next ? 'dark' : 'light');
       return next;
     });
-  };
+  }, []);
 
-  return (
-    <ThemeContext.Provider value={{ isDarkMode, toggleDarkMode }}>{children}</ThemeContext.Provider>
-  );
+  // One value object per change, not per render: a new object re-renders every reader of the
+  // context, and a toast showing and going re-rendered most of the app twice (review 2026-12-16,
+  // T21).
+  const value = useMemo(() => ({ isDarkMode, toggleDarkMode }), [isDarkMode, toggleDarkMode]);
+
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 };
 
 export const useTheme = () => {

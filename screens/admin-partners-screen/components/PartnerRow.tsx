@@ -50,7 +50,7 @@ const STATUS_CHIP: Record<PartnerStatus, { labelKey: string; bg: string; text: s
  * Unlike the moderation lists this keeps its status chip: the "All" tab mixes active partners
  * with ones on timeout, so the status is the one thing that differs row to row.
  */
-export function PartnerRow({ partner, onPress }: { partner: Partner; onPress: () => void }) {
+function PartnerRowItem({ partner, onPress }: { partner: Partner; onPress: () => void }) {
   const { isDesktop } = useResponsive();
   const { isDarkMode, textColor, subtextColor, hex } = useThemeColors();
   const { t, tPlural, tEnum } = useLocale();
@@ -176,3 +176,7 @@ export function PartnerRow({ partner, onPress }: { partner: Partner; onPress: ()
     </WebListRow>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export const PartnerRow = React.memo(PartnerRowItem);
