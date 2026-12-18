@@ -1046,11 +1046,20 @@ fails if a folder holding class names drops out of the list again.
 Custom brand palette (green):
 | Token | Hex | Usage |
 |---|---|---|
-| `brand-500` | `#00C870` | Primary green, main CTAs |
+| `brand-500` | `#00C870` | The brand green: icons, spinners, dots, bars; link text in dark mode. **Never under white text** (2.2:1) |
 | `brand-400` | `#2CE07F` | Hover / lighter accents |
-| `brand-600` | `#00A85A` | Active / pressed states |
-| `brand-50` | `#E6FAF0` | Light backgrounds |
+| `brand-600` | `#00A85A` | Active / pressed states. Not under white text either (3.1:1) |
+| `brand-700` | `#007F42` | **Anything behind white text** (filled buttons, the phone header, the sign-in band; 5.1:1) and link text in light mode |
+| `brand-800` | `#005B33` | `Button`'s `secondary` fill |
+| `brand-50` | `#E6FAF0` | Light backgrounds; a subtitle on the green header (4.7:1) |
 | `brand-900` | `#003822` | Dark text on brand |
+
+**Text on green, and green text, must read at 4.5:1** (WCAG AA; review 2026-12-16, T22).
+White text sits on `brand-700` (`BRAND_FILL` in a `style`), never on the brand green. Green text on
+the page or a card takes the theme's **`linkText`** (`linkBorder` for an outline, `hex.link` raw):
+`brand-700` in light mode, the brand green in dark mode, where `brand-700` is 3.1:1 on a card.
+`__tests__/brandContrast.test.tsx` renders `Button`, `AppHeader` and `AuthLayout` in both themes,
+looks up the colours they really paint and computes the ratios.
 
 **Dark mode — `hooks/useThemeColors.ts` is the single source of truth.**
 
@@ -1075,12 +1084,12 @@ const {
 
 What the hook returns:
 
-- **NativeWind class tokens** (for `className`): `bgColor`, `cardBg`, `textColor`, `subtextColor`, `inputBg`, `inputText`, `borderColor`.
+- **NativeWind class tokens** (for `className`): `bgColor`, `cardBg`, `textColor`, `subtextColor`, `inputBg`, `inputText`, `borderColor`, and `linkText`/`linkBorder` for green text and outlines on the page or a card.
 - **`placeholderColor`** — raw hex, for `placeholderTextColor=`.
-- **`hex`** — raw hex object (`bg`, `card`, `text`, `subtext`, `border`, `inputBg`, plus `mutedIcon` for a large empty-state glyph and `chipBg` for an inactive count badge) for `style={}` props / native components that can't take Tailwind classes (admin screens, pickers, maps).
+- **`hex`** — raw hex object (`bg`, `card`, `text`, `subtext`, `border`, `inputBg`, `link`, plus `mutedIcon` for a large empty-state glyph and `chipBg` for an inactive count badge) for `style={}` props / native components that can't take Tailwind classes (admin screens, pickers, maps).
 - **`isDarkMode`** — so you don't need a second `useTheme()` call.
 
-The same module also exports the **theme-independent brand palette**: **`BRAND`** (`50`/`400`/`500`/`600`/`900`, mirroring the `brand-*` Tailwind tokens) and **`BRAND_GREEN`** (= `BRAND[500]`, the default for spinners and active icons). Use a `brand-*` class wherever a `className` will do; reach for these only where a raw string is required — `color=` on an `Ionicons`/`ActivityIndicator`, a `style={}` value, or a native component. `#00C870` had been pasted into 200+ such places across 70 files.
+The same module also exports the **theme-independent brand palette**: **`BRAND`** (`50`/`400`/`500`/`600`/`700`/`800`/`900`, mirroring the `brand-*` Tailwind tokens), **`BRAND_GREEN`** (= `BRAND[500]`, the default for spinners and active icons) and **`BRAND_FILL`** (= `BRAND[700]`, any green behind white text). Use a `brand-*` class wherever a `className` will do; reach for these only where a raw string is required — `color=` on an `Ionicons`/`ActivityIndicator`, a `style={}` value, or a native component. `#00C870` had been pasted into 200+ such places across 70 files.
 
 Canonical values: screen bg `#0f1621`/`#F1F8F4`, card `#1a2332`/`white`, input `#243447`/`gray-50`, text `white`/`gray-900`, subtext `gray-400`/`gray-600`, border `gray-700`/`gray-200`.
 
@@ -1089,7 +1098,7 @@ Canonical values: screen bg `#0f1621`/`#F1F8F4`, card `#1a2332`/`white`, input `
 against, and no brand colour appeared anywhere but the buttons. Keep `bgColor` for the page and
 `cardBg` for surfaces on it; using `cardBg` as a page background loses the separation again.
 
-Genuinely bespoke colors stay inline (sourced from the hook's `isDarkMode`): e.g. the brand-green header bg (`bg-brand-500`), `AppHeader`, `Banner` tiles, the `#F5F7FA` promotions/requests content bg. Screens with a brand header keep a local `bgColor = isDarkMode ? 'bg-[#1a2332]' : 'bg-brand-500'` and pull the canonical content bg as `bgColor: contentBg` from the hook.
+Genuinely bespoke colors stay inline (sourced from the hook's `isDarkMode`): e.g. the green header bg (`bg-brand-700`), `AppHeader`, `Banner` tiles, the `#F5F7FA` promotions/requests content bg. Screens with a brand header keep a local `bgColor = isDarkMode ? 'bg-[#1a2332]' : 'bg-brand-700'` and pull the canonical content bg as `bgColor: contentBg` from the hook.
 
 **UI Consistency Rules:**
 

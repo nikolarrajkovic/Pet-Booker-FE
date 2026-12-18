@@ -1,5 +1,6 @@
 import React from 'react';
 import { TouchableOpacity, Text, View, ViewStyle, type GestureResponderEvent } from 'react-native';
+import { useThemeColors } from '../../hooks/useThemeColors';
 
 type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost';
 type IconPosition = 'left' | 'right' | 'center';
@@ -35,19 +36,23 @@ type Props = {
   selected?: boolean;
 };
 
-const variantStyles: Record<ButtonVariant, string> = {
-  primary: 'bg-brand-600',
-  secondary: 'bg-brand-500',
-  outline: 'border-2 border-brand-600',
-  ghost: 'bg-transparent',
-};
-
-const textColorMap: Record<ButtonVariant, string> = {
-  primary: 'text-white',
-  secondary: 'text-white',
-  outline: 'text-brand-600',
-  ghost: 'text-brand-600',
-};
+/**
+ * The filled variants are `brand-700` and darker: white on the brand green was 2.2:1 and on
+ * `brand-600` 3.1:1, under the 4.5:1 text needs (review 2026-12-16, T22). The outline and ghost
+ * labels take the theme's link green, which is lighter in dark mode.
+ */
+function variantClasses(variant: ButtonVariant, linkText: string, linkBorder: string) {
+  switch (variant) {
+    case 'primary':
+      return { box: 'bg-brand-700', text: 'text-white' };
+    case 'secondary':
+      return { box: 'bg-brand-800', text: 'text-white' };
+    case 'outline':
+      return { box: `border-2 ${linkBorder}`, text: linkText };
+    case 'ghost':
+      return { box: 'bg-transparent', text: linkText };
+  }
+}
 
 export default function Button({
   text,
@@ -65,8 +70,8 @@ export default function Button({
   selected,
   href,
 }: Props) {
-  const variantClass = variantStyles[variant];
-  const textColorClass = textColorMap[variant];
+  const { linkText, linkBorder } = useThemeColors();
+  const { box: variantClass, text: textColorClass } = variantClasses(variant, linkText, linkBorder);
   const isDisabled = disabled;
 
   const renderContent = () => {

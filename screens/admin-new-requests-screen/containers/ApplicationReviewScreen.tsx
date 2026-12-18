@@ -12,7 +12,7 @@ import {
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND, BRAND_FILL, BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useToast } from '../../../context/ToastContext';
 import { useLocale } from '../../../context/LocaleContext';
 import { getErrorMessage } from '../../../services/http';
@@ -178,11 +178,11 @@ export default function ApplicationReviewScreen() {
     <View
       // Transparent on the web design, not the page ground: the shell already paints that ground
       // and the pattern texture behind every screen, and repainting it here covers both.
-      style={{ flex: 1, backgroundColor: isWebLayout ? 'transparent' : BRAND_GREEN }}>
+      style={{ flex: 1, backgroundColor: isWebLayout ? 'transparent' : BRAND_FILL }}>
       {/* ── Header ── green slab on a phone, a plain page title on the web design ── */}
       <View
         style={{
-          backgroundColor: isWebLayout ? 'transparent' : BRAND_GREEN,
+          backgroundColor: isWebLayout ? 'transparent' : BRAND_FILL,
           paddingHorizontal: gutter.value,
           paddingTop: isWebLayout ? 32 : insets.top + 12,
           paddingBottom: isWebLayout ? 12 : 28,
@@ -216,8 +216,7 @@ export default function ApplicationReviewScreen() {
               }}>
               {t('admin.applicationReview')}
             </Text>
-            <Text
-              style={{ color: isWebLayout ? hex.subtext : 'rgba(255,255,255,0.8)', fontSize: 13 }}>
+            <Text style={{ color: isWebLayout ? hex.subtext : BRAND[50], fontSize: 13 }}>
               {t('admin.applicationId', { id: application.id })}
             </Text>
           </View>
@@ -733,7 +732,7 @@ export default function ApplicationReviewScreen() {
                 flex: 2,
                 paddingVertical: 14,
                 borderRadius: 12,
-                backgroundColor: BRAND_GREEN,
+                backgroundColor: BRAND_FILL,
                 alignItems: 'center',
                 flexDirection: 'row',
                 justifyContent: 'center',

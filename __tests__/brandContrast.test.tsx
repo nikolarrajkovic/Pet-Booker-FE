@@ -1,0 +1,282 @@
+import React from 'react';
+import { Text, TouchableOpacity, View } from 'react-native';
+import { render } from '@testing-library/react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import * as fs from 'fs';
+import * as path from 'path';
+
+/**
+ * Text on the brand green must be readable (review 2026-12-16, T22).
+ *
+ * White text on the brand green (`#00C870`) was about 2.2:1 and green link text on white about
+ * 3.1:1; WCAG AA asks 4.5:1 for text, and 3:1 for an icon or a control's outline. This test reads
+ * the colour classes the components really render, looks each one up in the Tailwind palette,
+ * and computes the contrast, so a palette or class change that makes the text unreadable again
+ * fails here and not in a user's eyes.
+ */
+
+let mockDark = false;
+
+jest.mock('../context/ThemeContext', () => ({
+  ThemeProvider: ({ children }: { children: React.ReactNode }) => children,
+  useTheme: () => ({ isDarkMode: mockDark, toggleDarkMode: jest.fn() }),
+}));
+
+jest.mock('../context/LocaleContext', () => {
+  const { translate } = jest.requireActual('../i18n');
+  const value = {
+    t: (key: string, params?: Record<string, unknown>) => translate('en', key, params),
+    tEnum: (_n: string, v: unknown) => String(v),
+    language: 'en',
+  };
+  return { useLocale: () => value };
+});
+
+jest.mock('@react-navigation/native', () => ({
+  ...jest.requireActual('@react-navigation/native'),
+  useNavigation: () => ({ navigate: jest.fn(), canGoBack: () => false, goBack: jest.fn() }),
+  useRoute: () => ({ name: 'Home', key: 'k', params: undefined }),
+}));
+
+import Button from '../components/shared/Button';
+import AppHeader from '../components/shared/AppHeader';
+import AuthLayout from '../components/layout/AuthLayout';
+import { BRAND, BRAND_FILL, themeColors } from '../hooks/useThemeColors';
+
+const PALETTE: Record<string, string> = require('../tailwind.config.js').theme.extend.colors.brand;
+const TAILWIND: Record<string, Record<string, string>> = require('tailwindcss/colors');
+
+// ── WCAG 2.x contrast ────────────────────────────────────────────────────────────────────────
+
+function luminance(hex: string): number {
+  const [r, g, b] = [1, 3, 5]
+    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrast(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+const TEXT = 4.5;
+const NON_TEXT = 3;
+
+/** Every pair below `min`, with its ratio — `[]` when all of them read. */
+function below(min: number, pairs: [foreground: string, background: string][]) {
+  return pairs
+    .map(([fg, bg]) => ({ fg, bg, ratio: Math.round(contrast(fg, bg) * 100) / 100 }))
+    .filter((p) => p.ratio < min);
+}
+
+// ── From a class name to a colour ────────────────────────────────────────────────────────────
+
+/** The colour a `bg-*`, `text-*` or `border-*` class in `classes` paints, as `#RRGGBB`. */
+function colourOf(classes: string | undefined, kind: 'bg' | 'text' | 'border'): string {
+  const tokens = (classes ?? '').split(/\s+/);
+  for (const token of tokens) {
+    const m = token.match(new RegExp(`^${kind}-(.+)$`));
+    if (!m) continue;
+    const value = m[1];
+    const literal = value.match(/^\[(#[0-9a-fA-F]{6})\]$/);
+    if (literal) return literal[1].toUpperCase();
+    if (value === 'white') return '#FFFFFF';
+    if (value === 'black') return '#000000';
+    const scale = value.match(/^([a-z]+)-(\d{2,3})$/);
+    if (scale && scale[1] === 'brand') return PALETTE[scale[2]].toUpperCase();
+    if (scale && TAILWIND[scale[1]]?.[scale[2]]) return TAILWIND[scale[1]][scale[2]].toUpperCase();
+  }
+  throw new Error(`No ${kind} colour in "${classes}"`);
+}
+
+/** The grounds a link-coloured text or an outline sits on, per theme. */
+function grounds(dark: boolean): string[] {
+  const { hex } = themeColors(dark);
+  return [hex.bg, hex.card].map((h) => h.toUpperCase());
+}
+
+function withSafeArea(ui: React.ReactElement) {
+  return (
+    <SafeAreaProvider
+      initialMetrics={{
+        frame: { x: 0, y: 0, width: 390, height: 844 },
+        insets: { top: 47, left: 0, right: 0, bottom: 34 },
+      }}>
+      {ui}
+    </SafeAreaProvider>
+  );
+}
+
+afterEach(() => {
+  mockDark = false;
+});
+
+describe('the palette constants', () => {
+  it('mirror the brand-* tokens in tailwind.config.js', () => {
+    for (const [shade, hex] of Object.entries(BRAND)) {
+      expect({ shade, hex }).toEqual({ shade, hex: PALETTE[shade] });
+    }
+  });
+
+  it('the fill reads at 4.5:1 under white text and a header subtitle in the lightest shade', () => {
+    expect(
+      below(TEXT, [
+        ['#FFFFFF', BRAND_FILL],
+        [BRAND[50], BRAND_FILL],
+      ])
+    ).toEqual([]);
+  });
+});
+
+describe.each([false, true])('Button (dark mode: %s)', (dark) => {
+  function rendered(variant: 'primary' | 'secondary' | 'outline' | 'ghost') {
+    mockDark = dark;
+    const tree = render(<Button text="Continue" variant={variant} onPress={() => {}} />);
+    const touchable = tree.UNSAFE_getByType(TouchableOpacity);
+    const label = tree.UNSAFE_getAllByType(Text).find((t) => t.props.children === 'Continue')!;
+    return { box: touchable.props.className as string, text: label.props.className as string };
+  }
+
+  it.each(['primary', 'secondary'] as const)('%s: its label reads on its fill', (variant) => {
+    const { box, text } = rendered(variant);
+    expect(below(TEXT, [[colourOf(text, 'text'), colourOf(box, 'bg')]])).toEqual([]);
+  });
+
+  it.each(['outline', 'ghost'] as const)(
+    '%s: its label reads on the page and a card',
+    (variant) => {
+      const { text } = rendered(variant);
+      const label = colourOf(text, 'text');
+      expect(
+        below(
+          TEXT,
+          grounds(dark).map((g) => [label, g])
+        )
+      ).toEqual([]);
+    }
+  );
+
+  it('outline: its border stands out from the page and a card', () => {
+    const { box } = rendered('outline');
+    const border = colourOf(box, 'border');
+    expect(
+      below(
+        NON_TEXT,
+        grounds(dark).map((g) => [border, g])
+      )
+    ).toEqual([]);
+  });
+});
+
+/** The class name of the outermost host View — the header band itself. */
+function bandClasses(tree: ReturnType<typeof render>, marker: string): string {
+  const band = tree
+    .UNSAFE_getAllByType(View)
+    .find((v) => typeof v.props.className === 'string' && v.props.className.includes(marker));
+  if (!band) throw new Error(`No View with "${marker}" in its classes`);
+  return band.props.className;
+}
+
+function textClasses(tree: ReturnType<typeof render>, content: string): string {
+  return tree.UNSAFE_getAllByType(Text).find((t) => t.props.children === content)!.props.className;
+}
+
+describe.each([false, true])('the phone header (dark mode: %s)', (dark) => {
+  it('title and subtitle read on the band', () => {
+    mockDark = dark;
+    const tree = render(
+      withSafeArea(<AppHeader title="Bookings" subtitle="All of them" rounded />)
+    );
+    const band = colourOf(bandClasses(tree, 'rounded-b-3xl'), 'bg');
+
+    expect(
+      below(TEXT, [
+        [colourOf(textClasses(tree, 'Bookings'), 'text'), band],
+        [colourOf(textClasses(tree, 'All of them'), 'text'), band],
+      ])
+    ).toEqual([]);
+  });
+
+  it('the back and bell buttons: a white icon that stands out from its circle', () => {
+    mockDark = dark;
+    const tree = render(
+      withSafeArea(<AppHeader title="Bookings" showBackButton showNotificationButton rounded />)
+    );
+    const circles = tree
+      .UNSAFE_getAllByType(TouchableOpacity)
+      .map((b) => colourOf(b.props.className, 'bg'));
+
+    expect(circles).toHaveLength(2);
+    expect(
+      below(
+        NON_TEXT,
+        circles.map((c) => ['#FFFFFF', c])
+      )
+    ).toEqual([]);
+  });
+});
+
+describe.each([false, true])('the sign-in band (dark mode: %s)', (dark) => {
+  it('title and subtitle read on the band', () => {
+    mockDark = dark;
+    const tree = render(
+      withSafeArea(
+        <AuthLayout title="Welcome back" subtitle="Sign in to continue">
+          <View />
+        </AuthLayout>
+      )
+    );
+    const band = colourOf(bandClasses(tree, 'rounded-b-3xl'), 'bg');
+
+    expect(
+      below(TEXT, [
+        [colourOf(textClasses(tree, 'Welcome back'), 'text'), band],
+        [colourOf(textClasses(tree, 'Sign in to continue'), 'text'), band],
+      ])
+    ).toEqual([]);
+  });
+});
+
+describe('the links colour', () => {
+  it.each([false, true])('reads on the page and a card (dark mode: %s)', (dark) => {
+    const { linkText, linkBorder, hex } = themeColors(dark);
+    const text = colourOf(linkText, 'text');
+    const border = colourOf(linkBorder, 'border');
+    expect(
+      below(
+        TEXT,
+        grounds(dark).map((g) => [text, g])
+      )
+    ).toEqual([]);
+    expect(
+      below(
+        TEXT,
+        grounds(dark).map((g) => [hex.link, g])
+      )
+    ).toEqual([]);
+    expect(
+      below(
+        NON_TEXT,
+        grounds(dark).map((g) => [border, g])
+      )
+    ).toEqual([]);
+  });
+});
+
+/**
+ * The two admin detail screens draw their own green header with inline styles, outside
+ * `AppHeader`. They are checked by what they paint it with: the fill constant, not the brand
+ * green (and the subtitle in the palette's lightest shade, a pair checked above).
+ */
+describe.each([
+  'screens/admin-new-requests-screen/containers/ApplicationReviewScreen.tsx',
+  'screens/admin-partners-screen/containers/PartnerDetailsScreen.tsx',
+])('the hand-drawn header in %s', (file) => {
+  const source = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
+
+  it('is painted with BRAND_FILL, not the brand green', () => {
+    expect(source).not.toMatch(/backgroundColor:[^,}]*BRAND_GREEN/);
+    expect(source).toMatch(/backgroundColor:[^,}]*BRAND_FILL/);
+  });
+});
