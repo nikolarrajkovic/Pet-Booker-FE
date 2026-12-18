@@ -113,7 +113,7 @@ const TYPE_ICON: Record<PromotionType, { bg: string; icon: React.ReactNode }> = 
   },
 };
 
-export default function PromotionCard({
+function PromotionCard({
   promotion,
   isDarkMode,
   cardBg,
@@ -327,3 +327,7 @@ export default function PromotionCard({
     </View>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export default React.memo(PromotionCard);

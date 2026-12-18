@@ -1,4 +1,12 @@
-import React, { createContext, useState, useContext, useEffect, useRef, ReactNode } from 'react';
+import React, {
+  createContext,
+  useState,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  ReactNode,
+} from 'react';
 import { fetchEnums, EnumsData } from '../services/enums';
 import { getErrorMessage } from '../services/http';
 import { registerServiceProviderTypeLabels } from '../services/service-providers';
@@ -60,7 +68,12 @@ export const EnumsProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [language, showError]);
 
-  return <EnumsContext.Provider value={{ enums, isLoading }}>{children}</EnumsContext.Provider>;
+  // One value object per change, not per render: a new object re-renders every reader of the
+  // context, and a toast showing and going re-rendered most of the app twice (review 2026-12-16,
+  // T21).
+  const value = useMemo(() => ({ enums, isLoading }), [enums, isLoading]);
+
+  return <EnumsContext.Provider value={value}>{children}</EnumsContext.Provider>;
 };
 
 export const useEnums = () => {

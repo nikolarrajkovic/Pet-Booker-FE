@@ -26,7 +26,7 @@ type Props = {
  * One listing in the public list: the whole card is a link to its page, with nothing pressable
  * inside it. Photo with its badges, the title, what the animal is, its age and size, the place.
  */
-export default function AdoptionListingCard({ listing, today, href, onPress }: Props) {
+function AdoptionListingCard({ listing, today, href, onPress }: Props) {
   const locale = useLocale();
   const { tEnum } = locale;
   const { textColor, subtextColor, cardBg, borderColor } = useThemeColors();
@@ -138,3 +138,7 @@ export default function AdoptionListingCard({ listing, today, href, onPress }: P
     </Pressable>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export default React.memo(AdoptionListingCard);

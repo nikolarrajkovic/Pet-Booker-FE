@@ -22,7 +22,7 @@ type Props = {
  * Browse rows are services, so the row names the service and the price it is shown at — picking
  * it names its provider on the request, with this service preselected for them.
  */
-export default function ProviderPickRow({ item, selected, disabled, onToggle }: Props) {
+function ProviderPickRow({ item, selected, disabled, onToggle }: Props) {
   const { isDarkMode, cardBg, textColor, subtextColor, borderColor } = useThemeColors();
   const { t } = useLocale();
   const active = selected && !disabled;
@@ -88,3 +88,7 @@ export default function ProviderPickRow({ item, selected, disabled, onToggle }: 
     </TouchableOpacity>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export default React.memo(ProviderPickRow);

@@ -3,6 +3,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   ReactNode,
@@ -93,6 +94,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [showToast]
   );
 
+  // One value object per change, not per render: a new object re-renders every reader of the
+  // context, and a toast showing and going re-rendered most of the app twice (review 2026-12-16,
+  // T21).
+  const value = useMemo(
+    () => ({ showToast, showError, showSuccess, showInfo }),
+    [showToast, showError, showSuccess, showInfo]
+  );
+
   // Clear any pending timers if the provider unmounts.
   useEffect(() => {
     const pending = timers.current;
@@ -102,7 +111,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <ToastContext.Provider value={{ showToast, showError, showSuccess, showInfo }}>
+    <ToastContext.Provider value={value}>
       {children}
       <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
         {/*

@@ -1,4 +1,13 @@
-import React, { createContext, useState, useContext, useEffect, useRef, ReactNode } from 'react';
+import React, {
+  createContext,
+  useCallback,
+  useState,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  ReactNode,
+} from 'react';
 import { loginWithEmailPassword, getMe, CurrentUser } from '../services/auth';
 import { getAccessToken, getRefreshToken, clearTokens } from '../services/token-storage';
 import { endSession } from '../services/end-session';
@@ -139,7 +148,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     registerSignedInProbe(() => isLoggedInRef.current);
   }, []);
 
-  const signIn = async (accessToken: string, refreshToken?: string) => {
+  const signIn = useCallback(async (accessToken: string, refreshToken?: string) => {
     // Empties the cache the guest filled, then stores the tokens.
     await beginSession(accessToken, refreshToken);
     const user = await getMe();
@@ -155,18 +164,22 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         })
         .catch(() => {});
     }
-  };
+  }, []);
 
-  const signInWithCredentials = async (identifier: string, password: string) => {
-    const { accessToken, refreshToken } = await loginWithEmailPassword({ identifier, password });
-    await signIn(accessToken, refreshToken ?? undefined);
-  };
+  const signInWithCredentials = useCallback(
+    async (identifier: string, password: string) => {
+      const { accessToken, refreshToken } = await loginWithEmailPassword({ identifier, password });
+      await signIn(accessToken, refreshToken ?? undefined);
+    },
+    [signIn]
+  );
 
-  const signOut = async () => {
+  const currentUserId = currentUser?.id;
+  const signOut = useCallback(async () => {
     // This device's push row is retired and its session ended on the server (both best effort),
     // then the tokens are forgotten: in that order, because the first two need the session
     // (services/end-session.ts).
-    await endSession(currentUser?.id);
+    await endSession(currentUserId);
     // The server-state cache outlives any one screen, so it has to be emptied with the session:
     // whoever signs in next on this device must not be handed the previous account's bookings,
     // pets or messages out of it.
@@ -176,30 +189,44 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     resetShownOnce();
     setCurrentUser(null);
     setIsLoggedIn(false);
-  };
+  }, [currentUserId]);
 
-  const refreshUser = async () => {
+  const refreshUser = useCallback(async () => {
     const user = await getMe();
     setCurrentUser(user);
-  };
+  }, []);
 
-  return (
-    <AuthContext.Provider
-      value={{
-        isLoggedIn,
-        isLoading,
-        isPartner,
-        isAdmin,
-        isProviderProfile,
-        currentUser,
-        signIn,
-        signInWithCredentials,
-        signOut,
-        refreshUser,
-      }}>
-      {children}
-    </AuthContext.Provider>
+  // One value object per change, not per render: a new object re-renders every reader of the
+  // context, and a toast showing and going re-rendered most of the app twice (review 2026-12-16,
+  // T21).
+  const value = useMemo(
+    () => ({
+      isLoggedIn,
+      isLoading,
+      isPartner,
+      isAdmin,
+      isProviderProfile,
+      currentUser,
+      signIn,
+      signInWithCredentials,
+      signOut,
+      refreshUser,
+    }),
+    [
+      isLoggedIn,
+      isLoading,
+      isPartner,
+      isAdmin,
+      isProviderProfile,
+      currentUser,
+      signIn,
+      signInWithCredentials,
+      signOut,
+      refreshUser,
+    ]
   );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = () => {

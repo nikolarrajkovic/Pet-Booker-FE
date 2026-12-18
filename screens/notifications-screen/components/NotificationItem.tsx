@@ -171,7 +171,7 @@ type NotificationItemProps = {
   onPress: () => void;
 };
 
-export default function NotificationItem({
+function NotificationItem({
   notification,
   isDarkMode,
   cardBg,
@@ -214,3 +214,7 @@ export default function NotificationItem({
     </TouchableOpacity>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export default React.memo(NotificationItem);

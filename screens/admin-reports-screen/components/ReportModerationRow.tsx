@@ -45,7 +45,7 @@ type Props = {
 };
 
 /** A report case on the web queue: the content, who wrote it, the reasons, when, the decision. */
-export function ReportModerationRow({ item, busy, onView, onResolve, onDismiss }: Props) {
+function ReportModerationRowItem({ item, busy, onView, onResolve, onDismiss }: Props) {
   const allColumns = useShowsAllColumns();
   const { t } = useLocale();
   const { textColor, subtextColor, hex } = useThemeColors();
@@ -127,3 +127,7 @@ export function ReportModerationRow({ item, busy, onView, onResolve, onDismiss }
     </WebListRow>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export const ReportModerationRow = React.memo(ReportModerationRowItem);

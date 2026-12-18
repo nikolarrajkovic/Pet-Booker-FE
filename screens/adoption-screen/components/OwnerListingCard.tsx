@@ -25,7 +25,7 @@ type Props = {
  * its adoption status) and how many people are waiting for an answer. A listing that isn't public
  * loads its photo with the member's session; one hidden for want of a confirmation says so.
  */
-export default function OwnerListingCard({ listing, today, href, onPress, below }: Props) {
+function OwnerListingCard({ listing, today, href, onPress, below }: Props) {
   const { t, tEnum, tPlural } = useLocale();
   const { textColor, subtextColor, cardBg, borderColor, hex } = useThemeColors();
   const isPublic = listingIsPublic(listing, today);
@@ -104,3 +104,7 @@ export default function OwnerListingCard({ listing, today, href, onPress, below 
     </View>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export default React.memo(OwnerListingCard);

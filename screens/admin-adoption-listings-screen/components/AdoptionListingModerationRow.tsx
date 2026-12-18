@@ -48,7 +48,7 @@ type Props = {
  * decisions on the same line. In a narrower window (`ALL_COLUMNS_MIN_WIDTH`) the flags, lister and
  * city move to a second line.
  */
-export function AdoptionListingModerationRow({
+function AdoptionListingModerationRowItem({
   item,
   busy,
   showStatus,
@@ -152,3 +152,7 @@ export function AdoptionListingModerationRow({
     </WebListRow>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export const AdoptionListingModerationRow = React.memo(AdoptionListingModerationRowItem);

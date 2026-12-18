@@ -4,6 +4,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from 'react';
 import { Platform } from 'react-native';
@@ -109,7 +110,12 @@ export function PlaceProvider({ children }: { children: ReactNode }) {
     store.set(JSON.stringify(next)).catch(() => {});
   }, []);
 
-  return <PlaceContext.Provider value={{ choice, setChoice }}>{children}</PlaceContext.Provider>;
+  // One value object per change, not per render: a new object re-renders every reader of the
+  // context, and a toast showing and going re-rendered most of the app twice (review 2026-12-16,
+  // T21).
+  const value = useMemo(() => ({ choice, setChoice }), [choice, setChoice]);
+
+  return <PlaceContext.Provider value={value}>{children}</PlaceContext.Provider>;
 }
 
 /** The signed-in customer's home, when it has a pin; `loading` while it is still being read. */
