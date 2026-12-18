@@ -179,8 +179,8 @@ describe('ConversationsScreen — an empty inbox', () => {
   it('has the inbox and thread empty copy in every language', () => {
     const { dictionaries } = jest.requireActual('../i18n');
     for (const lang of ['en', 'sr', 'ru']) {
-      expect(dictionaries[lang].messages.emptyInbox).toBeTruthy();
-      expect(dictionaries[lang].messages.emptyThread).toBeTruthy();
+      expect(dictionaries[lang]!.messages.emptyInbox).toBeTruthy();
+      expect(dictionaries[lang]!.messages.emptyThread).toBeTruthy();
     }
   });
 });

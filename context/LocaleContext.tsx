@@ -7,7 +7,14 @@ import React, {
   useState,
   ReactNode,
 } from 'react';
-import { translate, tEnumLabel, type Language, type TranslationKey, type EnumName } from '../i18n';
+import {
+  ensureLanguage,
+  translate,
+  tEnumLabel,
+  type Language,
+  type TranslationKey,
+  type EnumName,
+} from '../i18n';
 import { getLanguage, saveLanguage } from '../services/locale-storage';
 import { registerApiLanguage } from '../services/http';
 import { registerDateLanguage } from '../i18n/dates';
@@ -52,6 +59,9 @@ export const LocaleProvider = ({ children }: { children: ReactNode }) => {
     (async () => {
       try {
         const stored = await getLanguage();
+        // On the web the dictionary is a file of its own: the app stays on its loading screen
+        // until it is here, rather than drawing in English and then switching.
+        if (stored) await ensureLanguage(stored).catch(() => {});
         if (cancelled) return;
         if (stored) {
           setLanguageState(stored);
@@ -69,15 +79,21 @@ export const LocaleProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   const setLanguage = useCallback((lang: Language) => {
-    setLanguageState(lang);
-    setHasChosen(true);
-    // Backend localizes validation messages / notifications / emails from the
-    // Accept-Language header — keep the HTTP layer in sync with the UI language.
-    registerApiLanguage(lang);
-    // View-model builders format dates outside React; keep them on the UI language too.
-    registerDateLanguage(lang);
     // Persist best-effort; failure just means we ask again next cold start.
     saveLanguage(lang).catch(() => {});
+    // Switched once its dictionary is here (fetched on the web, at once on a phone); a fetch
+    // that fails still switches, and the missing text falls back to English.
+    void ensureLanguage(lang)
+      .catch(() => {})
+      .then(() => {
+        setLanguageState(lang);
+        setHasChosen(true);
+        // Backend localizes validation messages / notifications / emails from the
+        // Accept-Language header — keep the HTTP layer in sync with the UI language.
+        registerApiLanguage(lang);
+        // View-model builders format dates outside React; keep them on the UI language too.
+        registerDateLanguage(lang);
+      });
   }, []);
 
   const t = useCallback<TFn>((key, params) => translate(language, key, params), [language]);
