@@ -1061,7 +1061,7 @@ export default function PartnerHubScreen() {
                 <TouchableOpacity
                   accessibilityRole="button"
                   onPress={() => (navigation as any).navigate('Profile')}>
-                  <Text style={{ fontSize: 13, fontWeight: '600', color: BRAND_GREEN }}>
+                  <Text style={{ fontSize: 13, fontWeight: '600', color: hex.link }}>
                     {t('partnerHub.completeProfile')}
                   </Text>
                 </TouchableOpacity>

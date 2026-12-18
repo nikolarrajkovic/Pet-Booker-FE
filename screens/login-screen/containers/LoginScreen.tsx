@@ -66,7 +66,7 @@ function resolveLoginError(error: unknown, t: (key: string) => string): string {
 }
 
 export default function LoginScreen() {
-  const { isDarkMode, textColor, subtextColor } = useThemeColors();
+  const { isDarkMode, textColor, subtextColor, linkText } = useThemeColors();
   const { signInWithCredentials } = useAuth();
   const { t } = useLocale();
   const navigation = useNavigation<NavigationProp>();
@@ -225,14 +225,14 @@ export default function LoginScreen() {
         accessibilityRole="button"
         onPress={() => (navigation as any).navigate('ForgotPassword')}
         className="mb-5 mt-1 self-end">
-        <Text className="text-sm font-semibold text-brand-600">{t('login.forgotPassword')}</Text>
+        <Text className={`text-sm font-semibold ${linkText}`}>{t('login.forgotPassword')}</Text>
       </TouchableOpacity>
 
       {/* Global login error */}
       {loginError ? (
         <Text className="mb-4 text-center text-sm text-red-500">{loginError}</Text>
       ) : notice ? (
-        <Text className="mb-4 text-center text-sm text-brand-600">{notice}</Text>
+        <Text className={`mb-4 text-center text-sm ${linkText}`}>{notice}</Text>
       ) : null}
 
       {/* Sign In Button */}
@@ -253,7 +253,7 @@ export default function LoginScreen() {
         <TouchableOpacity
           accessibilityRole="button"
           onPress={() => navigation.navigate('Register')}>
-          <Text className="text-sm font-semibold text-brand-600">{t('login.signUp')}</Text>
+          <Text className={`text-sm font-semibold ${linkText}`}>{t('login.signUp')}</Text>
         </TouchableOpacity>
       </View>
       {/* Guests can browse without an account (app review G7). */}

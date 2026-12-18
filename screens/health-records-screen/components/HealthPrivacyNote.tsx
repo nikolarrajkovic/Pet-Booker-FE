@@ -36,7 +36,7 @@ export default function HealthPrivacyNote() {
           onPress={link.onPress}
           accessibilityRole="link"
           style={{ marginTop: 4, alignSelf: 'flex-start' }}>
-          <Text style={{ fontSize: 13, fontWeight: '600', color: BRAND_GREEN }}>
+          <Text style={{ fontSize: 13, fontWeight: '600', color: hex.link }}>
             {t('health.privacyLink')}
           </Text>
         </Pressable>

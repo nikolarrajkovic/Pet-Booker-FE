@@ -47,7 +47,7 @@ export default function AdoptionAgreementContent({
 }: Props) {
   const { t } = useLocale();
   const navigation = useNavigation<any>();
-  const { textColor, subtextColor } = useThemeColors();
+  const { textColor, subtextColor, linkText } = useThemeColors();
 
   const title = (n: number) => (
     <Text className={`mb-1.5 text-base font-bold ${textColor}`} accessibilityRole="header">
@@ -104,7 +104,7 @@ export default function AdoptionAgreementContent({
             <Text
               accessibilityRole="link"
               {...linkTo(navigation, 'Legal', { doc: 'terms' })}
-              className="mt-2 text-sm font-semibold text-brand-600 underline">
+              className={`mt-2 text-sm font-semibold ${linkText} underline`}>
               {t('legal.termsTitle')}
             </Text>
           ) : null}
@@ -119,7 +119,7 @@ export default function AdoptionAgreementContent({
           <Text
             accessibilityRole="link"
             onPress={emailSupport}
-            className="font-semibold text-brand-600 underline">
+            className={`font-semibold ${linkText} underline`}>
             {SUPPORT_EMAIL}
           </Text>
         </Text>

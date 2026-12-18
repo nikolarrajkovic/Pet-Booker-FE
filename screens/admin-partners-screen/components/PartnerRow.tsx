@@ -52,7 +52,7 @@ const STATUS_CHIP: Record<PartnerStatus, { labelKey: string; bg: string; text: s
  */
 function PartnerRowItem({ partner, onPress }: { partner: Partner; onPress: () => void }) {
   const { isDesktop } = useResponsive();
-  const { isDarkMode, textColor, subtextColor, hex } = useThemeColors();
+  const { isDarkMode, textColor, subtextColor, hex, linkText } = useThemeColors();
   const { t, tPlural, tEnum } = useLocale();
   const c = PARTNER_COLUMNS;
   const chip = STATUS_CHIP[partner.status];
@@ -64,7 +64,7 @@ function PartnerRowItem({ partner, onPress }: { partner: Partner; onPress: () =>
         name={partner.name}
         size={44}
         placeholderClassName={isDarkMode ? 'bg-[#1e3a2f]' : 'bg-brand-50'}
-        textClassName="text-base font-bold text-brand-600"
+        textClassName={`text-base font-bold ${linkText}`}
       />
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -104,7 +104,7 @@ function PartnerRowItem({ partner, onPress }: { partner: Partner; onPress: () =>
             key={svc}
             className={isDarkMode ? 'bg-[#1e3a2f]' : 'bg-[#E8F5EF]'}
             style={{ borderRadius: 20, paddingHorizontal: 10, paddingVertical: 3 }}>
-            <Text style={{ color: '#00A85A', fontSize: 11, fontWeight: '500' }}>
+            <Text style={{ color: hex.link, fontSize: 11, fontWeight: '500' }}>
               {v != null ? tEnum('serviceProviderType', v, svc) : svc}
             </Text>
           </View>

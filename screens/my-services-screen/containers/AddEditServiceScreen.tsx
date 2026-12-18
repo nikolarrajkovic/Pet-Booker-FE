@@ -190,6 +190,7 @@ export default function AddEditServiceScreen() {
     inputText,
     borderColor,
     placeholderColor,
+    linkText,
   } = useThemeColors();
 
   const { showError } = useToast();
@@ -341,7 +342,7 @@ export default function AddEditServiceScreen() {
                 ? `border-brand-500 ${isDarkMode ? 'bg-[#243447]' : 'bg-brand-50'}`
                 : `${isDarkMode ? 'border-gray-700' : 'border-gray-300'} ${inputBg}`
             }`}>
-            <Text className={`text-sm ${active ? 'font-semibold text-brand-600' : subtextColor}`}>
+            <Text className={`text-sm ${active ? `font-semibold ${linkText}` : subtextColor}`}>
               {label}
             </Text>
           </TouchableOpacity>
@@ -984,7 +985,7 @@ export default function AddEditServiceScreen() {
                 }}
                 className="mt-2 flex-row items-center">
                 <Ionicons name="business-outline" size={16} color={BRAND_GREEN} />
-                <Text className="ml-2 text-sm font-semibold text-brand-500">
+                <Text className={`ml-2 text-sm font-semibold ${linkText}`}>
                   {t('addEditService.useBusinessLocation')}
                 </Text>
               </TouchableOpacity>
@@ -1112,7 +1113,7 @@ export default function AddEditServiceScreen() {
                         : `${speciesMissing ? 'border-red-400' : borderColor} ${cardBg}`
                     }`}>
                     <Text
-                      className={`text-sm ${active ? 'font-medium text-brand-600' : subtextColor}`}>
+                      className={`text-sm ${active ? `font-medium ${linkText}` : subtextColor}`}>
                       {tEnum('petSpeciesType', opt.value, opt.name)}
                     </Text>
                   </TouchableOpacity>
@@ -1193,7 +1194,7 @@ export default function AddEditServiceScreen() {
               }}>
               <View className="flex-row items-center">
                 <Ionicons name="add-circle-outline" size={20} color={BRAND_GREEN} />
-                <Text className="ml-2 font-semibold text-brand-500">
+                <Text className={`ml-2 font-semibold ${linkText}`}>
                   {t('addEditService.addPriceTier')}
                 </Text>
               </View>
@@ -1229,7 +1230,7 @@ export default function AddEditServiceScreen() {
                             : `${isDarkMode ? 'border-gray-700' : 'border-gray-300'} ${inputBg}`
                         }`}>
                         <Text
-                          className={`text-sm ${active ? 'font-semibold text-brand-600' : subtextColor}`}>
+                          className={`text-sm ${active ? `font-semibold ${linkText}` : subtextColor}`}>
                           {t(key)}
                         </Text>
                       </TouchableOpacity>
@@ -1338,7 +1339,7 @@ export default function AddEditServiceScreen() {
                         : `${isDarkMode ? 'border-gray-700' : 'border-gray-300'} ${inputBg}`
                     }`}>
                     <Text
-                      className={`text-sm ${active ? 'font-semibold text-brand-600' : subtextColor}`}>
+                      className={`text-sm ${active ? `font-semibold ${linkText}` : subtextColor}`}>
                       {noticeLabel(h)}
                     </Text>
                   </TouchableOpacity>
@@ -1381,7 +1382,7 @@ export default function AddEditServiceScreen() {
                         : `${isDarkMode ? 'border-gray-700' : 'border-gray-300'} ${inputBg}`
                     }`}>
                     <Text
-                      className={`text-sm ${active ? 'font-semibold text-brand-600' : subtextColor}`}>
+                      className={`text-sm ${active ? `font-semibold ${linkText}` : subtextColor}`}>
                       {t(`addEditService.${labelKey}` as any)}
                     </Text>
                   </TouchableOpacity>
@@ -1783,9 +1784,7 @@ export default function AddEditServiceScreen() {
               onPress={addAdditionalService}
               className={`${cardBg} border ${borderColor} flex-row items-center justify-center rounded-xl px-4 py-3`}>
               <Ionicons name="add" size={18} color={BRAND_GREEN} />
-              <Text className="ml-1 font-medium text-brand-500">
-                {t('addEditService.addExtra')}
-              </Text>
+              <Text className={`ml-1 font-medium ${linkText}`}>{t('addEditService.addExtra')}</Text>
             </TouchableOpacity>
           </View>
 
@@ -1817,7 +1816,7 @@ export default function AddEditServiceScreen() {
                   accessibilityRole="button"
                   onPress={() => applyLatePreset(kind)}
                   className={`${cardBg} rounded-full border border-brand-300 px-3 py-1.5`}>
-                  <Text className="text-sm font-medium text-brand-600">{t(labelKey)}</Text>
+                  <Text className={`text-sm font-medium ${linkText}`}>{t(labelKey)}</Text>
                 </TouchableOpacity>
               ))}
             </View>
@@ -1896,7 +1895,7 @@ export default function AddEditServiceScreen() {
                             {hours.endTime}
                             {/* Runs past midnight: say so where the time is read. */}
                             {isOvernightHours(hours.startTime, hours.endTime) ? (
-                              <Text className="text-xs text-brand-600">
+                              <Text className={`text-xs ${linkText}`}>
                                 {' '}
                                 ({t('addEditService.nextDay')})
                               </Text>
@@ -1927,7 +1926,7 @@ export default function AddEditServiceScreen() {
                             <Text className={textColor}>
                               {hours.second.endTime}
                               {isOvernightHours(hours.second.startTime, hours.second.endTime) ? (
-                                <Text className="text-xs text-brand-600">
+                                <Text className={`text-xs ${linkText}`}>
                                   {' '}
                                   ({t('addEditService.nextDay')})
                                 </Text>
@@ -1950,7 +1949,7 @@ export default function AddEditServiceScreen() {
                         onPress={() => setSecondWindow(day, true)}
                         className="mt-3 flex-row items-center">
                         <Ionicons name="add-circle-outline" size={18} color={BRAND_GREEN} />
-                        <Text className="ml-1.5 text-sm font-medium text-brand-600">
+                        <Text className={`ml-1.5 text-sm font-medium ${linkText}`}>
                           {t('addEditService.addSecondTime')}
                         </Text>
                       </TouchableOpacity>

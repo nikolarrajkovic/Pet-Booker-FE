@@ -20,7 +20,7 @@ import { formatDistanceKm } from '../../../services/distance';
 import PlacePicker from '../../../components/shared/PlacePicker';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { useCurrency } from '../../../hooks/useCurrency';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { ListView, MapViewComponent } from '../components';
 import type { ServiceSearchItem } from '../components/ListView';
 import {
@@ -230,6 +230,8 @@ export default function SearchScreen() {
     subtextColor,
     borderColor,
     cardBg,
+    hex,
+    linkText,
   } = useThemeColors();
   const { t, tEnum, language } = useLocale();
   const { isWebLayout, width: windowWidth } = useResponsive();
@@ -576,11 +578,14 @@ export default function SearchScreen() {
           text={mode === 'list' ? t('search.listView') : t('search.mapView')}
           onPress={() => setViewMode(mode)}
           selected={active}
-          icon={<Ionicons name={mode} size={18} color={highlighted ? 'white' : BRAND_GREEN} />}
+          icon={<Ionicons name={mode} size={18} color={highlighted ? ON_BRAND_GREEN : hex.link} />}
           variant={highlighted ? 'primary' : 'outline'}
-          // Both carry the outline's 2px border, so the pair stays the same height.
+          // Both carry the outline's 2px border, so the pair stays the same height. On the green
+          // header the filled one is a lighter green, or it would vanish into the header.
           className={
-            highlighted ? 'border-2 border-brand-600' : onGreenHeader ? 'bg-white' : cardBg
+            highlighted
+              ? `border-2 border-brand-600 ${onGreenHeader ? 'bg-brand-400' : ''}`
+              : cardBg
           }
         />
       </View>
@@ -704,7 +709,7 @@ export default function SearchScreen() {
         <Text className={`text-base font-bold ${textColor}`}>{t('search.filtersTitle')}</Text>
         {appliedCount > 0 && (
           <TouchableOpacity accessibilityRole="button" onPress={clearFilters}>
-            <Text className="text-xs font-medium text-brand-600">{t('search.clearFilters')}</Text>
+            <Text className={`text-xs font-medium ${linkText}`}>{t('search.clearFilters')}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -741,7 +746,7 @@ export default function SearchScreen() {
       </TouchableOpacity>
       {appliedCount > 0 && (
         <TouchableOpacity accessibilityRole="button" onPress={clearFilters}>
-          <Text className="text-xs font-medium text-brand-600">{t('search.clearFilters')}</Text>
+          <Text className={`text-xs font-medium ${linkText}`}>{t('search.clearFilters')}</Text>
         </TouchableOpacity>
       )}
     </View>

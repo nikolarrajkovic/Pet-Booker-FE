@@ -13,6 +13,7 @@ import { useTheme } from '../context/ThemeContext';
  */
 export const BRAND = {
   50: '#E6FAF0',
+  100: '#CFF5E3',
   400: '#2CE07F',
   500: '#00C870',
   600: '#00A85A',
@@ -25,14 +26,15 @@ export const BRAND = {
 export const BRAND_GREEN = BRAND[500];
 
 /**
- * The green behind white text (`brand-700`): a filled button, the phone header, a selected chip.
+ * Text and icons on the brand green (`brand-900`; `text-brand-900` as a class): a filled button,
+ * the phone header in light mode, a selected chip.
  *
- * White on the brand green itself is 2.2:1 and on `brand-600` 3.1:1, both under the 4.5:1 WCAG AA
- * asks of text; on `brand-700` it is 5.1:1 (review 2026-12-16, T22). The brand green stays for
- * what carries no text: icons, spinners, dots and bars. `__tests__/brandContrast.test.tsx` holds
- * the pairs to 4.5:1.
+ * White on the brand green is 2.2:1, under the 4.5:1 WCAG AA asks of text; this dark green is
+ * 6.0:1 (review 2026-12-16, T22). The owner chose to keep the brand green as the fill and darken
+ * what is written on it, over darkening the fill. `__tests__/brandContrast.test.tsx` holds the
+ * pairs to 4.5:1.
  */
-export const BRAND_FILL = BRAND[700];
+export const ON_BRAND_GREEN = BRAND[900];
 
 /**
  * One colour per service type, keyed by the `ServiceProviderType` value, for everywhere a type is

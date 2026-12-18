@@ -57,7 +57,7 @@ type Props = {
  */
 function PartnerApplicationRowItem({ application, onOpen, onApprove, onReject, busy }: Props) {
   const { isDesktop } = useResponsive();
-  const { isDarkMode, textColor, subtextColor } = useThemeColors();
+  const { isDarkMode, textColor, subtextColor, linkText, hex } = useThemeColors();
   const { t, tEnum } = useLocale();
   const c = APPLICATION_COLUMNS;
   const photo = application.documents.profilePhoto?.src;
@@ -69,7 +69,7 @@ function PartnerApplicationRowItem({ application, onOpen, onApprove, onReject, b
         name={application.applicantName}
         size={44}
         placeholderClassName={isDarkMode ? 'bg-[#1e3a2f]' : 'bg-brand-50'}
-        textClassName="text-base font-bold text-brand-600"
+        textClassName={`text-base font-bold ${linkText}`}
       />
       <View style={{ flex: 1, minWidth: 0 }}>
         {/* Two lines before an ellipsis: a name is what the reviewer reads the row by. */}
@@ -99,7 +99,7 @@ function PartnerApplicationRowItem({ application, onOpen, onApprove, onReject, b
             key={svc}
             className={isDarkMode ? 'bg-[#1e3a2f]' : 'bg-[#E8F5EF]'}
             style={{ borderRadius: 20, paddingHorizontal: 10, paddingVertical: 3 }}>
-            <Text style={{ color: '#00A85A', fontSize: 11, fontWeight: '500' }}>
+            <Text style={{ color: hex.link, fontSize: 11, fontWeight: '500' }}>
               {v != null ? tEnum('serviceProviderType', v, svc) : svc}
             </Text>
           </View>

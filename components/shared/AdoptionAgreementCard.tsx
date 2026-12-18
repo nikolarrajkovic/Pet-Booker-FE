@@ -34,7 +34,7 @@ type Props = {
 export default function AdoptionAgreementCard({ variant, role, style }: Props) {
   const { t, language: appLanguage } = useLocale();
   const navigation = useNavigation<any>();
-  const { textColor, subtextColor, cardBg, borderColor } = useThemeColors();
+  const { textColor, subtextColor, cardBg, borderColor, linkText } = useThemeColors();
   const { data: info } = useAdoptionAgreementInfo();
   const language: AgreementLanguage = isAgreementLanguage(appLanguage) ? appLanguage : 'en';
   const published = info?.published === true;
@@ -47,7 +47,7 @@ export default function AdoptionAgreementCard({ variant, role, style }: Props) {
     <Text
       accessibilityRole="link"
       {...page()}
-      className="mt-2 text-sm font-semibold text-brand-600 underline">
+      className={`mt-2 text-sm font-semibold ${linkText} underline`}>
       {t(key)}
     </Text>
   );
@@ -115,7 +115,7 @@ export default function AdoptionAgreementCard({ variant, role, style }: Props) {
             <Text
               accessibilityRole="link"
               {...page()}
-              className="text-sm font-semibold text-brand-600 underline">
+              className={`text-sm font-semibold ${linkText} underline`}>
               {t('agreement.otherLanguages')}
             </Text>
             {pageLink('agreement.whatItCovers')}

@@ -37,16 +37,17 @@ type Props = {
 };
 
 /**
- * The filled variants are `brand-700` and darker: white on the brand green was 2.2:1 and on
- * `brand-600` 3.1:1, under the 4.5:1 text needs (review 2026-12-16, T22). The outline and ghost
- * labels take the theme's link green, which is lighter in dark mode.
+ * The filled variants keep the brand green and write on it in dark green: white on the brand
+ * green was 2.2:1, and on the primary's former `brand-600` 3.1:1, under the 4.5:1 text needs
+ * (review 2026-12-16, T22). An icon passed to a filled button takes `ON_BRAND_GREEN`. The outline
+ * and ghost labels take the theme's link green, which is lighter in dark mode.
  */
 function variantClasses(variant: ButtonVariant, linkText: string, linkBorder: string) {
   switch (variant) {
     case 'primary':
-      return { box: 'bg-brand-700', text: 'text-white' };
+      return { box: 'bg-brand-500', text: 'text-brand-900' };
     case 'secondary':
-      return { box: 'bg-brand-800', text: 'text-white' };
+      return { box: 'bg-brand-100', text: 'text-brand-900' };
     case 'outline':
       return { box: `border-2 ${linkBorder}`, text: linkText };
     case 'ghost':

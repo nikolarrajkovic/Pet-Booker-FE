@@ -73,6 +73,7 @@ export default function TopBar() {
     inputBg,
     placeholderColor,
     hex,
+    linkText,
   } = useThemeColors();
   const { currentUser, signOut, isProviderProfile, isLoggedIn, isPartner, isAdmin } = useAuth();
   const canBecomePartner = isLoggedIn && !isPartner && !isProviderProfile && !isAdmin;
@@ -150,7 +151,7 @@ export default function TopBar() {
           tone === 'danger'
             ? 'text-red-500'
             : tone === 'brand'
-              ? 'font-semibold text-brand-600'
+              ? `font-semibold ${linkText}`
               : textColor
         }`}>
         {label}
@@ -195,7 +196,7 @@ export default function TopBar() {
             accessibilityRole="button"
             accessibilityLabel={t('login.signUp')}
             style={{ paddingHorizontal: 12, paddingVertical: 8, cursor: 'pointer' } as any}>
-            <Text className="text-sm font-semibold text-brand-600">{t('login.signUp')}</Text>
+            <Text className={`text-sm font-semibold ${linkText}`}>{t('login.signUp')}</Text>
           </Pressable>
           <Pressable
             onPress={() => navigateFromOutside('Login')}

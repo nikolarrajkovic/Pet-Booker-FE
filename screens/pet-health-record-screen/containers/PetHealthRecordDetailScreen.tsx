@@ -242,7 +242,7 @@ export default function PetHealthRecordDetailScreen() {
             })}
             accessibilityRole="link"
             style={{ marginTop: 8, alignSelf: 'flex-start' }}>
-            <Text style={{ fontSize: 13, fontWeight: '600', color: BRAND_GREEN }}>
+            <Text style={{ fontSize: 13, fontWeight: '600', color: hex.link }}>
               {t('health.followUpOf', {
                 subject: recordSubject(tEnum, earlier.data),
                 date: formatRecordDate(earlier.data.occurredOn),
@@ -305,7 +305,7 @@ export default function PetHealthRecordDetailScreen() {
             })}
             accessibilityRole="link"
             style={{ marginTop: 8, alignSelf: 'flex-start' }}>
-            <Text style={{ fontSize: 13, fontWeight: '600', color: BRAND_GREEN }}>
+            <Text style={{ fontSize: 13, fontWeight: '600', color: hex.link }}>
               {t('health.followedUpBy')}
             </Text>
           </Pressable>

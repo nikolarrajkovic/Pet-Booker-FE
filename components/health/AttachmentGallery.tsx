@@ -113,7 +113,7 @@ export default function AttachmentGallery({ recordId, attachments }: Props) {
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <Text style={{ fontSize: 13, fontWeight: '700', color: BRAND_GREEN }}>
+            <Text style={{ fontSize: 13, fontWeight: '700', color: hex.link }}>
               {t('health.openPdf')}
             </Text>
           </TouchableOpacity>

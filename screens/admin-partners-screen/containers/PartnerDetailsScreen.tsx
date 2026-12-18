@@ -13,7 +13,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { linkTo } from '../../../navigation/links';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BRAND_FILL, BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useLocale } from '../../../context/LocaleContext';
 import { formatMoney } from '../../../services/currency';
 import { formatFileSize, openDocument } from '../../../services/open-document';
@@ -292,7 +292,7 @@ export default function PartnerDetailsScreen() {
         />
         <Text
           style={{
-            color: partnerStatus === 'banned' ? BRAND_GREEN : '#EF4444',
+            color: partnerStatus === 'banned' ? hex.link : '#EF4444',
             fontSize: 14,
             fontWeight: '700',
           }}>
@@ -306,11 +306,11 @@ export default function PartnerDetailsScreen() {
     <View
       // Transparent on the web design, not the page ground: the shell already paints that ground
       // and the pattern texture behind every screen, and repainting it here covers both.
-      style={{ flex: 1, backgroundColor: isWebLayout ? 'transparent' : BRAND_FILL }}>
+      style={{ flex: 1, backgroundColor: isWebLayout ? 'transparent' : BRAND_GREEN }}>
       {/* ── Header ── green slab on a phone, a plain page title on the web design ── */}
       <View
         style={{
-          backgroundColor: isWebLayout ? 'transparent' : BRAND_FILL,
+          backgroundColor: isWebLayout ? 'transparent' : BRAND_GREEN,
           paddingHorizontal: gutter.value,
           paddingTop: isWebLayout ? 32 : insets.top + 12,
           paddingBottom: isWebLayout ? 12 : 28,
@@ -330,12 +330,12 @@ export default function PartnerDetailsScreen() {
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <Ionicons name="arrow-back" size={20} color="white" />
+            <Ionicons name="arrow-back" size={20} color={ON_BRAND_GREEN} />
           </TouchableOpacity>
         )}
         <Text
           style={{
-            color: isWebLayout ? hex.text : 'white',
+            color: isWebLayout ? hex.text : ON_BRAND_GREEN,
             fontSize: isWebLayout ? 28 : 20,
             fontWeight: '700',
             marginTop: 10,
@@ -488,7 +488,7 @@ export default function PartnerDetailsScreen() {
                     paddingHorizontal: 10,
                     paddingVertical: 3,
                   }}>
-                  <Text style={{ color: '#00A85A', fontSize: 12, fontWeight: '500' }}>
+                  <Text style={{ color: hex.link, fontSize: 12, fontWeight: '500' }}>
                     {(() => {
                       const v = providerTypeValue(partner.services[0]);
                       return v != null

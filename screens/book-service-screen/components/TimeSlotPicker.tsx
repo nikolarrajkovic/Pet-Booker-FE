@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocale } from '../../../context/LocaleContext';
 
-import { BRAND_GREEN } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
 export type TimeSlot = {
   id: string; // e.g. "09:00"
   label: string; // e.g. "09:00 AM"
@@ -66,6 +66,7 @@ export default function TimeSlotPicker({
   subtextColor,
   slotMinutes,
 }: TimeSlotPickerProps) {
+  const { linkText } = themeColors(isDarkMode);
   const { t } = useLocale();
   const selected = slots.find((s) => s.id === selectedSlotId) ?? null;
 
@@ -97,7 +98,7 @@ export default function TimeSlotPicker({
           selectedSlotId === slot.id
             ? 'text-white'
             : slot.available
-              ? 'text-brand-600'
+              ? `${linkText}`
               : isDarkMode
                 ? 'text-gray-700'
                 : 'text-gray-300'
@@ -137,7 +138,7 @@ export default function TimeSlotPicker({
         })
       )}
       {!isLoading && selected && slotMinutes ? (
-        <Text className="mt-1 text-sm font-medium text-brand-600">
+        <Text className={`mt-1 text-sm font-medium ${linkText}`}>
           {t('bookService.slotRange', {
             from: clock(selected.start),
             to: clock(new Date(selected.start.getTime() + slotMinutes * 60000)),

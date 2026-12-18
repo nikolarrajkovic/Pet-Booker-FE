@@ -3,7 +3,7 @@ import { View, Text, Image, TouchableOpacity, ActivityIndicator } from 'react-na
 import { Ionicons } from '@expo/vector-icons';
 import { useLocale } from '../../../context/LocaleContext';
 
-import { BRAND_GREEN } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
 export type ReviewStatus = 'pending' | 'approved' | 'rejected';
 
 export type ReviewModerationItem = {
@@ -50,6 +50,7 @@ function ReviewModerationCardItem({
   onApprove,
   onDecline,
 }: Props) {
+  const { hex } = themeColors(isDarkMode);
   const { t } = useLocale();
   const status = STATUS_STYLE[review.status];
   const initials = review.providerName
@@ -87,7 +88,7 @@ function ReviewModerationCardItem({
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <Text style={{ color: '#00A85A', fontWeight: '700', fontSize: 15 }}>
+            <Text style={{ color: hex.link, fontWeight: '700', fontSize: 15 }}>
               {initials || '?'}
             </Text>
           </View>

@@ -221,7 +221,7 @@ export default function AdoptionListScreen() {
                     <Text
                       accessibilityRole="button"
                       onPress={() => setFilters(EMPTY_ADOPTION_FILTERS)}
-                      style={{ color: BRAND_GREEN, fontWeight: '600', fontSize: 14 }}>
+                      style={{ color: hex.link, fontWeight: '600', fontSize: 14 }}>
                       {t('adoption.clearFilters')}
                     </Text>
                   ) : (

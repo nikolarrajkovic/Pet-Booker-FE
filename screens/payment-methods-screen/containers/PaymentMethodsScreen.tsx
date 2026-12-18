@@ -25,7 +25,7 @@ import { cardLabel } from '../../../services/payments';
 export default function PaymentMethodsScreen() {
   const gutter = usePageGutter();
   const { isWebLayout } = useResponsive();
-  const { bgColor, textColor, subtextColor, borderColor } = useThemeColors();
+  const { bgColor, textColor, subtextColor, borderColor, linkText } = useThemeColors();
   const { t } = useLocale();
   const { currentUser } = useAuth();
   const { showError, showSuccess } = useToast();
@@ -157,7 +157,7 @@ export default function PaymentMethodsScreen() {
                     onPress={() => setAdding(true)}
                     className="mt-1 flex-row items-center justify-center rounded-2xl border-2 border-brand-500 py-3">
                     <Ionicons name="add" size={20} color={BRAND_GREEN} />
-                    <Text className="ml-2 font-semibold text-brand-600">
+                    <Text className={`ml-2 font-semibold ${linkText}`}>
                       {t('payments.addCard')}
                     </Text>
                   </TouchableOpacity>

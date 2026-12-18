@@ -32,7 +32,14 @@ export default function MyScheduleScreen() {
   const gutter = usePageGutter();
   const route = useRoute();
   const { currentUser } = useAuth();
-  const { isDarkMode, bgColor: contentBg, subtextColor, cardBg, borderColor } = useThemeColors();
+  const {
+    isDarkMode,
+    bgColor: contentBg,
+    subtextColor,
+    cardBg,
+    borderColor,
+    linkText,
+  } = useThemeColors();
   const { t } = useLocale();
   const { isWebLayout } = useResponsive();
   const [selectedView, setSelectedView] = useState<ViewType>('day');
@@ -143,7 +150,7 @@ export default function MyScheduleScreen() {
             {(['day', 'week', 'month'] as const).map((view) => {
               const active = selectedView === view;
               const activeBg = isWebLayout ? 'bg-brand-500' : 'bg-white';
-              const activeText = isWebLayout ? 'text-white' : 'text-brand-600';
+              const activeText = isWebLayout ? 'text-white' : `${linkText}`;
               return (
                 <TouchableOpacity
                   key={view}

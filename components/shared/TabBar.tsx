@@ -50,7 +50,7 @@ export default function TabBar({
   const screenNavigation = useNavigation();
   const navigation: any = tabNavigation ?? screenNavigation;
   const route = useRoute();
-  const { isDarkMode, cardBg: bgColor, borderColor } = useThemeColors();
+  const { isDarkMode, cardBg: bgColor, borderColor, linkText } = useThemeColors();
   const { isMobile } = useResponsive();
   const bottomInset = useBottomInset();
   const { isPartner, isAdmin, isProviderProfile, isLoggedIn } = useAuth();
@@ -115,7 +115,7 @@ export default function TabBar({
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 minimumFontScale={0.85}
-                className={`mt-1 text-xs ${isSelected ? 'font-semibold text-brand-600' : inactiveTextColor}`}>
+                className={`mt-1 text-xs ${isSelected ? `font-semibold ${linkText}` : inactiveTextColor}`}>
                 {t(tab.labelKey)}
               </Text>
             </TouchableOpacity>

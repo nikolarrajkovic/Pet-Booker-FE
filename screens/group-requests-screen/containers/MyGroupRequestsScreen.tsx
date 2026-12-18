@@ -13,7 +13,7 @@ import { useNearBottomLoader } from '../../../hooks/useNearBottomLoader';
 import { usePagedList } from '../../../hooks/usePagedList';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { useResponsive } from '../../../hooks/useResponsive';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useLocale } from '../../../context/LocaleContext';
 import { useToast } from '../../../context/ToastContext';
 import { subscribeResource } from '../../../services/cache';
@@ -64,7 +64,7 @@ export default function MyGroupRequestsScreen() {
   const navigation = useNavigation<any>();
   const gutter = usePageGutter();
   const { isWebLayout } = useResponsive();
-  const { isDarkMode, cardBg, textColor, subtextColor, borderColor } = useThemeColors();
+  const { isDarkMode, cardBg, textColor, subtextColor, borderColor, linkText } = useThemeColors();
   const { t, tEnum } = useLocale();
   const { showError, showSuccess, showInfo } = useToast();
   const [tab, setTab] = useState<Tab>('active');
@@ -216,7 +216,7 @@ export default function MyGroupRequestsScreen() {
                     x.response === GroupBookingResponse.Declined
                       ? 'text-red-500 line-through'
                       : x.response === GroupBookingResponse.Accepted
-                        ? 'font-semibold text-brand-600'
+                        ? `font-semibold ${linkText}`
                         : subtextColor
                   }`}>
                   {x.serviceProviderName ?? '—'}
@@ -259,7 +259,7 @@ export default function MyGroupRequestsScreen() {
               <Button
                 text={t('groupRequest.sendAgain')}
                 variant="primary"
-                icon={<Ionicons name="refresh" size={16} color="white" />}
+                icon={<Ionicons name="refresh" size={16} color={ON_BRAND_GREEN} />}
                 disabled={busyId === r.id}
                 onPress={() => setSendingAgain(r)}
               />
@@ -283,7 +283,7 @@ export default function MyGroupRequestsScreen() {
   const newButton = (
     <Button
       text={t('groupRequest.newRequest')}
-      icon={<Ionicons name="add" size={18} color="white" />}
+      icon={<Ionicons name="add" size={18} color={ON_BRAND_GREEN} />}
       onPress={() => navigation.navigate('CreateGroupRequest')}
     />
   );

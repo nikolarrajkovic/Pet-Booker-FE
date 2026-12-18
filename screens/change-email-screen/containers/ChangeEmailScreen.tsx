@@ -28,8 +28,16 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function ChangeEmailScreen() {
   const gutter = usePageGutter();
   const { leaveTo } = useAppNavigation();
-  const { bgColor, textColor, subtextColor, inputBg, inputText, borderColor, placeholderColor } =
-    useThemeColors();
+  const {
+    bgColor,
+    textColor,
+    subtextColor,
+    inputBg,
+    inputText,
+    borderColor,
+    placeholderColor,
+    linkText,
+  } = useThemeColors();
   const { showError, showSuccess } = useToast();
   const { t } = useLocale();
   const { currentUser, refreshUser } = useAuth();
@@ -153,7 +161,7 @@ export default function ChangeEmailScreen() {
               {button('change-email-confirm', t('changeEmail.confirm'), codeOk, confirm)}
               <View className="mt-4 flex-row justify-between">
                 <TouchableOpacity accessibilityRole="button" onPress={send} disabled={busy}>
-                  <Text className="text-sm font-semibold text-brand-600">
+                  <Text className={`text-sm font-semibold ${linkText}`}>
                     {t('changeEmail.resend')}
                   </Text>
                 </TouchableOpacity>

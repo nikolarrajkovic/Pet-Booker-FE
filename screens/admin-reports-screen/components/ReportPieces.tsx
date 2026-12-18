@@ -145,6 +145,7 @@ export function ReportDetails({ item }: { item: ReportItem }) {
 
 /** A "Show reports" toggle and, open, the case's reports. */
 export function ShowReports({ item }: { item: ReportItem }) {
+  const { linkText } = useThemeColors();
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
   return (
@@ -153,7 +154,7 @@ export function ShowReports({ item }: { item: ReportItem }) {
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen((v) => !v)}
-        className="text-sm font-semibold text-brand-600">
+        className={`text-sm font-semibold ${linkText}`}>
         {open ? t('admin.reportHideReports') : t('admin.reportShowReports')} · {item.countLabel}
       </Text>
       {open ? <ReportDetails item={item} /> : null}

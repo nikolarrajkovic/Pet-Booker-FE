@@ -84,7 +84,7 @@ function ServiceResultRow({
   onPress,
   href,
 }: ServiceResultRowProps) {
-  const { isDarkMode, cardBg, textColor, subtextColor } = useThemeColors();
+  const { isDarkMode, cardBg, textColor, subtextColor, linkText } = useThemeColors();
   const { t, tPlural, tEnum } = useLocale();
 
   /**
@@ -246,7 +246,7 @@ function ServiceResultRow({
 
           {/* Type · city · distance — the one-line "what and where". */}
           <View className="mt-1 flex-row flex-wrap items-center">
-            <Text className="text-xs font-medium text-brand-600" numberOfLines={1}>
+            <Text className={`text-xs font-medium ${linkText}`} numberOfLines={1}>
               {serviceByline(typeLabel, service)}
             </Text>
             {city ? (

@@ -45,7 +45,7 @@ export default function LoadMoreFooter({
   isLoadingMore,
   onLoadMore,
 }: LoadMoreFooterProps) {
-  const { subtextColor, borderColor } = useThemeColors();
+  const { subtextColor, borderColor, linkText } = useThemeColors();
   const { t } = useLocale();
 
   // A single complete page needs no footer at all.
@@ -67,7 +67,7 @@ export default function LoadMoreFooter({
           // Comfortable touch target (iOS HIG minimum) plus slop, since this sits at the very
           // bottom of a scroll where thumbs are least precise.
           hitSlop={{ top: 8, bottom: 8, left: 16, right: 16 }}>
-          <Text className="text-sm font-semibold text-brand-600">{t('common.loadMore')}</Text>
+          <Text className={`text-sm font-semibold ${linkText}`}>{t('common.loadMore')}</Text>
         </TouchableOpacity>
       ) : null}
       <Text className={`text-xs ${subtextColor} mt-2`}>

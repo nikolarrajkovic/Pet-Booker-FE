@@ -72,7 +72,7 @@ export default function CommunityAreaCard({
         {lines.map((line) => (
           <Text
             key={line}
-            style={{ marginTop: 4, fontSize: 14, fontWeight: '600', color: BRAND_GREEN }}>
+            style={{ marginTop: 4, fontSize: 14, fontWeight: '600', color: hex.link }}>
             {line}
           </Text>
         ))}

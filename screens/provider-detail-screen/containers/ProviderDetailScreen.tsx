@@ -60,7 +60,8 @@ export default function ProviderDetailScreen() {
   // linked here before — the screen existed but no button opened it — and it needed the whole
   // view model passed in, so it could not be opened by id at all.
   const providerId = Number(route.params?.providerId ?? route.params?.provider?.id ?? 0);
-  const { isDarkMode, bgColor, cardBg, textColor, subtextColor, borderColor } = useThemeColors();
+  const { isDarkMode, bgColor, cardBg, textColor, subtextColor, borderColor, linkText } =
+    useThemeColors();
   const topInset = useTopInset();
   const { t, tPlural, tEnum } = useLocale();
 
@@ -168,7 +169,7 @@ export default function ProviderDetailScreen() {
         {/* Header info */}
         <View className={`${gutter.px} py-5`}>
           <Text className={`text-2xl font-bold ${textColor}`}>{provider.name}</Text>
-          <Text className="mt-1 text-base text-brand-600">{provider.service}</Text>
+          <Text className={`mt-1 text-base ${linkText}`}>{provider.service}</Text>
 
           <View className="mt-3 flex-row items-center gap-4">
             {(avgRating > 0 || reviewCount > 0) && (
@@ -192,7 +193,7 @@ export default function ProviderDetailScreen() {
             {provider.verified && (
               <View className="flex-row items-center">
                 <Ionicons name="checkmark-circle" size={16} color={BRAND_GREEN} />
-                <Text className="ml-1 text-sm text-brand-600">{t('providerDetail.verified')}</Text>
+                <Text className={`ml-1 text-sm ${linkText}`}>{t('providerDetail.verified')}</Text>
               </View>
             )}
           </View>
@@ -212,7 +213,7 @@ export default function ProviderDetailScreen() {
           {startingPrice > 0 ? (
             <View className="flex-row items-baseline">
               <Text className={`${subtextColor} mr-2`}>{t('shared.startingFrom')}</Text>
-              <Text className="text-3xl font-bold text-brand-600">
+              <Text className={`text-3xl font-bold ${linkText}`}>
                 {formatMoney(startingPrice, providerCurrency)}
               </Text>
             </View>
@@ -316,13 +317,13 @@ export default function ProviderDetailScreen() {
                           {(svc.additionalServices ?? [])
                             .filter((a) => a.isActive !== false)
                             .map((a) => (
-                              <Text key={a.id ?? a.kind} className="mt-1 text-xs text-brand-600">
+                              <Text key={a.id ?? a.kind} className={`mt-1 text-xs ${linkText}`}>
                                 {addonLabel(tEnum, a)}
                               </Text>
                             ))}
                         </View>
                         <View className="items-end">
-                          <Text className="text-base font-bold text-brand-600">
+                          <Text className={`text-base font-bold ${linkText}`}>
                             {formatMoney(serviceFromPrice(svc), serviceCurrency(svc))}
                             {priceSuffix(t, svc)}
                           </Text>

@@ -92,7 +92,7 @@ function ReportModerationCardItem({ item, busy, onView, onResolve, onDismiss }: 
           <Text
             accessibilityRole="link"
             onPress={onView}
-            style={{ color: BRAND_GREEN, fontWeight: '600', fontSize: 14 }}>
+            style={{ color: hex.link, fontWeight: '600', fontSize: 14 }}>
             {t('admin.reportView')}
           </Text>
         ) : null}

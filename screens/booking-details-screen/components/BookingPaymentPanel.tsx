@@ -86,7 +86,7 @@ export default function BookingPaymentPanel({
   onPaid,
   bookingTo,
 }: Props) {
-  const { textColor, subtextColor, borderColor } = useThemeColors();
+  const { textColor, subtextColor, borderColor, linkText } = useThemeColors();
   const { t } = useLocale();
   const { showSuccess, showError } = useToast();
   const [recordingCash, setRecordingCash] = useState(false);
@@ -178,7 +178,7 @@ export default function BookingPaymentPanel({
       <Line
         label={depositKept ? t('payments.keptByProvider') : t('payments.paid')}
         value={formatMoney(summary.amountPaid, currency)}
-        accent={summary.amountPaid > 0 ? 'text-brand-600' : undefined}
+        accent={summary.amountPaid > 0 ? `${linkText}` : undefined}
       />
       {summary.amountRefunded > 0 ? (
         <Line
@@ -299,7 +299,7 @@ export default function BookingPaymentPanel({
                 color={canPayDeposit ? BRAND_GREEN : 'white'}
               />
               <Text
-                className={`ml-2 text-base font-bold ${canPayDeposit ? 'text-brand-600' : 'text-white'}`}>
+                className={`ml-2 text-base font-bold ${canPayDeposit ? `${linkText}` : 'text-white'}`}>
                 {t(summary.amountPaid > 0 ? 'payments.payRest' : 'payments.payInFull', {
                   amount: formatMoney(summary.balanceDue, currency),
                 })}
@@ -390,7 +390,7 @@ function PaySheet({
   onClose,
   onPaid,
 }: PaySheetProps) {
-  const { cardBg, textColor, subtextColor, borderColor } = useThemeColors();
+  const { cardBg, textColor, subtextColor, borderColor, linkText } = useThemeColors();
   const { t } = useLocale();
   const { showSuccess } = useToast();
   const [cards, setCards] = useState<PaymentMethodDto[] | null>(null);
@@ -446,7 +446,7 @@ function PaySheet({
         <Text className={`mb-1 text-lg font-bold ${textColor}`}>
           {phase === PaymentPhase.Deposit ? t('payments.payDepositTitle') : t('payments.payTitle')}
         </Text>
-        <Text className={`mb-4 text-2xl font-bold text-brand-600`}>{amountLabel}</Text>
+        <Text className={`mb-4 text-2xl font-bold ${linkText}`}>{amountLabel}</Text>
 
         {cards === null && !error ? (
           <ActivityIndicator color={BRAND_GREEN} />
@@ -496,7 +496,7 @@ function PaySheet({
               onPress={() => setAdding(true)}
               className="mb-3 flex-row items-center py-2">
               <Ionicons name="add-circle-outline" size={20} color={BRAND_GREEN} />
-              <Text className="ml-2 font-semibold text-brand-600">{t('payments.addCard')}</Text>
+              <Text className={`ml-2 font-semibold ${linkText}`}>{t('payments.addCard')}</Text>
             </TouchableOpacity>
             <Text className={`mb-3 text-xs ${subtextColor}`}>{t('payments.testModeNote')}</Text>
             {error ? <Text className="mb-3 text-sm text-red-500">{error}</Text> : null}

@@ -83,13 +83,13 @@ export default function CommunityGuidelinesModal({
             <Text
               accessibilityRole="link"
               onPress={() => openLegal('terms')}
-              style={{ color: BRAND_GREEN, fontWeight: '600', fontSize: 13 }}>
+              style={{ color: hex.link, fontWeight: '600', fontSize: 13 }}>
               {t('community.guidelinesTermsLink')}
             </Text>
             <Text
               accessibilityRole="link"
               onPress={() => openLegal('privacy')}
-              style={{ color: BRAND_GREEN, fontWeight: '600', fontSize: 13 }}>
+              style={{ color: hex.link, fontWeight: '600', fontSize: 13 }}>
               {t('community.guidelinesPrivacyLink')}
             </Text>
           </View>

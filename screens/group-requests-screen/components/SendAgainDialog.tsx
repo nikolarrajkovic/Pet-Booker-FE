@@ -28,7 +28,7 @@ const OPEN_FOR = [30, 60, 120, 240];
  * as the owner now wants. Defaults lean one step wider than last time, since last time was too narrow.
  */
 export default function SendAgainDialog({ request, busy, onClose, onConfirm }: Props) {
-  const { isDarkMode, cardBg, textColor, subtextColor, borderColor } = useThemeColors();
+  const { isDarkMode, cardBg, textColor, subtextColor, borderColor, linkText } = useThemeColors();
   const { t } = useLocale();
   const [openFor, setOpenFor] = useState(60);
   const [distance, setDistance] = useState<number | null>(null);
@@ -63,7 +63,7 @@ export default function SendAgainDialog({ request, busy, onClose, onConfirm }: P
           ? `border-brand-500 ${isDarkMode ? 'bg-[#243447]' : 'bg-brand-50'}`
           : `${borderColor} ${cardBg}`
       }`}>
-      <Text className={`text-sm ${active ? 'font-semibold text-brand-600' : subtextColor}`}>
+      <Text className={`text-sm ${active ? `font-semibold ${linkText}` : subtextColor}`}>
         {text}
       </Text>
     </TouchableOpacity>

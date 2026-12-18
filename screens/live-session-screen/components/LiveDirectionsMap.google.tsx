@@ -205,7 +205,7 @@ export default function LiveDirectionsMap({
                   accessibilityRole="button"
                   onPress={onRetryLocate}
                   style={{ marginLeft: 10 }}>
-                  <Text style={{ color: '#00A85A', fontSize: 12, fontWeight: '700' }}>
+                  <Text style={{ color: hex.link, fontSize: 12, fontWeight: '700' }}>
                     {t('common.retry')}
                   </Text>
                 </TouchableOpacity>

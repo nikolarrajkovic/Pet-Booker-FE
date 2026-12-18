@@ -11,7 +11,7 @@ import { SUPPORT_EMAIL } from '../../services/support';
  */
 export default function NoticeContactLine() {
   const { t } = useLocale();
-  const { subtextColor } = useThemeColors();
+  const { subtextColor, linkText } = useThemeColors();
   if (!SUPPORT_EMAIL) return null;
   const [before, after = ''] = t('community.noticeContact', { email: '\u0000' }).split('\u0000');
   return (
@@ -20,7 +20,7 @@ export default function NoticeContactLine() {
       <Text
         accessibilityRole="link"
         onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`)}
-        className="font-semibold text-brand-600">
+        className={`font-semibold ${linkText}`}>
         {SUPPORT_EMAIL}
       </Text>
       {after}

@@ -14,8 +14,16 @@ import { usePageGutter } from '../../../hooks/usePageGutter';
 export default function ForgotPasswordScreen() {
   const gutter = usePageGutter();
   const navigation = useNavigation<any>();
-  const { bgColor, textColor, subtextColor, inputBg, inputText, borderColor, placeholderColor } =
-    useThemeColors();
+  const {
+    bgColor,
+    textColor,
+    subtextColor,
+    inputBg,
+    inputText,
+    borderColor,
+    placeholderColor,
+    linkText,
+  } = useThemeColors();
   const { showError } = useToast();
   const { t } = useLocale();
 
@@ -144,7 +152,7 @@ export default function ForgotPasswordScreen() {
               accessibilityRole="button"
               onPress={() => setStep('reset')}
               className="mt-4 items-center">
-              <Text className="text-sm font-semibold text-brand-600">
+              <Text className={`text-sm font-semibold ${linkText}`}>
                 {t('forgotPassword.haveCode')}
               </Text>
             </TouchableOpacity>

@@ -23,7 +23,7 @@ type Props = {
  */
 export default function AdoptionAgreementConsent({ checked, onToggle, error }: Props) {
   const { t } = useLocale();
-  const { textColor, subtextColor } = useThemeColors();
+  const { textColor, subtextColor, linkText } = useThemeColors();
   const { data } = useAdoptionAgreementInfo();
   const [reading, setReading] = useState(false);
 
@@ -54,7 +54,7 @@ export default function AdoptionAgreementConsent({ checked, onToggle, error }: P
           <Text
             accessibilityRole="link"
             onPress={() => setReading(true)}
-            className="font-semibold text-brand-600 underline">
+            className={`font-semibold ${linkText} underline`}>
             {t('agreement.consentLink')}
           </Text>
           {t('agreement.consentSuffix')}

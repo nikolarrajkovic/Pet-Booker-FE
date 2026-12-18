@@ -4,7 +4,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocale } from '../../../context/LocaleContext';
 import { formatMoney } from '../../../services/currency';
 
-import { BRAND_GREEN } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
 // 'expired': a request nobody answered before its start time; it can no longer be accepted.
 export type RequestStatus = 'new' | 'accepted' | 'declined' | 'expired';
 
@@ -88,6 +88,7 @@ function RequestCard({
   onMessage,
   onOpen,
 }: RequestCardProps) {
+  const { linkText } = themeColors(isDarkMode);
   const { t } = useLocale();
   const sectionBg = isDarkMode ? 'bg-[#243447]' : 'bg-gray-50';
   const specialNeedsBg = isDarkMode ? 'bg-yellow-900/30' : 'bg-yellow-50';
@@ -307,7 +308,7 @@ function RequestCard({
             activeOpacity={0.7}
             className="flex-row items-center">
             <Ionicons name="pricetag-outline" size={15} color={BRAND_GREEN} />
-            <Text className="ml-1.5 text-sm font-semibold text-brand-600">
+            <Text className={`ml-1.5 text-sm font-semibold ${linkText}`}>
               {t('requests.adjustPrice')}
             </Text>
           </TouchableOpacity>
@@ -320,7 +321,7 @@ function RequestCard({
             activeOpacity={0.7}
             className="flex-row items-center">
             <Ionicons name="open-outline" size={15} color={BRAND_GREEN} />
-            <Text className="ml-1.5 text-sm font-semibold text-brand-600">
+            <Text className={`ml-1.5 text-sm font-semibold ${linkText}`}>
               {t('requests.viewBooking')}
             </Text>
           </TouchableOpacity>

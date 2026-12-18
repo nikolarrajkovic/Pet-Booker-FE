@@ -167,6 +167,7 @@ export default function CreateGroupRequestScreen() {
     inputBg,
     inputText,
     placeholderColor,
+    linkText,
   } = useThemeColors();
   const { currentUser } = useAuth();
   const { enums } = useEnums();
@@ -491,9 +492,7 @@ export default function CreateGroupRequestScreen() {
           ? `${isDarkMode ? 'bg-[#243447]' : 'bg-brand-50'} border-brand-500`
           : `${cardBg} ${borderColor}`
       }`}>
-      <Text className={`text-sm ${active ? 'font-medium text-brand-600' : subtextColor}`}>
-        {text}
-      </Text>
+      <Text className={`text-sm ${active ? `font-medium ${linkText}` : subtextColor}`}>{text}</Text>
     </TouchableOpacity>
   );
 
@@ -589,7 +588,7 @@ export default function CreateGroupRequestScreen() {
             onPress={addPet}
             className={`flex-row items-center rounded-full border border-dashed px-3 py-2 ${borderColor}`}>
             <Ionicons name="add" size={15} color={BRAND_GREEN} />
-            <Text className="ml-1 text-sm font-medium text-brand-600">
+            <Text className={`ml-1 text-sm font-medium ${linkText}`}>
               {t('groupRequest.addPetChip')}
             </Text>
           </TouchableOpacity>

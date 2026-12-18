@@ -125,7 +125,8 @@ export default function ChatThread({
 }: ChatThreadProps) {
   const gutter = usePageGutter();
   const { goUp } = useAppNavigation();
-  const { isDarkMode, cardBg, textColor, subtextColor, borderColor, hex } = useThemeColors();
+  const { isDarkMode, cardBg, textColor, subtextColor, borderColor, hex, linkText } =
+    useThemeColors();
   const { showError } = useToast();
   const { t } = useLocale();
   const { isWebLayout } = useResponsive();
@@ -523,7 +524,7 @@ export default function ChatThread({
           </Text>
           {/* Typing takes the subtitle slot while it lasts — one line, no layout jump. */}
           {theyAreTyping ? (
-            <Text numberOfLines={1} className="text-xs text-brand-500">
+            <Text numberOfLines={1} className={`text-xs ${linkText}`}>
               {t('messages.typing')}
             </Text>
           ) : (

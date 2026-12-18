@@ -3,6 +3,7 @@ import { View, Text } from 'react-native';
 import { useLocale } from '../../../context/LocaleContext';
 import { formatMoney } from '../../../services/currency';
 import { usePageGutter } from '../../../hooks/usePageGutter';
+import { themeColors } from '../../../hooks/useThemeColors';
 
 interface Appointment {
   id: number;
@@ -30,6 +31,7 @@ export default function BookingSummary({
   subtextColor,
   currency,
 }: BookingSummaryProps) {
+  const { linkText } = themeColors(isDarkMode);
   const gutter = usePageGutter();
   const { t } = useLocale();
   // Also trims float-sum artifacts to at most 2 decimals.
@@ -65,7 +67,7 @@ export default function BookingSummary({
       <View
         className={`border-t ${isDarkMode ? 'border-gray-700' : 'border-brand-200'} mt-2 flex-row justify-between pt-3`}>
         <Text className={`text-base font-bold ${textColor}`}>{t('bookService.totalColon')}</Text>
-        <Text className="text-2xl font-bold text-brand-600">{money(grandTotal)}</Text>
+        <Text className={`text-2xl font-bold ${linkText}`}>{money(grandTotal)}</Text>
       </View>
     </View>
   );

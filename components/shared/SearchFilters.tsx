@@ -108,7 +108,7 @@ export default function SearchFilters({
   hideServiceTypes = false,
   hideWhen = false,
 }: SearchFiltersProps) {
-  const { isDarkMode, cardBg, textColor, subtextColor, borderColor } = useThemeColors();
+  const { isDarkMode, cardBg, textColor, subtextColor, borderColor, linkText } = useThemeColors();
   const { enums } = useEnums();
   const { t, tEnum } = useLocale();
   const { money } = useCurrency();
@@ -167,7 +167,7 @@ export default function SearchFilters({
         : `${cardBg} ${borderColor}`
     }`;
   const chipTextClass = (active: boolean) =>
-    `text-sm ${active ? 'text-brand-600 font-medium' : subtextColor}`;
+    `text-sm ${active ? `${linkText} font-medium` : subtextColor}`;
 
   const sectionTitle = (label: string) => (
     <Text className={`text-base font-semibold ${textColor} mb-3`}>{label}</Text>
@@ -365,7 +365,7 @@ export default function SearchFilters({
           <Text className={`text-base font-semibold ${textColor}`}>{t('shared.priceRange')}</Text>
           {/* A filter bound isn't one provider's price, so it uses the user's currency — and the
               server is told which currency that is, so it can compare against what it stores. */}
-          <Text className="text-sm font-medium text-brand-600">
+          <Text className={`text-sm font-medium ${linkText}`}>
             {money(value.priceRange[0])} - {money(value.priceRange[1])}
           </Text>
         </View>
@@ -390,7 +390,7 @@ export default function SearchFilters({
           <Text className={`text-base font-semibold ${textColor} ml-2`}>
             {t('shared.minimumRating')}
           </Text>
-          <Text className="ml-auto text-sm font-medium text-brand-600">{value.minimumRating}</Text>
+          <Text className={`ml-auto text-sm font-medium ${linkText}`}>{value.minimumRating}</Text>
         </View>
         <View className="flex-row gap-2">
           {RATING_OPTIONS.map((rating) => (

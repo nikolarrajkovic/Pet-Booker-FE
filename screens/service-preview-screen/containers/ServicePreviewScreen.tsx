@@ -26,7 +26,7 @@ export default function ServicePreviewScreen() {
   const navigation = useNavigation();
   const route = useRoute<RouteProp<{ params: ServicePreviewRouteParams }, 'params'>>();
   const { service } = route.params;
-  const { isDarkMode } = useThemeColors();
+  const { isDarkMode, linkText } = useThemeColors();
   const { t } = useLocale();
 
   const editAction = (
@@ -53,7 +53,7 @@ export default function ServicePreviewScreen() {
       rightAction={editAction}
       webHeaderRight={
         <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()}>
-          <Text className="font-semibold text-brand-600">{t('myServices.edit')}</Text>
+          <Text className={`font-semibold ${linkText}`}>{t('myServices.edit')}</Text>
         </TouchableOpacity>
       }>
       {/* Stands in for the photo a real service carries; the preview has no upload of its own. */}

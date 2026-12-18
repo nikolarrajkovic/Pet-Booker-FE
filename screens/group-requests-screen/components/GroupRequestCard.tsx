@@ -28,7 +28,7 @@ type Props = {
  * The street address is not on it until they have accepted (the server withholds it).
  */
 function GroupRequestCard({ request: r, busy, onAccept, onDecline, bookingLink }: Props) {
-  const { isDarkMode, cardBg, textColor, subtextColor, borderColor } = useThemeColors();
+  const { isDarkMode, cardBg, textColor, subtextColor, borderColor, linkText } = useThemeColors();
   const { t, tEnum } = useLocale();
   // The provider sees only their own recipient row; `isInvited` on it means the owner named them.
   const named = r.recipients.some((x) => x.isInvited);
@@ -57,7 +57,7 @@ function GroupRequestCard({ request: r, busy, onAccept, onDecline, bookingLink }
               </Text>
             ) : null}
           </Text>
-          <Text className="mt-0.5 text-sm text-brand-600">
+          <Text className={`mt-0.5 text-sm ${linkText}`}>
             {tEnum('serviceProviderType', r.serviceType)}
           </Text>
           <Text className={`mt-0.5 text-xs ${subtextColor}`}>
@@ -68,8 +68,7 @@ function GroupRequestCard({ request: r, busy, onAccept, onDecline, bookingLink }
         <View className="items-end" style={{ gap: 4 }}>
           <View
             className={`rounded-full px-2.5 py-1 ${named ? 'bg-brand-500' : isDarkMode ? 'bg-[#243447]' : 'bg-brand-50'}`}>
-            <Text
-              className={`text-[11px] font-semibold ${named ? 'text-white' : 'text-brand-600'}`}>
+            <Text className={`text-[11px] font-semibold ${named ? 'text-white' : `${linkText}`}`}>
               {named ? t('groupRequest.badgeNamed') : t('groupRequest.badgeOpen')}
             </Text>
           </View>
@@ -151,7 +150,7 @@ function GroupRequestCard({ request: r, busy, onAccept, onDecline, bookingLink }
           {...(bookingLink(r.bookingId) as object)}
           accessibilityRole="link"
           className="mt-4 flex-row items-center self-start">
-          <Text className="text-sm font-semibold text-brand-600">
+          <Text className={`text-sm font-semibold ${linkText}`}>
             {t('groupRequest.viewBooking')}
           </Text>
           <Ionicons name="chevron-forward" size={16} color={BRAND_GREEN} />

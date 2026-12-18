@@ -508,7 +508,8 @@ export default function HomeScreen() {
                   accessibilityRole="button"
                   onPress={() => (navigation as any).navigate('Login')}
                   className="rounded-full bg-white px-4 py-2">
-                  <Text className="text-sm font-bold text-brand-600">{t('login.signIn')}</Text>
+                  {/* Always on white, so always the light theme's link green. */}
+                  <Text className="text-sm font-bold text-brand-700">{t('login.signIn')}</Text>
                 </TouchableOpacity>
               ) : null}
               {/* Messages sits beside notifications: a chat message is only pushed to the feed

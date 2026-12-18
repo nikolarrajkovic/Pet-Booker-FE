@@ -37,7 +37,7 @@ export default function RecordTypePicker({ value, onChange, error }: Props) {
           onPress={() => setOpen(true)}
           hitSlop={8}
           style={{ paddingHorizontal: 8, paddingVertical: 6 }}>
-          <Text style={{ fontSize: 14, fontWeight: '600', color: BRAND_GREEN }}>
+          <Text style={{ fontSize: 14, fontWeight: '600', color: hex.link }}>
             {t('health.changeType')}
           </Text>
         </Pressable>

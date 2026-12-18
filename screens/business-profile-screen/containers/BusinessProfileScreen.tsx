@@ -66,6 +66,7 @@ export default function BusinessProfileScreen() {
     inputText,
     borderColor,
     placeholderColor,
+    linkText,
   } = useThemeColors();
   const { showError, showSuccess } = useToast();
   const { t } = useLocale();
@@ -300,7 +301,7 @@ export default function BusinessProfileScreen() {
                 name={name || original.name || ''}
                 size={112}
                 placeholderClassName={isDarkMode ? 'bg-[#243447]' : 'bg-brand-100'}
-                textClassName="text-4xl font-bold text-brand-600"
+                textClassName={`text-4xl font-bold ${linkText}`}
               />
               <TouchableOpacity
                 accessibilityRole="button"
@@ -311,7 +312,7 @@ export default function BusinessProfileScreen() {
               </TouchableOpacity>
             </View>
             <TouchableOpacity accessibilityRole="button" onPress={pickPhoto} className="mt-3">
-              <Text className="font-semibold text-brand-600">
+              <Text className={`font-semibold ${linkText}`}>
                 {t('businessProfile.changePhoto')}
               </Text>
             </TouchableOpacity>
@@ -499,7 +500,7 @@ export default function BusinessProfileScreen() {
                 }}
                 className="mt-2 flex-row items-center self-start">
                 <Ionicons name="home-outline" size={16} color={BRAND_GREEN} />
-                <Text className="ml-2 text-sm font-semibold text-brand-500">
+                <Text className={`ml-2 text-sm font-semibold ${linkText}`}>
                   {t('businessProfile.useAccountAddress')}
                 </Text>
               </TouchableOpacity>

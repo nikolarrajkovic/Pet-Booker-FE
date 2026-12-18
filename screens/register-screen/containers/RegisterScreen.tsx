@@ -115,7 +115,7 @@ function getPasswordStrength(pwd: string) {
 }
 
 export default function RegisterScreen() {
-  const { isDarkMode, textColor, subtextColor } = useThemeColors();
+  const { isDarkMode, textColor, subtextColor, linkText, hex } = useThemeColors();
   const { t } = useLocale();
   const navigation = useNavigation<NavigationProp>();
 
@@ -310,7 +310,7 @@ export default function RegisterScreen() {
             name={firstName}
             size={72}
             placeholderClassName={isDarkMode ? 'bg-[#243447]' : 'bg-brand-100'}
-            textClassName="text-2xl font-bold text-brand-600"
+            textClassName={`text-2xl font-bold ${linkText}`}
           />
           <View className="absolute -bottom-1 -right-1 h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-brand-500">
             <Ionicons name="camera" size={14} color="white" />
@@ -323,7 +323,7 @@ export default function RegisterScreen() {
           </View>
           <View className="mt-1 flex-row items-center gap-4">
             <TouchableOpacity accessibilityRole="button" onPress={pickPhoto}>
-              <Text className="text-sm font-semibold text-brand-600">
+              <Text className={`text-sm font-semibold ${linkText}`}>
                 {photo ? t('register.changePhoto') : t('register.addPhoto')}
               </Text>
             </TouchableOpacity>
@@ -642,7 +642,7 @@ export default function RegisterScreen() {
                 <Text
                   style={{
                     fontSize: 11,
-                    color: item.ok ? '#00A85A' : '#9CA3AF',
+                    color: item.ok ? hex.link : '#9CA3AF',
                     marginLeft: 5,
                   }}>
                   {t(item.key as any)}
@@ -705,7 +705,7 @@ export default function RegisterScreen() {
               <TouchableOpacity
                 accessibilityRole="button"
                 onPress={() => navigation.navigate('Login', { email: email.trim() })}>
-                <Text className="text-sm font-semibold text-brand-600">
+                <Text className={`text-sm font-semibold ${linkText}`}>
                   {t('register.emailTakenSignIn')}
                 </Text>
               </TouchableOpacity>
@@ -713,7 +713,7 @@ export default function RegisterScreen() {
               <TouchableOpacity
                 accessibilityRole="button"
                 onPress={() => navigation.navigate('ForgotPassword')}>
-                <Text className="text-sm font-semibold text-brand-600">
+                <Text className={`text-sm font-semibold ${linkText}`}>
                   {t('register.emailTakenReset')}
                 </Text>
               </TouchableOpacity>
@@ -749,7 +749,7 @@ export default function RegisterScreen() {
       <View className="flex-row justify-center">
         <Text className={`text-sm ${subtextColor}`}>{t('register.alreadyHaveAccount')}</Text>
         <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('Login')}>
-          <Text className="text-sm font-semibold text-brand-600">{t('register.signIn')}</Text>
+          <Text className={`text-sm font-semibold ${linkText}`}>{t('register.signIn')}</Text>
         </TouchableOpacity>
       </View>
 

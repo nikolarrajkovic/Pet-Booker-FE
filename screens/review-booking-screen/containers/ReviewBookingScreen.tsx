@@ -155,6 +155,7 @@ export default function ReviewBookingScreen() {
     textColor,
     subtextColor,
     borderColor,
+    linkText,
   } = useThemeColors();
   // The ways every service in the checkout takes (AcceptedPayments flags: 1 card, 2 cash); a
   // service that declares none takes both (app review 2026-11-13, finding 22).
@@ -289,7 +290,7 @@ export default function ReviewBookingScreen() {
           <Text className={`text-base font-bold ${textColor}`}>
             {t('reviewBooking.grandTotal', { count: appointmentCount })}
           </Text>
-          <Text className="text-2xl font-bold text-brand-600">
+          <Text className={`text-2xl font-bold ${linkText}`}>
             {formatMoney(grandTotal, serviceCurrency(sections[0].service))}
           </Text>
         </View>
@@ -375,7 +376,7 @@ export default function ReviewBookingScreen() {
                   {service.name ?? 'Service'}
                 </Text>
                 {service.basicServiceName ? (
-                  <Text className="mt-1 text-sm text-brand-600">{service.basicServiceName}</Text>
+                  <Text className={`mt-1 text-sm ${linkText}`}>{service.basicServiceName}</Text>
                 ) : null}
               </View>
             </View>
@@ -528,7 +529,7 @@ export default function ReviewBookingScreen() {
           accessibilityRole="link"
           onPress={() => (navigation as any).navigate('Legal', { doc: 'terms' })}
           className="mt-2 self-start">
-          <Text className="text-sm font-semibold text-brand-600">{t('legal.fullTerms')}</Text>
+          <Text className={`text-sm font-semibold ${linkText}`}>{t('legal.fullTerms')}</Text>
         </TouchableOpacity>
       </View>
 

@@ -12,7 +12,7 @@ import {
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BRAND, BRAND_FILL, BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useToast } from '../../../context/ToastContext';
 import { useLocale } from '../../../context/LocaleContext';
 import { getErrorMessage } from '../../../services/http';
@@ -178,11 +178,11 @@ export default function ApplicationReviewScreen() {
     <View
       // Transparent on the web design, not the page ground: the shell already paints that ground
       // and the pattern texture behind every screen, and repainting it here covers both.
-      style={{ flex: 1, backgroundColor: isWebLayout ? 'transparent' : BRAND_FILL }}>
+      style={{ flex: 1, backgroundColor: isWebLayout ? 'transparent' : BRAND_GREEN }}>
       {/* ── Header ── green slab on a phone, a plain page title on the web design ── */}
       <View
         style={{
-          backgroundColor: isWebLayout ? 'transparent' : BRAND_FILL,
+          backgroundColor: isWebLayout ? 'transparent' : BRAND_GREEN,
           paddingHorizontal: gutter.value,
           paddingTop: isWebLayout ? 32 : insets.top + 12,
           paddingBottom: isWebLayout ? 12 : 28,
@@ -204,19 +204,19 @@ export default function ApplicationReviewScreen() {
                 justifyContent: 'center',
                 marginRight: 12,
               }}>
-              <Ionicons name="arrow-back" size={20} color="white" />
+              <Ionicons name="arrow-back" size={20} color={ON_BRAND_GREEN} />
             </TouchableOpacity>
           )}
           <View style={{ flex: 1 }}>
             <Text
               style={{
-                color: isWebLayout ? hex.text : 'white',
+                color: isWebLayout ? hex.text : ON_BRAND_GREEN,
                 fontSize: isWebLayout ? 28 : 20,
                 fontWeight: '700',
               }}>
               {t('admin.applicationReview')}
             </Text>
-            <Text style={{ color: isWebLayout ? hex.subtext : BRAND[50], fontSize: 13 }}>
+            <Text style={{ color: isWebLayout ? hex.subtext : ON_BRAND_GREEN, fontSize: 13 }}>
               {t('admin.applicationId', { id: application.id })}
             </Text>
           </View>
@@ -339,7 +339,7 @@ export default function ApplicationReviewScreen() {
                     paddingHorizontal: 10,
                     paddingVertical: 3,
                   }}>
-                  <Text style={{ color: '#00A85A', fontSize: 11, fontWeight: '500' }}>
+                  <Text style={{ color: hex.link, fontSize: 11, fontWeight: '500' }}>
                     {(() => {
                       const v = providerTypeValue(svc);
                       return v != null ? tEnum('serviceProviderType', v, svc) : svc;
@@ -732,7 +732,7 @@ export default function ApplicationReviewScreen() {
                 flex: 2,
                 paddingVertical: 14,
                 borderRadius: 12,
-                backgroundColor: BRAND_FILL,
+                backgroundColor: BRAND_GREEN,
                 alignItems: 'center',
                 flexDirection: 'row',
                 justifyContent: 'center',

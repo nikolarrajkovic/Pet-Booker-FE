@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, View, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
-import { BRAND_GREEN } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
 import { useLocale } from '../../../context/LocaleContext';
 import { SUPPORT_EMAIL, SUPPORT_PHONE, emailSupport, callSupport } from '../../../services/support';
 
@@ -25,6 +25,7 @@ export default function NeedHelpCard({
   textColor,
   borderColor,
 }: NeedHelpCardProps) {
+  const { linkText } = themeColors(isDarkMode);
   const { t } = useLocale();
   if (!SUPPORT_EMAIL && !SUPPORT_PHONE) return null;
 
@@ -43,7 +44,7 @@ export default function NeedHelpCard({
           <View className={iconDisc}>
             <Ionicons name="mail-outline" size={20} color={BRAND_GREEN} />
           </View>
-          <Text className="text-sm text-brand-600">{SUPPORT_EMAIL}</Text>
+          <Text className={`text-sm ${linkText}`}>{SUPPORT_EMAIL}</Text>
         </TouchableOpacity>
       )}
       {SUPPORT_PHONE && (
@@ -54,7 +55,7 @@ export default function NeedHelpCard({
           <View className={iconDisc}>
             <Ionicons name="call-outline" size={20} color={BRAND_GREEN} />
           </View>
-          <Text className="text-sm text-brand-600">{SUPPORT_PHONE}</Text>
+          <Text className={`text-sm ${linkText}`}>{SUPPORT_PHONE}</Text>
         </TouchableOpacity>
       )}
     </View>

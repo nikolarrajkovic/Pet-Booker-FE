@@ -23,7 +23,7 @@ type Props = {
  * it names its provider on the request, with this service preselected for them.
  */
 function ProviderPickRow({ item, selected, disabled, onToggle }: Props) {
-  const { isDarkMode, cardBg, textColor, subtextColor, borderColor } = useThemeColors();
+  const { isDarkMode, cardBg, textColor, subtextColor, borderColor, linkText } = useThemeColors();
   const { t } = useLocale();
   const active = selected && !disabled;
 
@@ -62,7 +62,7 @@ function ProviderPickRow({ item, selected, disabled, onToggle }: Props) {
         <View className="mt-0.5 flex-row items-center">
           {/* Whose service it is: picking the row names that partner on the request. */}
           {!!item.service && (
-            <Text numberOfLines={1} className="shrink text-xs text-brand-600">
+            <Text numberOfLines={1} className={`shrink text-xs ${linkText}`}>
               {serviceByline(item.service, item.dto)}
             </Text>
           )}
@@ -81,7 +81,7 @@ function ProviderPickRow({ item, selected, disabled, onToggle }: Props) {
       </View>
       <View className="ml-2 items-end">
         <Text className={`text-[10px] ${subtextColor}`}>{t('groupRequest.from')}</Text>
-        <Text className="text-sm font-bold text-brand-600">
+        <Text className={`text-sm font-bold ${linkText}`}>
           {formatMoney(item.price, serviceCurrency(item.dto))}
         </Text>
       </View>
