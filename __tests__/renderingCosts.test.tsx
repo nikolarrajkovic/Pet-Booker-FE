@@ -49,7 +49,6 @@ jest.mock('../context/LocaleContext', () => ({
   useLocale: () => ({ t: (k: string) => k, language: 'en', tEnum: () => '' }),
 }));
 
-// eslint-disable-next-line @typescript-eslint/no-require-imports
 const WebMap = require('../screens/search-screen/components/MapView.web').default;
 
 const at = (id: number, latitude: number): ServiceSearchItem =>
