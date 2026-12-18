@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { AddressDto } from '../../../services/service-providers';
 import { useLocale } from '../../../context/LocaleContext';
 
-import { BRAND_GREEN } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
 export type AddOnItem = {
   /**
    * `'pickup'` / `'dropoff'` are the two travel tasks — those keys are meaningful, because
@@ -72,6 +72,7 @@ export default function AddOnChecklist({
   subtextColor,
   borderColor,
 }: Props) {
+  const { hex } = themeColors(isDarkMode);
   const { t } = useLocale();
   if (items.length === 0) return null;
 
@@ -171,7 +172,7 @@ export default function AddOnChecklist({
                           />
                           <Text
                             className="ml-1 text-xs font-bold"
-                            style={{ color: selected ? '#ffffff' : '#00A85A' }}>
+                            style={{ color: selected ? '#ffffff' : hex.link }}>
                             {selected ? t('liveSession.onMap') : t('liveSession.showOnMap')}
                           </Text>
                         </>

@@ -5,7 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useLocale } from '../../../context/LocaleContext';
 import { providerTypeValue } from '../../../services/service-providers';
 
-import { BRAND_GREEN } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
 export type ApplicationStatus = 'pending' | 'approved' | 'rejected';
 
 /** A viewable image document (absolute URL ready for <Image>). */
@@ -101,6 +101,7 @@ function PartnerApplicationCardItem({
   onApprove,
   onReject,
 }: Props) {
+  const { hex } = themeColors(isDarkMode);
   const navigation = useNavigation<any>();
   const { t, tPlural, tEnum } = useLocale();
   const [expanded, setExpanded] = useState(false);
@@ -180,7 +181,7 @@ function PartnerApplicationCardItem({
                 paddingHorizontal: 10,
                 paddingVertical: 3,
               }}>
-              <Text style={{ color: '#00A85A', fontSize: 11, fontWeight: '500' }}>
+              <Text style={{ color: hex.link, fontSize: 11, fontWeight: '500' }}>
                 {svcLabel(svc)}
               </Text>
             </View>

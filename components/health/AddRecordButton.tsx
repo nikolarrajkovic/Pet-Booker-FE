@@ -41,7 +41,7 @@ export default function AddRecordButton({ onPress, href, variant, label }: Props
           backgroundColor: hovered ? hex.inputBg : hex.card,
         })}>
         <Ionicons name="add" size={18} color={BRAND_GREEN} />
-        <Text style={{ fontSize: 14, fontWeight: '600', color: BRAND_GREEN }}>{text}</Text>
+        <Text style={{ fontSize: 14, fontWeight: '600', color: hex.link }}>{text}</Text>
       </Pressable>
     );
   }

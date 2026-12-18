@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocale } from '../../../context/LocaleContext';
 import { providerTypeValue } from '../../../services/service-providers';
 
-import { BRAND_GREEN } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
 export type PartnerStatus = 'active' | 'timeout' | 'banned';
 
 export type Partner = {
@@ -86,6 +86,7 @@ function PartnerCardItem({
   borderColor,
   onPress,
 }: Props) {
+  const { linkText, hex } = themeColors(isDarkMode);
   const { t, tPlural, tEnum } = useLocale();
   const cfg = STATUS_CFG[partner.status];
   // Service tags are English enum labels — localize display via the enum value.
@@ -119,7 +120,7 @@ function PartnerCardItem({
           size={72}
           style={{ borderRadius: 12 }}
           placeholderClassName={isDarkMode ? 'bg-[#1e3a2f]' : 'bg-brand-50'}
-          textClassName="text-2xl font-bold text-brand-600"
+          textClassName={`text-2xl font-bold ${linkText}`}
         />
         {partner.status === 'active' && (
           <View
@@ -204,7 +205,7 @@ function PartnerCardItem({
                 paddingHorizontal: 8,
                 paddingVertical: 2,
               }}>
-              <Text style={{ color: '#00A85A', fontSize: 11, fontWeight: '500' }}>
+              <Text style={{ color: hex.link, fontSize: 11, fontWeight: '500' }}>
                 {svcLabel(svc)}
               </Text>
             </View>

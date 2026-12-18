@@ -25,7 +25,7 @@ type Props = {
  * own — the Legal page and the pop-up the agreement links open (`LegalDocumentModal`) frame it.
  */
 export default function LegalDocument({ doc, onOpenOther }: Props) {
-  const { textColor, subtextColor, isDarkMode } = useThemeColors();
+  const { textColor, subtextColor, isDarkMode, linkText } = useThemeColors();
   const { t } = useLocale();
 
   const other: LegalDoc = doc === 'terms' ? 'privacy' : 'terms';
@@ -65,7 +65,7 @@ export default function LegalDocument({ doc, onOpenOther }: Props) {
         onPress={() => onOpenOther(other)}
         className="mt-2 flex-row items-center self-start">
         <Ionicons name="document-text-outline" size={18} color="#00A85A" />
-        <Text className="ml-2 font-semibold text-brand-600">
+        <Text className={`ml-2 font-semibold ${linkText}`}>
           {other === 'privacy' ? t('legal.readPrivacy') : t('legal.readTerms')}
         </Text>
       </TouchableOpacity>

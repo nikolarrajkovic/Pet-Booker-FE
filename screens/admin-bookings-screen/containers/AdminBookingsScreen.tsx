@@ -217,7 +217,7 @@ export default function AdminBookingsScreen() {
                 paddingVertical: 6,
               }}>
               <Ionicons name="calendar-outline" size={14} color={day ? BRAND_GREEN : hex.subtext} />
-              <Text style={{ marginLeft: 6, fontSize: 13, color: day ? BRAND_GREEN : hex.text }}>
+              <Text style={{ marginLeft: 6, fontSize: 13, color: day ? hex.link : hex.text }}>
                 {day ? formatWeekdayDayMonth(day) : t('adminBookings.anyDay')}
               </Text>
             </TouchableOpacity>

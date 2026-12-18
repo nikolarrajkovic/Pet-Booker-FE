@@ -52,7 +52,7 @@ export default function Rail({
   empty,
   className = '',
 }: RailProps) {
-  const { textColor } = useThemeColors();
+  const { textColor, linkText } = useThemeColors();
   const { isWebLayout, isWide } = useResponsive();
   const gutter = usePageGutter();
   const { t } = useLocale();
@@ -81,7 +81,7 @@ export default function Rail({
             opacity: hovered ? 0.7 : 1,
             cursor: 'pointer',
           })}>
-          <Text className="text-sm font-semibold text-brand-600">{t('common.seeAll')}</Text>
+          <Text className={`text-sm font-semibold ${linkText}`}>{t('common.seeAll')}</Text>
           <Ionicons name="chevron-forward" size={14} color={BRAND_GREEN} />
         </Pressable>
       )}

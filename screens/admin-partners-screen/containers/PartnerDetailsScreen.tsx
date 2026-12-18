@@ -292,7 +292,7 @@ export default function PartnerDetailsScreen() {
         />
         <Text
           style={{
-            color: partnerStatus === 'banned' ? BRAND_GREEN : '#EF4444',
+            color: partnerStatus === 'banned' ? hex.link : '#EF4444',
             fontSize: 14,
             fontWeight: '700',
           }}>
@@ -488,7 +488,7 @@ export default function PartnerDetailsScreen() {
                     paddingHorizontal: 10,
                     paddingVertical: 3,
                   }}>
-                  <Text style={{ color: '#00A85A', fontSize: 12, fontWeight: '500' }}>
+                  <Text style={{ color: hex.link, fontSize: 12, fontWeight: '500' }}>
                     {(() => {
                       const v = providerTypeValue(partner.services[0]);
                       return v != null

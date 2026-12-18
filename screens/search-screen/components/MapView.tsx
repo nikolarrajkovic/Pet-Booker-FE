@@ -7,7 +7,7 @@ import { serviceCurrency } from '../../../services/services';
 import type { ServiceSearchItem } from './ListView';
 import { groupByLocation, pinLabel, type PinGroup } from './pinGroups';
 
-import { BRAND_GREEN } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
 import { useTabBarHeight } from '../../../hooks/useSafeAreaSpacing';
 import { useLocale } from '../../../context/LocaleContext';
 import { serviceDetailParams } from '../../../navigation/linking';
@@ -55,6 +55,7 @@ export default function MapViewComponent({
   bottomOffset,
   date,
 }: MapViewComponentProps) {
+  const { linkText } = themeColors(isDarkMode === true);
   const navigation = useNavigation();
   const { t } = useLocale();
   const tabBarHeight = useTabBarHeight();
@@ -164,7 +165,7 @@ export default function MapViewComponent({
             )}
           </View>
           <View className="ml-2 items-end">
-            <Text className="text-base font-bold text-brand-500">
+            <Text className={`text-base font-bold ${linkText}`}>
               {formatMoney(selected.price, serviceCurrency(selected.dto))}
             </Text>
             {selectMode ? (
@@ -227,7 +228,7 @@ export default function MapViewComponent({
                     </Text>
                   )}
                 </View>
-                <Text className="ml-2 text-sm font-bold text-brand-500">
+                <Text className={`ml-2 text-sm font-bold ${linkText}`}>
                   {formatMoney(item.price, serviceCurrency(item.dto))}
                 </Text>
               </TouchableOpacity>

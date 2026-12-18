@@ -179,7 +179,7 @@ export default function AdminPaymentsScreen() {
           paddingVertical: 6,
           marginRight: 8,
         }}>
-        <Text style={{ fontSize: 13, color: active ? BRAND_GREEN : hex.text }}>{label}</Text>
+        <Text style={{ fontSize: 13, color: active ? hex.link : hex.text }}>{label}</Text>
       </TouchableOpacity>
     );
   };

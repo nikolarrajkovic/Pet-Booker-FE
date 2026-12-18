@@ -36,7 +36,7 @@ export default function LegalAgreement({
   error,
   className = '',
 }: Props) {
-  const { textColor, subtextColor } = useThemeColors();
+  const { textColor, subtextColor, linkText } = useThemeColors();
   const { t } = useLocale();
   const [reading, setReading] = useState<LegalDoc | null>(null);
   const hasCheckbox = typeof checked === 'boolean' && !!onToggle;
@@ -52,7 +52,7 @@ export default function LegalAgreement({
     <Text
       accessibilityRole="link"
       onPress={() => open(doc)}
-      className="font-semibold text-brand-600 underline">
+      className={`font-semibold ${linkText} underline`}>
       {label}
     </Text>
   );

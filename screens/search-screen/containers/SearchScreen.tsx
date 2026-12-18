@@ -231,6 +231,7 @@ export default function SearchScreen() {
     borderColor,
     cardBg,
     hex,
+    linkText,
   } = useThemeColors();
   const { t, tEnum, language } = useLocale();
   const { isWebLayout, width: windowWidth } = useResponsive();
@@ -708,7 +709,7 @@ export default function SearchScreen() {
         <Text className={`text-base font-bold ${textColor}`}>{t('search.filtersTitle')}</Text>
         {appliedCount > 0 && (
           <TouchableOpacity accessibilityRole="button" onPress={clearFilters}>
-            <Text className="text-xs font-medium text-brand-600">{t('search.clearFilters')}</Text>
+            <Text className={`text-xs font-medium ${linkText}`}>{t('search.clearFilters')}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -745,7 +746,7 @@ export default function SearchScreen() {
       </TouchableOpacity>
       {appliedCount > 0 && (
         <TouchableOpacity accessibilityRole="button" onPress={clearFilters}>
-          <Text className="text-xs font-medium text-brand-600">{t('search.clearFilters')}</Text>
+          <Text className={`text-xs font-medium ${linkText}`}>{t('search.clearFilters')}</Text>
         </TouchableOpacity>
       )}
     </View>

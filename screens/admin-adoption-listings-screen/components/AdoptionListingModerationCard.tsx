@@ -162,7 +162,7 @@ function AdoptionListingModerationCardItem({ item, busy, onOpen, onApprove, onDe
       <Text
         accessibilityRole="link"
         onPress={onOpen}
-        style={{ color: BRAND_GREEN, fontWeight: '600', fontSize: 14 }}>
+        style={{ color: hex.link, fontWeight: '600', fontSize: 14 }}>
         {t('admin.openListing')}
       </Text>
     </View>

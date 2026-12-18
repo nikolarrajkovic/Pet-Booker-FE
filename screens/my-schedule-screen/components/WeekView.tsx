@@ -56,7 +56,7 @@ export default function WeekView({
 }: WeekViewProps) {
   const gutter = usePageGutter();
   const [pressedDay, setPressedDay] = useState<string | null>(null);
-  const { textColor, subtextColor, borderColor } = themeColors(isDarkMode);
+  const { textColor, subtextColor, borderColor, linkText } = themeColors(isDarkMode);
   const { t } = useLocale();
 
   const weekDays = getWeekDays(selectedDate);
@@ -122,7 +122,7 @@ export default function WeekView({
                   }`}
                   style={{ backgroundColor: colorInfo.color }}>
                   <Text
-                    className={`font-semibold ${colorInfo.hasData ? 'text-gray-900' : isToday ? 'text-brand-600' : textColor}`}>
+                    className={`font-semibold ${colorInfo.hasData ? 'text-gray-900' : isToday ? `${linkText}` : textColor}`}>
                     {day.getDate()}
                   </Text>
                 </View>

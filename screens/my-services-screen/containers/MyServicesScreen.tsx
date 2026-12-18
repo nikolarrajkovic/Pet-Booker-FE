@@ -247,7 +247,7 @@ function ServiceListCard({
   onEdit: () => void;
   onDelete: () => void;
 }) {
-  const { cardBg, textColor, subtextColor, inputBg: pricingBg } = themeColors(isDarkMode);
+  const { cardBg, textColor, subtextColor, inputBg: pricingBg, linkText } = themeColors(isDarkMode);
   const { t, tPlural, tEnum } = useLocale();
 
   const enabledAdditional = service.additionalServices.filter((s) => s.enabled);
@@ -379,14 +379,14 @@ function ServiceListCard({
               service.pricingTiers.map((tier, i) => (
                 <Text key={i} className={`text-sm ${textColor}`}>
                   {tier.duration}:{' '}
-                  <Text className="font-semibold text-brand-500">{money(tier.price)}</Text>
+                  <Text className={`font-semibold ${linkText}`}>{money(tier.price)}</Text>
                   {i < service.pricingTiers.length - 1 ? (
                     <Text className={subtextColor}>{'  \u2022'}</Text>
                   ) : null}
                 </Text>
               ))
             ) : (
-              <Text className="text-sm font-semibold text-brand-500">
+              <Text className={`text-sm font-semibold ${linkText}`}>
                 {money(service.pricingTiers[0]?.price ?? '0')}
               </Text>
             )}

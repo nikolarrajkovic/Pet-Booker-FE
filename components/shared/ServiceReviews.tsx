@@ -36,7 +36,7 @@ function Stars({ value, size = 14 }: { value: number; size?: number }) {
  * reviews of their other services too (finding 37).
  */
 export function ReviewItem({ review, showService }: { review: ReviewDto; showService?: boolean }) {
-  const { cardBg, textColor, subtextColor, borderColor } = useThemeColors();
+  const { cardBg, textColor, subtextColor, borderColor, linkText } = useThemeColors();
   const written = review.createdAt ? new Date(review.createdAt) : null;
   const byline = [
     customerName(review.user),
@@ -57,7 +57,7 @@ export function ReviewItem({ review, showService }: { review: ReviewDto; showSer
       {showService && review.serviceName ? (
         <View className="mb-1.5 flex-row items-center">
           <Ionicons name="pricetag-outline" size={12} color={BRAND_GREEN} />
-          <Text className="ml-1 shrink text-xs font-medium text-brand-600" numberOfLines={1}>
+          <Text className={`ml-1 shrink text-xs font-medium ${linkText}`} numberOfLines={1}>
             {review.serviceName}
           </Text>
         </View>
@@ -97,7 +97,7 @@ export default function ServiceReviews({
   preview = 2,
   containerClassName,
 }: Props) {
-  const { textColor, subtextColor, cardBg } = useThemeColors();
+  const { textColor, subtextColor, cardBg, linkText } = useThemeColors();
   const { t } = useLocale();
   const [isOpen, setIsOpen] = useState(false);
   // Whose reviews: the partner's when known (they match the stars), else the service's own.
@@ -186,7 +186,7 @@ export default function ServiceReviews({
             accessibilityRole="button"
             onPress={() => setIsOpen(true)}
             className="flex-row items-center self-start py-1">
-            <Text className="text-sm font-semibold text-brand-600">
+            <Text className={`text-sm font-semibold ${linkText}`}>
               {t('serviceReviews.seeAll', { count: total })}
             </Text>
             <Ionicons name="chevron-forward" size={16} color={BRAND_GREEN} />
@@ -222,7 +222,7 @@ export default function ServiceReviews({
                 {loadingMore ? (
                   <ActivityIndicator color={BRAND_GREEN} />
                 ) : (
-                  <Text className="text-sm font-semibold text-brand-600">
+                  <Text className={`text-sm font-semibold ${linkText}`}>
                     {t('serviceReviews.showMore')}
                   </Text>
                 )}

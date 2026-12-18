@@ -16,7 +16,8 @@ import ScreenLayout from '../../../components/shared/ScreenLayout';
 export default function GuestProfile() {
   const navigation = useNavigation<any>();
   const gutter = usePageGutter();
-  const { isDarkMode, cardBg, bgColor, textColor, subtextColor, borderColor } = useThemeColors();
+  const { isDarkMode, cardBg, bgColor, textColor, subtextColor, borderColor, linkText } =
+    useThemeColors();
   const { t } = useLocale();
   const { isWebLayout } = useResponsive();
   const tabBarSpacing = useTabBarSpacing();
@@ -73,7 +74,7 @@ export default function GuestProfile() {
               accessibilityRole="button"
               onPress={() => navigation.navigate('Register')}
               className="mt-3 w-full items-center rounded-2xl border-2 border-brand-500 py-3">
-              <Text className="text-base font-semibold text-brand-600">
+              <Text className={`text-base font-semibold ${linkText}`}>
                 {t('profile.createAccount')}
               </Text>
             </TouchableOpacity>

@@ -1059,7 +1059,10 @@ chose to keep the brand green as the fill and write on it in dark green (`text-b
 **`linkText`** (`linkBorder` for an outline, `hex.link` raw): `brand-700` in light mode, the brand
 green in dark mode, where `brand-700` is 3.1:1 on a card. In dark mode the phone header is dark and
 keeps white text. `__tests__/brandContrast.test.tsx` renders `Button`, `AppHeader` and `AuthLayout`
-in both themes, looks up the colours they really paint and computes the ratios.
+in both themes, looks up the colours they really paint and computes the ratios. It also reads the
+source: no `text-brand-500`/`text-brand-600` class anywhere, and no `Text` styled in the brand green
+or `#00A85A` (`hex.link` instead). A pill that is always white takes `text-brand-700` whatever the
+theme, since `linkText` is the brand green in dark mode.
 
 **Dark mode — `hooks/useThemeColors.ts` is the single source of truth.**
 

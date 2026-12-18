@@ -47,7 +47,7 @@ type Props = {
  */
 function ReviewModerationRowItem({ review, busy, onApprove, onDecline }: Props) {
   const { isDesktop } = useResponsive();
-  const { isDarkMode, textColor, subtextColor } = useThemeColors();
+  const { isDarkMode, textColor, subtextColor, linkText } = useThemeColors();
   const { t } = useLocale();
   const c = REVIEW_COLUMNS;
   const isPending = review.status === 'pending';
@@ -59,7 +59,7 @@ function ReviewModerationRowItem({ review, busy, onApprove, onDecline }: Props) 
         name={review.providerName}
         size={40}
         placeholderClassName={isDarkMode ? 'bg-[#1e3a2f]' : 'bg-brand-50'}
-        textClassName="text-base font-bold text-brand-600"
+        textClassName={`text-base font-bold ${linkText}`}
       />
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text className={`text-[14px] font-bold ${textColor}`} numberOfLines={2}>

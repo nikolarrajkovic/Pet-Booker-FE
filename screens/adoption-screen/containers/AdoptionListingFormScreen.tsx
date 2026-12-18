@@ -659,7 +659,7 @@ function ListingForm({
             accessibilityRole="button"
             onPress={() => setShowReadyDate(true)}
             style={{ minHeight: 44, justifyContent: 'center', marginBottom: 8 }}>
-            <Text style={{ color: BRAND_GREEN, fontWeight: '600', fontSize: 14 }}>
+            <Text style={{ color: hex.link, fontWeight: '600', fontSize: 14 }}>
               {t('adoption.setReadyDate')}
             </Text>
           </TouchableOpacity>
@@ -888,14 +888,14 @@ function ListingForm({
               <Text
                 accessibilityRole="link"
                 onPress={() => setLegal('terms')}
-                style={{ color: BRAND_GREEN, fontWeight: '600' }}>
+                style={{ color: hex.link, fontWeight: '600' }}>
                 {t('adoption.termsLink')}
               </Text>
               {t('adoption.legalAnd')}
               <Text
                 accessibilityRole="link"
                 onPress={() => setLegal('privacy')}
-                style={{ color: BRAND_GREEN, fontWeight: '600' }}>
+                style={{ color: hex.link, fontWeight: '600' }}>
                 {t('adoption.privacyLink')}
               </Text>
               {t('adoption.legalSuffix')}

@@ -18,7 +18,7 @@ type Props = {
  */
 export default function CommunityGuidelinesAgreement({ checked, onChange, error }: Props) {
   const { t } = useLocale();
-  const { textColor } = useThemeColors();
+  const { textColor, hex } = useThemeColors();
   const [open, setOpen] = useState(false);
   return (
     <View style={{ marginBottom: 12 }}>
@@ -39,7 +39,7 @@ export default function CommunityGuidelinesAgreement({ checked, onChange, error 
           <Text
             accessibilityRole="link"
             onPress={() => setOpen(true)}
-            style={{ color: BRAND_GREEN, fontWeight: '600' }}>
+            style={{ color: hex.link, fontWeight: '600' }}>
             {t('community.guidelinesLink')}
           </Text>
           <Text style={{ color: '#EF4444' }}> *</Text>

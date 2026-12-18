@@ -282,3 +282,54 @@ describe.each([
     expect(source).toMatch(/name="arrow-back" size=\{20\} color=\{ON_BRAND_GREEN\}/);
   });
 });
+
+/**
+ * Part 2 of the task: green text everywhere is held to the same rule as `Button`'s outline. There
+ * were 161 green link texts in a class and about 40 in a `style`, each typed out where it was
+ * used, so the rule is checked over the source rather than component by component.
+ */
+describe('green text in the source', () => {
+  const ROOT = path.join(__dirname, '..');
+
+  function walk(dir: string): string[] {
+    return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) return walk(full);
+      return /\.tsx?$/.test(entry.name) ? [full] : [];
+    });
+  }
+
+  /** Code lines only: a comment may name a class without drawing it. */
+  const sources = ['components', 'screens', 'navigation'].map((dir) =>
+    walk(path.join(ROOT, dir)).map((full) => ({
+      file: path.relative(ROOT, full).replace(/\\/g, '/'),
+      lines: fs
+        .readFileSync(full, 'utf8')
+        .split('\n')
+        .filter((text) => !/^\s*(\*|\/\/|\/\*|\{\/\*)/.test(text)),
+    }))
+  );
+
+  function offenders(test: (line: string, before: string[]) => boolean): string[] {
+    return sources
+      .flat()
+      .flatMap(({ file, lines }) =>
+        lines.flatMap((line, i) => (test(line, lines.slice(Math.max(0, i - 3), i)) ? [file] : []))
+      );
+  }
+
+  it('uses neither the brand green nor brand-600 as a text class (2.2:1 and 3.1:1 on white)', () => {
+    expect(offenders((line) => /\btext-brand-(500|600)\b(?![/\d])/.test(line))).toEqual([]);
+  });
+
+  it('gives no Text a style colour of the brand green or brand-600 — it takes hex.link', () => {
+    expect(
+      offenders(
+        (line, before) =>
+          /\bcolor: [^,}]*?(\bBRAND_GREEN\b|'#00A85A'|'#00C870')/.test(line) &&
+          !/backgroundColor|borderColor/.test(line) &&
+          [...before, line].some((l) => l.includes('<Text'))
+      )
+    ).toEqual([]);
+  });
+});

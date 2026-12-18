@@ -339,7 +339,7 @@ export default function ApplicationReviewScreen() {
                     paddingHorizontal: 10,
                     paddingVertical: 3,
                   }}>
-                  <Text style={{ color: '#00A85A', fontSize: 11, fontWeight: '500' }}>
+                  <Text style={{ color: hex.link, fontSize: 11, fontWeight: '500' }}>
                     {(() => {
                       const v = providerTypeValue(svc);
                       return v != null ? tEnum('serviceProviderType', v, svc) : svc;

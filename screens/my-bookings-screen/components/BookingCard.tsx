@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, Image, type GestureResponderEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocale } from '../../../context/LocaleContext';
-import { BRAND_GREEN } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
 import { BookingStatusLabel } from '../../../services/bookings';
 import { formatMoney } from '../../../services/currency';
 
@@ -83,6 +83,7 @@ function BookingCard({
   onLeaveReview,
   onMessage,
 }: BookingCardProps) {
+  const { linkText } = themeColors(isDarkMode);
   const { t, tEnum } = useLocale();
   const canReview = booking.status === 'completed' && !booking.rating && !!onLeaveReview;
   return (
@@ -121,7 +122,7 @@ function BookingCard({
           {/* `gap` keeps the price from touching the chat bubble, and the price never shrinks —
               it is the one figure on the card that must read in full. */}
           <View className="flex-row items-center justify-between" style={{ gap: 6 }}>
-            <Text className="text-base font-bold text-brand-600" style={{ flexShrink: 0 }}>
+            <Text className={`text-base font-bold ${linkText}`} style={{ flexShrink: 0 }}>
               {formatMoney(booking.price, booking.currency)}
             </Text>
             <View className="flex-row items-center" style={{ gap: 8 }}>
@@ -162,7 +163,7 @@ function BookingCard({
                 {...({ href: detailsHref } as object)}
                 accessibilityRole={detailsHref ? 'link' : 'button'}
                 onPress={onViewDetails}>
-                <Text className="text-sm font-semibold text-brand-600">
+                <Text className={`text-sm font-semibold ${linkText}`}>
                   {t('myBookings.viewDetails')}
                 </Text>
               </TouchableOpacity>

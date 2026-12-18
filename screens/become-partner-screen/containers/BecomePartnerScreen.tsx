@@ -96,6 +96,7 @@ export default function BecomePartnerScreen() {
     textColor,
     subtextColor,
     borderColor,
+    linkText,
   } = useThemeColors();
   const { t } = useLocale();
   const scrollY = useRef(new Animated.Value(0)).current;
@@ -192,7 +193,7 @@ export default function BecomePartnerScreen() {
                 <React.Fragment key={tile.key}>
                   {index > 0 && <View className="w-px bg-gray-200" />}
                   <View className="items-center">
-                    <Text className="text-2xl font-bold text-brand-600">{tile.value}</Text>
+                    <Text className={`text-2xl font-bold ${linkText}`}>{tile.value}</Text>
                     <Text className={`text-xs ${subtextColor} mt-1`}>{tile.line1}</Text>
                     <Text className={`text-xs ${subtextColor}`}>{tile.line2}</Text>
                   </View>
@@ -203,7 +204,7 @@ export default function BecomePartnerScreen() {
               <View
                 testID="partner-earnings"
                 className={`items-center ${statTiles.length > 0 ? `mt-5 border-t pt-5 ${borderColor}` : ''}`}>
-                <Text className="text-2xl font-bold text-brand-600">{earnings}</Text>
+                <Text className={`text-2xl font-bold ${linkText}`}>{earnings}</Text>
                 <Text className={`text-xs ${subtextColor} mt-1 text-center`}>
                   {t('becomePartner.statEarningsLine', { months: stats!.earningsWindowMonths })}
                 </Text>

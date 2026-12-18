@@ -5,6 +5,7 @@ import { addonLabel } from '../../../services/service-addons';
 import { formatMoney } from '../../../services/currency';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { formatKm } from '../../../i18n/numbers';
+import { themeColors } from '../../../hooks/useThemeColors';
 
 // Aggregated distance-pricing components behind a location add-on's total,
 // summed across appointments (see ReviewBookingScreen). Present only for
@@ -77,6 +78,7 @@ export default function PriceBreakdown({
   title,
   totalLabel,
 }: PriceBreakdownProps) {
+  const { linkText } = themeColors(isDarkMode);
   const gutter = usePageGutter();
   const { t, tEnum } = useLocale();
   // Also trims float artifacts from price subtraction (e.g. 9.999999 → "10").
@@ -92,8 +94,8 @@ export default function PriceBreakdown({
       </View>
       {discount && discount.amount > 0 && (
         <View className="mb-3 flex-row justify-between">
-          <Text className="text-sm text-brand-600">{discount.label}</Text>
-          <Text className="text-sm text-brand-600">−{money(discount.amount)}</Text>
+          <Text className={`text-sm ${linkText}`}>{discount.label}</Text>
+          <Text className={`text-sm ${linkText}`}>−{money(discount.amount)}</Text>
         </View>
       )}
       {addons.map((addon) => (
@@ -133,7 +135,7 @@ export default function PriceBreakdown({
         <Text className={`text-base font-bold ${textColor}`}>
           {totalLabel ?? t('reviewBooking.total')}
         </Text>
-        <Text className="text-2xl font-bold text-brand-600">{money(total)}</Text>
+        <Text className={`text-2xl font-bold ${linkText}`}>{money(total)}</Text>
       </View>
     </View>
   );

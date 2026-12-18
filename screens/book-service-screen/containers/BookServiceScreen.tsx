@@ -202,6 +202,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
     textColor,
     subtextColor,
     borderColor,
+    linkText,
   } = useThemeColors();
   const location = useLocation();
   const { t, tEnum, tPlural } = useLocale();
@@ -883,7 +884,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
       );
     }
     return (
-      <Text className="mt-2 text-xs font-medium text-brand-600">
+      <Text className={`mt-2 text-xs font-medium ${linkText}`}>
         {t('bookService.distanceSurcharge', {
           km: km1(line.distanceKm),
           price: fmt(line.price),
@@ -1137,7 +1138,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
                       : `${borderColor} ${cardBg}`
                   }`}>
                   <Text
-                    className={`text-sm ${active ? 'font-semibold text-brand-600' : subtextColor}`}>
+                    className={`text-sm ${active ? `font-semibold ${linkText}` : subtextColor}`}>
                     {lengthLabel(m)}
                   </Text>
                 </TouchableOpacity>
@@ -1151,7 +1152,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
                 price: fmt(servicePrice(selectedService)),
               })}
               {' = '}
-              <Text className="font-semibold text-brand-600">
+              <Text className={`font-semibold ${linkText}`}>
                 {fmt(servicePrice(selectedService) * currentUnits())}
               </Text>
             </Text>
@@ -1203,7 +1204,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
                         {fmt(option.price)}
                       </Text>
                     )}
-                    <Text className="text-lg font-bold text-brand-600">{fmt(effective)}</Text>
+                    <Text className={`text-lg font-bold ${linkText}`}>{fmt(effective)}</Text>
                   </View>
                 </View>
               </TouchableOpacity>
@@ -1290,8 +1291,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
                       ? `border-brand-500 ${isDarkMode ? 'bg-[#243447]' : 'bg-brand-50'}`
                       : `${borderColor} ${cardBg}`
                   }`}>
-                  <Text
-                    className={`text-sm ${active ? 'font-semibold text-brand-600' : textColor}`}>
+                  <Text className={`text-sm ${active ? `font-semibold ${linkText}` : textColor}`}>
                     {label}
                   </Text>
                 </TouchableOpacity>
@@ -1335,7 +1335,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
                     <Text className={`text-sm ${subtextColor} mt-1`}>{addon.description}</Text>
                   ) : null}
                 </View>
-                <Text className="ml-4 text-lg font-bold text-brand-600">
+                <Text className={`ml-4 text-lg font-bold ${linkText}`}>
                   {line
                     ? fmt(line.price)
                     : (addonPriceLabel(t, addon, displayCurrency) ?? t('addons.included'))}
@@ -1365,7 +1365,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
               onPress={() => setPickupAddr(dropoffAddr)}
               className="mt-2 flex-row items-center self-start">
               <Ionicons name="copy-outline" size={14} color={BRAND_GREEN} />
-              <Text className="ml-1.5 text-sm font-medium text-brand-600">
+              <Text className={`ml-1.5 text-sm font-medium ${linkText}`}>
                 {t('bookService.sameAsDropoff')}
               </Text>
             </TouchableOpacity>
@@ -1391,7 +1391,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
               onPress={() => setDropoffAddr(pickupAddr)}
               className="mt-2 flex-row items-center self-start">
               <Ionicons name="copy-outline" size={14} color={BRAND_GREEN} />
-              <Text className="ml-1.5 text-sm font-medium text-brand-600">
+              <Text className={`ml-1.5 text-sm font-medium ${linkText}`}>
                 {t('bookService.sameAsPickup')}
               </Text>
             </TouchableOpacity>
@@ -1543,7 +1543,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
                         on ? 'border-brand-500' : borderColor
                       } ${cardBg}`}>
                       <Text
-                        className={`text-xs ${on ? 'font-semibold text-brand-600' : subtextColor}`}>
+                        className={`text-xs ${on ? `font-semibold ${linkText}` : subtextColor}`}>
                         {tPlural(n, {
                           one: 'durations.nWeeksOne',
                           few: 'durations.nWeeksFew',
@@ -1742,10 +1742,10 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
               </Text>
               {/* Service type */}
               {serviceTypeLabel ? (
-                <Text className="mt-1 text-sm text-brand-600">{serviceTypeLabel}</Text>
+                <Text className={`mt-1 text-sm ${linkText}`}>{serviceTypeLabel}</Text>
               ) : null}
             </View>
-            <Text className="text-xl font-bold text-brand-600">
+            <Text className={`text-xl font-bold ${linkText}`}>
               {pricingOptions.length > 0
                 ? selectedOption
                   ? fmt(effectiveOptionPrice(selectedService, selectedOption))
@@ -1874,7 +1874,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
                   )}
                 </View>
                 <View className="ml-2 items-end">
-                  <Text className="text-lg font-bold text-brand-600">{fmt(apt.total)}</Text>
+                  <Text className={`text-lg font-bold ${linkText}`}>{fmt(apt.total)}</Text>
                   <TouchableOpacity
                     accessibilityRole="button"
                     accessibilityLabel={t('common.close')}
@@ -1913,7 +1913,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
               ? t('bookService.totalForN', { count: selectionCount })
               : t('bookService.total')}
           </Text>
-          <Text className="text-2xl font-bold text-brand-600">
+          <Text className={`text-2xl font-bold ${linkText}`}>
             {/* Until a required duration is picked the figure is the cheapest option, so say
                     "from" rather than presenting a provisional number as the final one. */}
             {!optionChosen || extrasPending ? `${t('bookService.priceFrom')} ` : ''}
@@ -1947,7 +1947,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
         <View className="flex-row items-end justify-between p-6">
           <View className="mr-4 flex-1">
             {serviceTypeLabel ? (
-              <Text className="mb-1 text-xs font-semibold uppercase tracking-wide text-brand-600">
+              <Text className={`mb-1 text-xs font-semibold uppercase tracking-wide ${linkText}`}>
                 {serviceTypeLabel}
               </Text>
             ) : null}
@@ -1968,7 +1968,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
               </View>
             ) : null}
           </View>
-          <Text className="text-2xl font-bold text-brand-600">{servicePriceText}</Text>
+          <Text className={`text-2xl font-bold ${linkText}`}>{servicePriceText}</Text>
         </View>
       </View>
 
@@ -2024,7 +2024,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
               ? t('bookService.totalForN', { count: selectionCount })
               : t('bookService.total')}
           </Text>
-          <Text className="text-2xl font-bold text-brand-600">
+          <Text className={`text-2xl font-bold ${linkText}`}>
             {!optionChosen || extrasPending ? `${t('bookService.priceFrom')} ` : ''}
             {fmt(money(currentTotal() * selectionCount))}
           </Text>
@@ -2095,7 +2095,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
             onPress={addAnotherService}
             className="mt-2 flex-row items-center justify-center rounded-2xl border border-brand-500 py-3">
             <Ionicons name="cart-outline" size={18} color={BRAND_GREEN} />
-            <Text className="ml-2 text-sm font-semibold text-brand-600">
+            <Text className={`ml-2 text-sm font-semibold ${linkText}`}>
               {t('bookService.addAnotherService')}
             </Text>
           </TouchableOpacity>

@@ -25,7 +25,7 @@ type Props = {
  */
 function ForumTopicCard({ topic, showNew, href, onPress }: Props) {
   const { t, tEnum, tPlural } = useLocale();
-  const { textColor, subtextColor, cardBg, borderColor, hex } = useThemeColors();
+  const { textColor, subtextColor, cardBg, borderColor, hex, linkText } = useThemeColors();
   const category = tEnum('forumCategory', topic.category);
   const replies = tPlural(topic.replyCount, REPLY_COUNT);
   const newCount =
@@ -100,7 +100,7 @@ function ForumTopicCard({ topic, showNew, href, onPress }: Props) {
             <Ionicons name="chatbubble-outline" size={14} color={hex.subtext} />
             <Text className={`text-xs ${subtextColor}`}>{replies}</Text>
           </View>
-          {newCount ? <Text className="text-xs font-bold text-brand-600">{newCount}</Text> : null}
+          {newCount ? <Text className={`text-xs font-bold ${linkText}`}>{newCount}</Text> : null}
         </View>
       </View>
     </Pressable>

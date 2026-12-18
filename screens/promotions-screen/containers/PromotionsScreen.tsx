@@ -157,7 +157,7 @@ export default function PromotionsScreen({ route }: PromotionsScreenProps) {
   const gutter = usePageGutter();
   const navigation = useNavigation();
   const { currentUser } = useAuth();
-  const { isDarkMode, cardBg, textColor, subtextColor, borderColor } = useThemeColors();
+  const { isDarkMode, cardBg, textColor, subtextColor, borderColor, linkText } = useThemeColors();
   const { showError } = useToast();
   const { t } = useLocale();
   const { isWebLayout } = useResponsive();
@@ -267,7 +267,8 @@ export default function PromotionsScreen({ route }: PromotionsScreenProps) {
           activeOpacity={0.8}
           className="flex-row items-center rounded-full bg-white px-4 py-2">
           <Ionicons name="add" size={16} color={BRAND_GREEN} />
-          <Text className="ml-1 text-sm font-semibold text-brand-600">
+          {/* Always on white, so always the light theme's link green. */}
+          <Text className="ml-1 text-sm font-semibold text-brand-700">
             {t('promotions.newButton')}
           </Text>
         </TouchableOpacity>
@@ -318,9 +319,7 @@ export default function PromotionsScreen({ route }: PromotionsScreenProps) {
               accessibilityRole="button"
               onPress={() => (navigation as any).navigate('Promotions', { viewAll: true })}
               activeOpacity={0.7}>
-              <Text className="text-sm font-semibold text-brand-600">
-                {t('promotions.viewAll')}
-              </Text>
+              <Text className={`text-sm font-semibold ${linkText}`}>{t('promotions.viewAll')}</Text>
             </TouchableOpacity>
           )}
         </View>

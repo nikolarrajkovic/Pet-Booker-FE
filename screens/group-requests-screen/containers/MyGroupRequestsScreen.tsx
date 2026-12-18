@@ -64,7 +64,7 @@ export default function MyGroupRequestsScreen() {
   const navigation = useNavigation<any>();
   const gutter = usePageGutter();
   const { isWebLayout } = useResponsive();
-  const { isDarkMode, cardBg, textColor, subtextColor, borderColor } = useThemeColors();
+  const { isDarkMode, cardBg, textColor, subtextColor, borderColor, linkText } = useThemeColors();
   const { t, tEnum } = useLocale();
   const { showError, showSuccess, showInfo } = useToast();
   const [tab, setTab] = useState<Tab>('active');
@@ -216,7 +216,7 @@ export default function MyGroupRequestsScreen() {
                     x.response === GroupBookingResponse.Declined
                       ? 'text-red-500 line-through'
                       : x.response === GroupBookingResponse.Accepted
-                        ? 'font-semibold text-brand-600'
+                        ? `font-semibold ${linkText}`
                         : subtextColor
                   }`}>
                   {x.serviceProviderName ?? '—'}

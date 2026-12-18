@@ -80,7 +80,7 @@ export function ScheduleHeader({
   children?: React.ReactNode;
 }) {
   const { t } = useLocale();
-  const { textColor, borderColor } = themeColors(isDarkMode);
+  const { textColor, borderColor, linkText } = themeColors(isDarkMode);
   const arrow = `h-9 w-9 items-center justify-center rounded-full border ${borderColor} ${
     isDarkMode ? 'bg-[#243447]' : 'bg-white'
   }`;
@@ -100,7 +100,7 @@ export function ScheduleHeader({
             {title}
           </Text>
           {isCurrent ? (
-            <Text className="mt-0.5 text-xs font-semibold text-brand-600">
+            <Text className={`mt-0.5 text-xs font-semibold ${linkText}`}>
               {t('schedule.today')}
             </Text>
           ) : (

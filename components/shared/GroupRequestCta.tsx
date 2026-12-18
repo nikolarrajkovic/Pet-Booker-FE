@@ -24,7 +24,7 @@ type Props = {
  */
 export default function GroupRequestCta({ variant = 'bar', params, fill = false }: Props) {
   const navigation = useNavigation<any>();
-  const { isDarkMode, cardBg, textColor, subtextColor, borderColor } = useThemeColors();
+  const { isDarkMode, cardBg, textColor, subtextColor, borderColor, linkText } = useThemeColors();
   const { t } = useLocale();
   // A guest is asked to sign in first and comes back to the page they were on (app review G7).
   const requireSignIn = useRequireSignIn();
@@ -94,9 +94,7 @@ export default function GroupRequestCta({ variant = 'bar', params, fill = false 
           </Text>
         </View>
         <View className={`ml-2 rounded-full border px-3 py-1.5 ${borderColor} ${cardBg}`}>
-          <Text className="text-xs font-semibold text-brand-600">
-            {t('groupRequest.ctaAction')}
-          </Text>
+          <Text className={`text-xs font-semibold ${linkText}`}>{t('groupRequest.ctaAction')}</Text>
         </View>
       </TouchableOpacity>
       <View className="ml-8 mt-2 flex-row">{nowButton(false)}</View>

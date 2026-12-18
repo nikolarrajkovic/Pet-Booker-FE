@@ -117,6 +117,7 @@ export default function ServiceDetailScreen() {
     textColor,
     subtextColor,
     borderColor,
+    linkText,
   } = useThemeColors();
   const { t, tPlural, tEnum } = useLocale();
 
@@ -509,7 +510,7 @@ export default function ServiceDetailScreen() {
         {svc.name ?? 'Service'}
       </Text>
       {serviceTypeLabel ? (
-        <Text className="mt-1 text-base text-brand-600">{serviceTypeLabel}</Text>
+        <Text className={`mt-1 text-base ${linkText}`}>{serviceTypeLabel}</Text>
       ) : null}
 
       <View className="mt-3 flex-row flex-wrap items-center gap-x-4 gap-y-2">
@@ -532,7 +533,7 @@ export default function ServiceDetailScreen() {
         {provider?.isApproved && (
           <View className="flex-row items-center">
             <Ionicons name="checkmark-circle" size={16} color={BRAND_GREEN} />
-            <Text className="ml-1 text-sm text-brand-600">
+            <Text className={`ml-1 text-sm ${linkText}`}>
               {t('serviceDetail.verifiedProvider')}
             </Text>
           </View>
@@ -544,7 +545,7 @@ export default function ServiceDetailScreen() {
         // "1,200 RSD starting from" (and "1 200 RSD от" in Russian).
         <View className="mt-4 flex-row items-baseline">
           <Text className={`${subtextColor} mr-2`}>{t('serviceDetail.startingFrom')}</Text>
-          <Text className="text-3xl font-bold text-brand-600">{money(effective)}</Text>
+          <Text className={`text-3xl font-bold ${linkText}`}>{money(effective)}</Text>
           <Text className={`${subtextColor} ml-1`}>{priceSuffix(t, svc)}</Text>
           {hasDiscount ? (
             <Text className={`${subtextColor} ml-2 line-through`}>{money(base)}</Text>
@@ -661,7 +662,7 @@ export default function ServiceDetailScreen() {
                       {money(option.price)}
                     </Text>
                   )}
-                  <Text className="font-semibold text-brand-600">{money(optionEffective)}</Text>
+                  <Text className={`font-semibold ${linkText}`}>{money(optionEffective)}</Text>
                 </View>
               </View>
             );
@@ -694,7 +695,7 @@ export default function ServiceDetailScreen() {
                   ) : null}
                 </View>
               </View>
-              <Text className="font-semibold text-brand-600">
+              <Text className={`font-semibold ${linkText}`}>
                 {addonPriceLabel(t, addon, serviceCurrency(svc))
                   ? `+${addonPriceLabel(t, addon, serviceCurrency(svc))}`
                   : t('addons.included')}
@@ -798,7 +799,7 @@ export default function ServiceDetailScreen() {
     <View className={`${cardBg} rounded-2xl border ${borderColor} p-5`}>
       <Text className={`${subtextColor} mb-1 text-sm`}>{t('serviceDetail.startingFrom')}</Text>
       <View className="flex-row flex-wrap items-baseline">
-        <Text className="text-3xl font-bold text-brand-600">{money(effective)}</Text>
+        <Text className={`text-3xl font-bold ${linkText}`}>{money(effective)}</Text>
         <Text className={`${subtextColor} ml-1`}>{priceSuffix(t, svc)}</Text>
         {hasDiscount ? (
           <Text className={`${subtextColor} ml-2 line-through`}>{money(base)}</Text>
@@ -823,7 +824,7 @@ export default function ServiceDetailScreen() {
         activeOpacity={0.8}
         className={`mt-3 flex-row items-center justify-center rounded-2xl border py-3 ${borderColor}`}>
         <Ionicons name="chatbubble-outline" size={18} color={BRAND_GREEN} />
-        <Text className="ml-2 font-semibold text-brand-600">{t('messages.messageProvider')}</Text>
+        <Text className={`ml-2 font-semibold ${linkText}`}>{t('messages.messageProvider')}</Text>
       </TouchableOpacity>
     </View>
   );

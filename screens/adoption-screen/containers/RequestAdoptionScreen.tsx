@@ -568,14 +568,14 @@ function RequestForm({ listing, user, today, onSent, onRuleChanged }: FormProps)
           <Text
             accessibilityRole="link"
             onPress={() => setLegal('terms')}
-            style={{ color: BRAND_GREEN, fontWeight: '600' }}>
+            style={{ color: hex.link, fontWeight: '600' }}>
             {t('adoption.termsLink')}
           </Text>
           {t('adoption.legalAnd')}
           <Text
             accessibilityRole="link"
             onPress={() => setLegal('privacy')}
-            style={{ color: BRAND_GREEN, fontWeight: '600' }}>
+            style={{ color: hex.link, fontWeight: '600' }}>
             {t('adoption.privacyLink')}
           </Text>
           {t('adoption.legalSuffix')}

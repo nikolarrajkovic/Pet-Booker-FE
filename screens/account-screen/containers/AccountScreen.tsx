@@ -57,6 +57,7 @@ export default function AccountScreen() {
     inputText,
     borderColor,
     placeholderColor,
+    linkText,
   } = useThemeColors();
 
   const { showError, showSuccess } = useToast();
@@ -251,7 +252,7 @@ export default function AccountScreen() {
                 name={firstName || email}
                 size={128}
                 placeholderClassName={isDarkMode ? 'bg-[#243447]' : 'bg-brand-100'}
-                textClassName="text-5xl font-bold text-brand-600"
+                textClassName={`text-5xl font-bold ${linkText}`}
               />
               <TouchableOpacity
                 accessibilityLabel={t('account.changePhoto')}
@@ -272,7 +273,7 @@ export default function AccountScreen() {
               accessibilityRole="button"
               onPress={pickProfilePhoto}
               className="mt-3">
-              <Text className="font-semibold text-brand-600">{t('account.changePhoto')}</Text>
+              <Text className={`font-semibold ${linkText}`}>{t('account.changePhoto')}</Text>
             </TouchableOpacity>
           </View>
 
@@ -327,7 +328,7 @@ export default function AccountScreen() {
                 accessibilityRole="link"
                 onPress={() => (navigation as any).navigate('ChangeEmail')}
                 className="mt-1 self-start py-1">
-                <Text className="text-sm font-semibold text-brand-600">
+                <Text className={`text-sm font-semibold ${linkText}`}>
                   {t('account.changeEmail')}
                 </Text>
               </TouchableOpacity>

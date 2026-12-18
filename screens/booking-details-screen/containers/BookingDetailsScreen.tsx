@@ -93,7 +93,8 @@ export default function BookingDetailsScreen() {
   const gutter = usePageGutter();
   const route = useRoute<RouteProp<{ params: RouteParams }, 'params'>>();
   const { bookingId } = route.params;
-  const { isDarkMode, bgColor, cardBg, textColor, subtextColor, borderColor } = useThemeColors();
+  const { isDarkMode, bgColor, cardBg, textColor, subtextColor, borderColor, linkText } =
+    useThemeColors();
   const { isWebLayout } = useResponsive();
   const { t, tEnum } = useLocale();
 
@@ -749,7 +750,7 @@ export default function BookingDetailsScreen() {
               activeOpacity={0.85}
               className="mt-4 flex-row items-center justify-center rounded-2xl border-2 border-brand-500 py-3">
               <Ionicons name="chatbubble-ellipses-outline" size={18} color={BRAND_GREEN} />
-              <Text className="ml-2 text-base font-semibold text-brand-600">
+              <Text className={`ml-2 text-base font-semibold ${linkText}`}>
                 {isCustomer ? t('messages.messageProvider') : t('messages.messageCustomer')}
               </Text>
             </TouchableOpacity>
@@ -926,7 +927,7 @@ export default function BookingDetailsScreen() {
           {dto.discountAmount > 0 && (
             <View className={`flex-row items-center justify-between border-b py-3 ${borderColor}`}>
               <Text className={`text-sm ${subtextColor}`}>{t('bookingDetails.discount')}</Text>
-              <Text className="text-sm text-brand-600">
+              <Text className={`text-sm ${linkText}`}>
                 - {formatMoney(dto.discountAmount, dto.priceCurrency)}
               </Text>
             </View>
@@ -983,7 +984,7 @@ export default function BookingDetailsScreen() {
 
           <View className="flex-row items-center justify-between py-3">
             <Text className={`text-base font-bold ${textColor}`}>{t('bookingDetails.total')}</Text>
-            <Text className="text-xl font-bold text-brand-600">
+            <Text className={`text-xl font-bold ${linkText}`}>
               {formatMoney(dto.totalPrice, dto.priceCurrency)}
             </Text>
           </View>
@@ -1030,7 +1031,7 @@ export default function BookingDetailsScreen() {
                   reviewStatus === ApprovalStatus.Declined
                     ? 'text-red-600'
                     : reviewStatus === ApprovalStatus.Approved
-                      ? 'text-brand-600'
+                      ? `${linkText}`
                       : subtextColor
                 }`}>
                 {reviewStatus === ApprovalStatus.Approved
@@ -1080,7 +1081,7 @@ export default function BookingDetailsScreen() {
               activeOpacity={0.85}
               className="flex-row items-center justify-center rounded-2xl border-2 border-brand-500 py-4">
               <Ionicons name="calendar-outline" size={18} color={BRAND_GREEN} />
-              <Text className="ml-2 text-base font-bold text-brand-600">
+              <Text className={`ml-2 text-base font-bold ${linkText}`}>
                 {t('bookingDetails.changeTime')}
               </Text>
             </TouchableOpacity>

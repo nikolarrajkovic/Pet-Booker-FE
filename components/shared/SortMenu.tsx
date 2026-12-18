@@ -47,7 +47,7 @@ export default function SortMenu<V extends string | number>({
   options,
   onChange,
 }: SortMenuProps<V>) {
-  const { cardBg, borderColor, textColor, subtextColor } = useThemeColors();
+  const { cardBg, borderColor, textColor, subtextColor, linkText } = useThemeColors();
   const { t } = useLocale();
   const [open, setOpen] = useState(false);
   const activeLabel = options.find((o) => o.value === value)?.labelKey ?? options[0]?.labelKey;
@@ -95,8 +95,7 @@ export default function SortMenu<V extends string | number>({
                   setOpen(false);
                 }}
                 className="flex-row items-center justify-between px-3 py-2.5">
-                <Text
-                  className={`text-xs ${active ? 'font-semibold text-brand-600' : subtextColor}`}>
+                <Text className={`text-xs ${active ? `font-semibold ${linkText}` : subtextColor}`}>
                   {t(option.labelKey as any)}
                 </Text>
                 {active && <Ionicons name="checkmark" size={14} color="#16A34A" />}

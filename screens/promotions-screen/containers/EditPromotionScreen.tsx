@@ -116,7 +116,8 @@ function PromotionMissing() {
 function EditPromotionForm({ promotion }: { promotion: Promotion }) {
   const gutter = usePageGutter();
   const navigation = useNavigation();
-  const { isDarkMode, cardBg, textColor, subtextColor, borderColor, inputBg } = useThemeColors();
+  const { isDarkMode, cardBg, textColor, subtextColor, borderColor, inputBg, linkText } =
+    useThemeColors();
   const { showError } = useToast();
   const { t } = useLocale();
 
@@ -383,7 +384,7 @@ function EditPromotionForm({ promotion }: { promotion: Promotion }) {
             onPress={() => setEndDate(null)}
             activeOpacity={0.7}
             className="mb-5 self-start">
-            <Text className="text-xs font-semibold text-brand-600">
+            <Text className={`text-xs font-semibold ${linkText}`}>
               {t('promotions.clearEndDate')}
             </Text>
           </TouchableOpacity>

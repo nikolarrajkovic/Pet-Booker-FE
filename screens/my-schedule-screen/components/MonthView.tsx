@@ -64,7 +64,7 @@ export default function MonthView({
   const gutter = usePageGutter();
   const { isWebLayout } = useResponsive();
   const [pressedDay, setPressedDay] = useState<string | null>(null);
-  const { textColor, subtextColor, borderColor } = themeColors(isDarkMode);
+  const { textColor, subtextColor, borderColor, linkText } = themeColors(isDarkMode);
   const { t } = useLocale();
 
   const monthDays = getMonthDays(selectedDate);
@@ -188,11 +188,7 @@ export default function MonthView({
                       style={{ backgroundColor: colorInfo.color }}>
                       <Text
                         className={`text-sm font-semibold ${
-                          colorInfo.hasData
-                            ? 'text-gray-900'
-                            : isToday
-                              ? 'text-brand-600'
-                              : textColor
+                          colorInfo.hasData ? 'text-gray-900' : isToday ? `${linkText}` : textColor
                         }`}>
                         {day.getDate()}
                       </Text>

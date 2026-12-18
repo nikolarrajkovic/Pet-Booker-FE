@@ -48,7 +48,7 @@ export default function ServiceDetailView({
   const { t } = useLocale();
   const gutter = usePageGutter();
   const money = (n: number) => formatMoney(n, currency);
-  const { textColor, subtextColor, cardBg } = themeColors(isDarkMode);
+  const { textColor, subtextColor, cardBg, linkText } = themeColors(isDarkMode);
 
   return (
     <ScrollView
@@ -61,7 +61,7 @@ export default function ServiceDetailView({
             <Text className={`text-2xl font-bold ${textColor}`}>
               {service.name || t('shared.serviceNameFallback')}
             </Text>
-            <Text className="mt-1 text-base text-brand-600">
+            <Text className={`mt-1 text-base ${linkText}`}>
               {service.type || t('shared.serviceTypeFallback')}
             </Text>
           </View>
@@ -112,7 +112,7 @@ export default function ServiceDetailView({
           <Text className={`text-lg font-semibold ${textColor} mb-2`}>{t('shared.pricing')}</Text>
           <View className="flex-row items-baseline">
             <Text className={`${subtextColor} mr-2`}>{t('shared.startingFrom')}</Text>
-            <Text className="text-3xl font-bold text-brand-600">{money(service.price || 0)}</Text>
+            <Text className={`text-3xl font-bold ${linkText}`}>{money(service.price || 0)}</Text>
           </View>
         </View>
 
@@ -133,7 +133,7 @@ export default function ServiceDetailView({
                     </View>
                     <Text className={`flex-1 font-medium ${textColor}`}>{extra.name}</Text>
                   </View>
-                  <Text className="ml-3 font-semibold text-brand-600">
+                  <Text className={`ml-3 font-semibold ${linkText}`}>
                     {extra.price === 0 ? t('shared.includedFree') : money(extra.price)}
                   </Text>
                 </View>

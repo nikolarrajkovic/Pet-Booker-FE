@@ -13,7 +13,7 @@ import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useCommunityGuidelinesGate } from '../../../hooks/useCommunityGuidelinesGate';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { useResource } from '../../../hooks/useResource';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { useThemeColors } from '../../../hooks/useThemeColors';
 import { linkTo } from '../../../navigation/links';
 import { ApiError, getErrorMessage } from '../../../services/http';
 import {
@@ -245,7 +245,7 @@ function TopicForm({ original, startCategory, onSaved }: FormProps) {
             <Text
               accessibilityRole="link"
               {...linkTo(navigation, 'CreateAdoptionListing')}
-              style={{ color: BRAND_GREEN, fontWeight: '600', fontSize: 13, marginTop: 4 }}>
+              style={{ color: hex.link, fontWeight: '600', fontSize: 13, marginTop: 4 }}>
               {t('forum.adoptionHintLink')}
             </Text>
           </View>

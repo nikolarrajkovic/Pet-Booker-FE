@@ -114,7 +114,7 @@ export default function SelectMenu({
 
 /** One row of the desktop list, highlighted under the pointer as a select's options are. */
 function MenuRow({ option, onPress }: { option: SelectMenuOption; onPress: () => void }) {
-  const { isDarkMode, textColor } = useThemeColors();
+  const { isDarkMode, textColor, linkText } = useThemeColors();
   const [hovered, setHovered] = useState(false);
   const tint = isDarkMode ? 'bg-[#243447]' : 'bg-brand-50';
   return (
@@ -128,7 +128,7 @@ function MenuRow({ option, onPress }: { option: SelectMenuOption; onPress: () =>
         hovered || option.selected ? tint : ''
       }`}>
       <Text
-        className={`flex-1 text-sm ${option.selected ? 'font-semibold text-brand-600' : textColor}`}
+        className={`flex-1 text-sm ${option.selected ? `font-semibold ${linkText}` : textColor}`}
         numberOfLines={1}>
         {option.label}
       </Text>

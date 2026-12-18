@@ -367,7 +367,7 @@ export default function AdminGivingScreen() {
                       marginTop: 8,
                     }}>
                     <TouchableOpacity accessibilityRole="button" onPress={() => edit(entry)}>
-                      <Text style={{ color: BRAND_GREEN, fontSize: 13, fontWeight: '600' }}>
+                      <Text style={{ color: hex.link, fontSize: 13, fontWeight: '600' }}>
                         {t('giving.edit')}
                       </Text>
                     </TouchableOpacity>

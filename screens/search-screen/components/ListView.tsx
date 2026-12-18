@@ -113,7 +113,7 @@ export default function ListView({ services, badge, paging, sort, header, date }
   const tabBarSpacing = useTabBarSpacing();
   const { t } = useLocale();
   const { isWebLayout } = useResponsive();
-  const { textColor, subtextColor, borderColor, cardBg } = useThemeColors();
+  const { textColor, subtextColor, borderColor, cardBg, linkText } = useThemeColors();
 
   const [sortOpen, setSortOpen] = React.useState(false);
   // Measured rather than derived: see the note above. Starts at 0, which renders the compact card
@@ -208,7 +208,7 @@ export default function ListView({ services, badge, paging, sort, header, date }
         </View>
 
         {/* Each service prices in its own provider's currency, so format per item. */}
-        <Text className="mt-1 font-semibold text-brand-600">
+        <Text className={`mt-1 font-semibold ${linkText}`}>
           {t('bookService.priceFrom')} {formatMoney(item.price, serviceCurrency(item.dto))}
           {priceSuffix(t, item.dto)}
         </Text>
@@ -293,7 +293,7 @@ export default function ListView({ services, badge, paging, sort, header, date }
                         }}
                         className="flex-row items-center justify-between px-3 py-2.5">
                         <Text
-                          className={`text-xs ${active ? 'font-semibold text-brand-600' : subtextColor}`}>
+                          className={`text-xs ${active ? `font-semibold ${linkText}` : subtextColor}`}>
                           {t(option.labelKey as any)}
                         </Text>
                         {active && <Ionicons name="checkmark" size={14} color="#16A34A" />}

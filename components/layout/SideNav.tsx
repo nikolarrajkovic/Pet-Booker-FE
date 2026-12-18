@@ -47,7 +47,8 @@ type SideNavProps = {
  * Mounted once by `AppShell`, outside the navigator — see the note there.
  */
 export default function SideNav({ activeRoute }: SideNavProps) {
-  const { isDarkMode, cardBg, borderColor, textColor, subtextColor, hex } = useThemeColors();
+  const { isDarkMode, cardBg, borderColor, textColor, subtextColor, hex, linkText } =
+    useThemeColors();
   const { isTablet } = useResponsive();
   const { isPartner, isAdmin, isProviderProfile, isLoggedIn } = useAuth();
   const { t } = useLocale();
@@ -136,7 +137,7 @@ export default function SideNav({ activeRoute }: SideNavProps) {
               // intrinsic width, which would collapse the `fit-content` panel to its icons.
               style={{ flexGrow: 1, flexShrink: 1, flexBasis: 'auto' }}
               className={`ml-3 text-sm ${
-                isSelected ? 'font-semibold text-brand-600' : `font-medium ${textColor}`
+                isSelected ? `font-semibold ${linkText}` : `font-medium ${textColor}`
               }`}>
               {t(item.labelKey)}
             </Text>

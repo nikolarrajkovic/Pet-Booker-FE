@@ -34,7 +34,7 @@ const START_IN_CHOICES = [0, 15, 30, 45, 60, 90, 120, 180];
  * Accepting is first come, first served and creates a confirmed booking, so the dialog says so.
  */
 export default function AcceptGroupRequestDialog({ request, onClose, onConfirm }: Props) {
-  const { isDarkMode, cardBg, textColor, subtextColor, borderColor } = useThemeColors();
+  const { isDarkMode, cardBg, textColor, subtextColor, borderColor, linkText } = useThemeColors();
   const { t, tEnum } = useLocale();
   const services = request?.myEligibleServices ?? [];
   const [serviceId, setServiceId] = useState<number | null>(null);
@@ -110,7 +110,7 @@ export default function AcceptGroupRequestDialog({ request, onClose, onConfirm }
         <Text className={`text-sm font-semibold ${textColor}`}>{title}</Text>
         {sub ? <Text className={`text-xs ${subtextColor}`}>{sub}</Text> : null}
       </View>
-      <Text className="ml-2 text-sm font-bold text-brand-600">{price}</Text>
+      <Text className={`ml-2 text-sm font-bold ${linkText}`}>{price}</Text>
     </TouchableOpacity>
   );
 
@@ -149,7 +149,7 @@ export default function AcceptGroupRequestDialog({ request, onClose, onConfirm }
                           : `${borderColor} ${cardBg}`
                       }`}>
                       <Text
-                        className={`text-sm ${active ? 'font-semibold text-brand-600' : subtextColor}`}>
+                        className={`text-sm ${active ? `font-semibold ${linkText}` : subtextColor}`}>
                         {m === 0
                           ? t('groupRequest.startNow')
                           : t('groupRequest.startInMin', { n: m })}
@@ -159,7 +159,7 @@ export default function AcceptGroupRequestDialog({ request, onClose, onConfirm }
                 })}
               </View>
               {startIn != null ? (
-                <Text className="mt-2 text-xs font-medium text-brand-600">
+                <Text className={`mt-2 text-xs font-medium ${linkText}`}>
                   {t('groupRequest.startsAt', { time: clock(startAt(startIn)) })}
                 </Text>
               ) : null}

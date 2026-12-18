@@ -63,7 +63,7 @@ type QuietEdge = 'start' | 'end';
 export default function NotificationSettingsScreen() {
   const gutter = usePageGutter();
   const { currentUser, isProviderProfile } = useAuth();
-  const { isDarkMode, bgColor, cardBg, textColor, subtextColor } = useThemeColors();
+  const { isDarkMode, bgColor, cardBg, textColor, subtextColor, linkText } = useThemeColors();
   const { t } = useLocale();
   const { showError } = useToast();
   // The device's own answer, kept live across a trip to the OS settings app.
@@ -350,7 +350,7 @@ export default function NotificationSettingsScreen() {
                           )}
                         </Text>
                         <View className="flex-row items-center">
-                          <Text className="text-base font-semibold text-brand-500">
+                          <Text className={`text-base font-semibold ${linkText}`}>
                             {formatTime(quietTime(edge)) || (edge === 'start' ? '22:00' : '08:00')}
                           </Text>
                           <Ionicons

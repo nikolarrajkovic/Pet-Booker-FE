@@ -200,7 +200,8 @@ export default function LiveSessionScreen() {
   const openOnBookingId = route.params?.bookingId;
   const { currentUser } = useAuth();
   const { showError, showInfo, showSuccess } = useToast();
-  const { isDarkMode, bgColor, cardBg, textColor, subtextColor, borderColor } = useThemeColors();
+  const { isDarkMode, bgColor, cardBg, textColor, subtextColor, borderColor, hex } =
+    useThemeColors();
   const { t, tEnum } = useLocale();
 
   // The concurrent group the partner is running (user: ≤1). `index` is the
@@ -975,7 +976,7 @@ export default function LiveSessionScreen() {
             />
             <Text
               className="text-xs font-bold"
-              style={{ color: started ? '#00A85A' : isDarkMode ? '#9CA3AF' : '#6B7280' }}>
+              style={{ color: started ? hex.link : isDarkMode ? '#9CA3AF' : '#6B7280' }}>
               {started
                 ? t('liveSession.inProgress')
                 : isPartner
@@ -996,7 +997,7 @@ export default function LiveSessionScreen() {
                   marginRight: 6,
                 }}
               />
-              <Text className="text-xs font-bold" style={{ color: '#00A85A' }}>
+              <Text className="text-xs font-bold" style={{ color: hex.link }}>
                 {t('liveSession.sharingLocation')}
               </Text>
             </View>
@@ -1064,7 +1065,7 @@ export default function LiveSessionScreen() {
                         marginRight: 4,
                       }}
                     />
-                    <Text className="text-[10px] font-bold" style={{ color: '#00A85A' }}>
+                    <Text className="text-[10px] font-bold" style={{ color: hex.link }}>
                       {t('liveSession.live')}
                     </Text>
                   </View>
@@ -1307,7 +1308,7 @@ export default function LiveSessionScreen() {
                       opacity: mapTarget ? 1 : 0.6,
                     }}>
                     <Ionicons name="navigate" size={16} color="#00A85A" />
-                    <Text className="ml-1.5 text-sm font-bold" style={{ color: '#00A85A' }}>
+                    <Text className="ml-1.5 text-sm font-bold" style={{ color: hex.link }}>
                       {t('liveSession.openInMaps')}
                     </Text>
                   </TouchableOpacity>

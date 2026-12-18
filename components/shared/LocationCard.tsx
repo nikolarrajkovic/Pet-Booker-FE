@@ -105,7 +105,8 @@ export default function LocationCard({
   height,
 }: LocationCardProps) {
   const { t, language } = useLocale();
-  const { isDarkMode, textColor, subtextColor, borderColor, cardBg, hex } = useThemeColors();
+  const { isDarkMode, textColor, subtextColor, borderColor, cardBg, hex, linkText } =
+    useThemeColors();
   const { isWebLayout } = useResponsive();
   const topInset = useTopInset();
   const bottomInset = useBottomInset();
@@ -179,7 +180,7 @@ export default function LocationCard({
             hitSlop={8}
             className="ml-3 flex-row items-center">
             <Ionicons name="navigate-outline" size={16} color={BRAND_GREEN} />
-            <Text className="ml-1 text-sm font-semibold text-brand-600">
+            <Text className={`ml-1 text-sm font-semibold ${linkText}`}>
               {t('placeMap.directions')}
             </Text>
           </TouchableOpacity>

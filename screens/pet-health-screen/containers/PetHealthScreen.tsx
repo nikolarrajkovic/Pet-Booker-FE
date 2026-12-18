@@ -219,7 +219,7 @@ export default function PetHealthScreen() {
                   paddingHorizontal: 12,
                   paddingVertical: 6,
                 }}>
-                <Text style={{ fontSize: 13, color: type !== undefined ? BRAND_GREEN : hex.text }}>
+                <Text style={{ fontSize: 13, color: type !== undefined ? hex.link : hex.text }}>
                   {type !== undefined
                     ? tEnum('petHealthRecordType', type, '')
                     : t('health.allTypes')}

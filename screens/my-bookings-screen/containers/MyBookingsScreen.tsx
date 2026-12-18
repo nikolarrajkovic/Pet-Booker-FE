@@ -45,7 +45,8 @@ export default function MyBookingsScreen() {
   const gutter = usePageGutter();
   const navigation = useNavigation();
   const { currentUser } = useAuth();
-  const { isDarkMode, bgColor, cardBg, textColor, subtextColor, borderColor } = useThemeColors();
+  const { isDarkMode, bgColor, cardBg, textColor, subtextColor, borderColor, linkText } =
+    useThemeColors();
   const { t, tPlural } = useLocale();
   const [activeTab, setActiveTab] = useState<'upcoming' | 'past'>('upcoming');
   const userId = currentUser?.id;
@@ -195,7 +196,7 @@ export default function MyBookingsScreen() {
                 onPress={() => setActiveTab('upcoming')}
                 className={`flex-1 border-b-2 py-3 ${activeTab === 'upcoming' ? 'border-brand-500' : `border-gray-300 ${isDarkMode ? 'border-gray-700' : ''}`}`}>
                 <Text
-                  className={`text-center font-semibold ${activeTab === 'upcoming' ? 'text-brand-600' : subtextColor}`}>
+                  className={`text-center font-semibold ${activeTab === 'upcoming' ? `${linkText}` : subtextColor}`}>
                   {t('myBookings.upcoming')}
                   {!upcoming.isLoading && upcoming.totalItems > 0
                     ? ` (${upcoming.totalItems})`
@@ -207,7 +208,7 @@ export default function MyBookingsScreen() {
                 onPress={() => setActiveTab('past')}
                 className={`flex-1 border-b-2 py-3 ${activeTab === 'past' ? 'border-brand-500' : `border-gray-300 ${isDarkMode ? 'border-gray-700' : ''}`}`}>
                 <Text
-                  className={`text-center font-semibold ${activeTab === 'past' ? 'text-brand-600' : subtextColor}`}>
+                  className={`text-center font-semibold ${activeTab === 'past' ? `${linkText}` : subtextColor}`}>
                   {t('myBookings.pastBookings')}
                 </Text>
               </TouchableOpacity>

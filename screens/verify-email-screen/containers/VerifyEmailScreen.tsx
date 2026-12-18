@@ -30,7 +30,7 @@ type VerifyEmailRouteProp = RouteProp<RootStackParamList, 'VerifyEmail'>;
 const CODE_LENGTH = 6;
 
 export default function VerifyEmailScreen() {
-  const { isDarkMode, textColor, subtextColor } = useThemeColors();
+  const { isDarkMode, textColor, subtextColor, linkText } = useThemeColors();
   const { t } = useLocale();
   const { signIn } = useAuth();
   const navigation = useNavigation<NavigationProp>();
@@ -252,7 +252,7 @@ export default function VerifyEmailScreen() {
                 className={`flex-1 text-sm ${textColor}`}
               />
               <TouchableOpacity accessibilityRole="button" onPress={handleSendToTypedEmail}>
-                <Text className="ml-2 text-sm font-semibold text-brand-600">
+                <Text className={`ml-2 text-sm font-semibold ${linkText}`}>
                   {t('verifyEmail.sendCode')}
                 </Text>
               </TouchableOpacity>
@@ -390,21 +390,21 @@ export default function VerifyEmailScreen() {
           accessibilityRole="button"
           onPress={() => navigation.navigate('Register')}
           className="mb-4 items-center">
-          <Text className="text-sm font-semibold text-brand-600">
+          <Text className={`text-sm font-semibold ${linkText}`}>
             {t('verifyEmail.signUpAgain')}
           </Text>
         </TouchableOpacity>
       ) : null}
 
       {resendMessage ? (
-        <Text className="mb-4 text-center text-sm text-brand-600">{resendMessage}</Text>
+        <Text className={`mb-4 text-center text-sm ${linkText}`}>{resendMessage}</Text>
       ) : null}
 
       {/* Resend link */}
       <View className="mb-6 flex-row justify-center">
         <Text className={`text-sm ${subtextColor}`}>{t('verifyEmail.didntReceive')}</Text>
         <TouchableOpacity accessibilityRole="button" onPress={handleResend}>
-          <Text className="text-sm font-semibold text-brand-600">{t('verifyEmail.resend')}</Text>
+          <Text className={`text-sm font-semibold ${linkText}`}>{t('verifyEmail.resend')}</Text>
         </TouchableOpacity>
       </View>
 

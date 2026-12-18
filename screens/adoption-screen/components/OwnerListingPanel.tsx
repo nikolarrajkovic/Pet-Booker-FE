@@ -136,7 +136,7 @@ export default function OwnerListingPanel({
   const navigation = useNavigation<any>();
   const { t } = useLocale();
   const { showError, showSuccess } = useToast();
-  const { subtextColor } = useThemeColors();
+  const { subtextColor, linkText } = useThemeColors();
   const [busy, setBusy] = useState(false);
   const banner = ownerBanner(t, listing, today);
   const tone = TONES[banner.tone];
@@ -278,7 +278,7 @@ export default function OwnerListingPanel({
           <Text
             accessibilityRole="link"
             {...linkTo(navigation, 'AdoptionRequestDetail', { requestId: accepted.id })}
-            className="mt-2 text-sm font-semibold text-brand-600">
+            className={`mt-2 text-sm font-semibold ${linkText}`}>
             {t(foster ? 'adoption.openAcceptedOffer' : 'adoption.openAcceptedRequest')}
           </Text>
         </View>
