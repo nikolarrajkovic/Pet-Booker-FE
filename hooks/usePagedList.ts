@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { NavigationContext } from '@react-navigation/native';
 import { AppState, AppStateStatus } from 'react-native';
 import type { PagedResult } from '../services/http';
 import { getErrorMessage } from '../services/http';
@@ -276,10 +277,23 @@ export function usePagedList<T>(
     }
   }, [enabled, fetchPage]);
 
+  // Only the screen in front refreshes at once (review 2026-12-16, T21): a list behind another
+  // screen notes that its resource changed and refreshes when it is shown. A write used to refetch
+  // every mounted list of the resource, the tabs and stack screens behind included. A list outside
+  // any screen counts as in front.
+  const navigation = useContext(NavigationContext);
+  const navigationRef = useRef(navigation);
+  navigationRef.current = navigation;
+  const inFront = () => navigationRef.current?.isFocused?.() ?? true;
+  const changedWhileAway = useRef(false);
+
   const refreshIfStale = useCallback(() => {
     // No resource declared = this list did not opt in, and keeps its original load-once behaviour.
     if (!resource || !enabled || loadedAt.current === 0) return;
-    if (Date.now() - loadedAt.current > ttlMs) void refreshQuietly();
+    if (changedWhileAway.current || Date.now() - loadedAt.current > ttlMs) {
+      changedWhileAway.current = false;
+      void refreshQuietly();
+    }
   }, [resource, enabled, refreshQuietly, ttlMs]);
 
   useEffect(() => {
@@ -294,7 +308,7 @@ export function usePagedList<T>(
   useEffect(() => {
     if (!resource) return;
     const subscription = AppState.addEventListener('change', (status: AppStateStatus) => {
-      if (status === 'active') refreshIfStale();
+      if (status === 'active' && inFront()) refreshIfStale();
     });
     return () => subscription.remove();
   }, [resource, refreshIfStale]);
@@ -304,7 +318,8 @@ export function usePagedList<T>(
   useEffect(() => {
     if (!resource) return;
     return subscribeResource(resource, () => {
-      void refreshQuietly();
+      if (inFront()) void refreshQuietly();
+      else changedWhileAway.current = true;
     });
   }, [resource, refreshQuietly]);
 

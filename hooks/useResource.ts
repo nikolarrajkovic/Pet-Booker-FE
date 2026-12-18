@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { NavigationContext } from '@react-navigation/native';
 import { AppState, AppStateStatus } from 'react-native';
 import {
   CacheEntry,
@@ -23,6 +24,10 @@ import { useScreenFocus } from './useScreenFocus';
  *  - **Returning to a screen shows current data.** The screen stays mounted when you navigate
  *    away (see `services/cache.ts` for why), so it revalidates when it regains focus, when the
  *    app returns from the background, and the moment any write invalidates its resource.
+ *  - **Only the screen in front refetches at once.** A write or a return to the app used to
+ *    refetch every mounted reader of the resource, the tabs and stack screens behind included
+ *    (review 2026-12-16, T21). A reader whose screen isn't focused leaves its entry marked stale
+ *    and refreshes when it is shown; a reader outside any screen counts as in front.
  *  - **Revalidating does not blink.** `isLoading` is true only when there is nothing to render;
  *    a refresh over data already on screen reports through `isRefreshing`, which most screens can
  *    ignore entirely. This is what makes refresh-on-focus safe to apply everywhere — reloading
@@ -86,6 +91,12 @@ export function useResource<T>(
   revalidateRef.current = revalidate;
   const fallbackRef = useRef(errorFallback);
   fallbackRef.current = errorFallback;
+  // The surrounding screen, when there is one: read at the moment of a change, so a reader behind
+  // the screen in front waits for its focus instead of fetching for nobody.
+  const navigation = useContext(NavigationContext);
+  const navigationRef = useRef(navigation);
+  navigationRef.current = navigation;
+  const inFront = () => navigationRef.current?.isFocused?.() ?? true;
 
   const [isLoading, setIsLoading] = useState(() => enabled && !peek(serialized));
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -158,7 +169,8 @@ export function useResource<T>(
   useEffect(() => {
     if (!storeKey) return;
     return subscribe(storeKey, (reason) => {
-      if (reason === 'invalidated' && revalidateRef.current) void run('background');
+      // Behind another screen it waits: the entry is stale, and the focus handler below refreshes it.
+      if (reason === 'invalidated' && revalidateRef.current && inFront()) void run('background');
     });
   }, [storeKey, run]);
 
@@ -170,7 +182,7 @@ export function useResource<T>(
   useEffect(() => {
     if (!storeKey) return;
     const subscription = AppState.addEventListener('change', (status: AppStateStatus) => {
-      if (status === 'active') revalidateIfNeeded();
+      if (status === 'active' && inFront()) revalidateIfNeeded();
     });
     return () => subscription.remove();
   }, [storeKey, revalidateIfNeeded]);
