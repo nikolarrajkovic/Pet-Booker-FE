@@ -58,6 +58,10 @@ context/
   EnumsContext.tsx  # Fetch-once enum cache, cleared on logout
   ThemeContext.tsx  # isDarkMode, toggleDarkMode
 
+## Screens fetched when first opened (web bundle)
+
+`App.tsx` declares the admin screens, the partner screens (Partner Hub, schedule, services, requests, promotions, time off, and becoming a partner) and the Community area (the tab, adoption, the forum, giving, blocked users) with `lazyScreen(() => import('./screens/…'))` (`navigation/lazyScreen.tsx`), not static imports (review 2026-12-16, T21). The web export cuts each into its own file, fetched on first open behind the `PetLoader`; a file that is gone after a deploy reloads the page once. `import()` must be written at the call site, where the bundler cuts. On a phone everything is in the app as before. `__tests__/lazyBundle.test.tsx` fails when one of those areas is imported statically again. The entry file went from 5.27 MB to 3.72 MB (all up-front scripts 3.86 MB; 1.25 → 0.99 MB gzipped).
+
 ## Server state — read through the cache, never a bare `useEffect`
 
 **Fetch with `useResource` (single row/list) or `usePagedList` (paged list). Do not hand-roll
@@ -606,7 +610,7 @@ App-wide i18n. `LocaleProvider` is mounted in `App.tsx` just inside `ThemeProvid
 | `hasChosen` | boolean | False until the user picks a language → drives the first-run chooser. |
 | `isLoading` | boolean | True while the persisted language restores on app start. |
 
-**Dictionaries live in `i18n/`**: `en.ts` (canonical shape — `TranslationDict = typeof en`), `sr.ts`, `ru.ts` (typed as `TranslationDict`, so a missing key is a **compile error** → translations stay in parity). Sections are flat string records (2-level keys `section.key`); the one exception is `enums` (3-level, keyed by enum name → numeric value → label), resolved via `tEnum`. `i18n/index.ts` exports `translate`, `tEnumLabel`, `LANGUAGES`, and the key/enum types.
+**Dictionaries live in `i18n/`**: `en.ts` (canonical shape — `TranslationDict = typeof en`), `sr.ts`, `ru.ts` (typed as `TranslationDict`, so a missing key is a **compile error** → translations stay in parity). Sections are flat string records (2-level keys `section.key`); the one exception is `enums` (3-level, keyed by enum name → numeric value → label), resolved via `tEnum`. `i18n/index.ts` exports `translate`, `tEnumLabel`, `LANGUAGES`, and the key/enum types. **On the web only English is in the entry file** (review 2026-12-16, T21): `i18n/bundled.web.ts` fetches `sr`/`ru` with `import()` when the language is restored or chosen, and `LocaleContext` waits for `ensureLanguage` before it switches (or ends its loading state), so nothing draws in English first; on a phone and in Jest `i18n/bundled.ts` has all three from the start. Code outside React that reads a dictionary for a language other than the UI's calls `ensureLanguage` first, or gets English.
 
 **Rules:**
 

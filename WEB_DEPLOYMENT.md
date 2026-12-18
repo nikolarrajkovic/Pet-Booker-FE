@@ -15,8 +15,11 @@ files. See [`WEB_LAYOUT.md`](WEB_LAYOUT.md).
 
 ## What gets deployed
 
-`npx expo export --platform web` produces a ~7.6MB static site: one `index.html`, one hashed JS
-bundle, one hashed CSS file, a favicon and ~30 font/image assets. No server, no Node at runtime.
+`npx expo export --platform web` produces a ~7.6MB static site: one `index.html`, a hashed entry
+bundle (with a small runtime and a shared `__common` file, all three loaded up front), a hashed file
+per screen fetched on first open and per non-English dictionary (`App.tsx`'s `lazyScreen`,
+`i18n/bundled.web.ts`), one hashed CSS file, a favicon and ~30 font/image assets. No server, no
+Node at runtime.
 
 A `web` container holds that export behind a tiny Caddy file server. It publishes no port; the
 backend stack's edge Caddy — already the only thing on 80/443 — proxies to it by container name

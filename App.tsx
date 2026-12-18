@@ -18,7 +18,6 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import HomeScreen from './screens/home-screen/containers/HomeScreen';
 import SearchScreen from './screens/search-screen/containers/SearchScreen';
-import CommunityScreen from './screens/community-screen/containers/CommunityScreen';
 import ProfileScreen from './screens/profile-screen/containers/ProfileScreen';
 import ProviderDetailScreen from './screens/provider-detail-screen/containers/ProviderDetailScreen';
 import ServiceDetailScreen from './screens/service-detail-screen/containers/ServiceDetailScreen';
@@ -32,9 +31,6 @@ import PetHealthScreen from './screens/pet-health-screen/containers/PetHealthScr
 import PetHealthRecordDetailScreen from './screens/pet-health-record-screen/containers/PetHealthRecordDetailScreen';
 import PetHealthRecordFormScreen from './screens/pet-health-record-form-screen/containers/PetHealthRecordFormScreen';
 import SettingsScreen from './screens/settings-screen/containers/SettingsScreen';
-import BecomePartnerScreen from './screens/become-partner-screen/containers/BecomePartnerScreen';
-import PartnerApplicationScreen from './screens/partner-application-screen/containers/PartnerApplicationScreen';
-import ApplicationSubmittedScreen from './screens/application-submitted-screen/containers/ApplicationSubmittedScreen';
 import AccountScreen from './screens/account-screen/containers/AccountScreen';
 import ChangePasswordScreen from './screens/change-password-screen/containers/ChangePasswordScreen';
 import ChangeEmailScreen from './screens/change-email-screen/containers/ChangeEmailScreen';
@@ -43,59 +39,20 @@ import AlertHost from './components/shared/AlertHost';
 import AcceptInviteScreen from './screens/accept-invite-screen/containers/AcceptInviteScreen';
 import MyBookingsScreen from './screens/my-bookings-screen/containers/MyBookingsScreen';
 import BookingDetailsScreen from './screens/booking-details-screen/containers/BookingDetailsScreen';
-import MyScheduleScreen from './screens/my-schedule-screen/containers/MyScheduleScreen';
-import MyServicesScreen from './screens/my-services-screen/containers/MyServicesScreen';
-import BusinessProfileScreen from './screens/business-profile-screen/containers/BusinessProfileScreen';
 import LegalScreen from './screens/legal-screen/containers/LegalScreen';
-import AdoptionAgreementScreen from './screens/adoption-agreement-screen/containers/AdoptionAgreementScreen';
-import AdoptionListScreen from './screens/adoption-screen/containers/AdoptionListScreen';
-import AdoptionListingDetailScreen from './screens/adoption-screen/containers/AdoptionListingDetailScreen';
-import ForumScreen from './screens/forum-screen/containers/ForumScreen';
-import ForumTopicScreen from './screens/forum-screen/containers/ForumTopicScreen';
-import ForumTopicFormScreen from './screens/forum-screen/containers/ForumTopicFormScreen';
-import RequestAdoptionScreen from './screens/adoption-screen/containers/RequestAdoptionScreen';
-import MyAdoptionsScreen from './screens/adoption-screen/containers/MyAdoptionsScreen';
-import AdoptionRequestDetailScreen from './screens/adoption-screen/containers/AdoptionRequestDetailScreen';
-import AdoptionListingFormScreen from './screens/adoption-screen/containers/AdoptionListingFormScreen';
 import HelpScreen from './screens/help-screen/containers/HelpScreen';
 import PaymentMethodsScreen from './screens/payment-methods-screen/containers/PaymentMethodsScreen';
-import AddEditServiceScreen from './screens/my-services-screen/containers/AddEditServiceScreen';
-import ServicePreviewScreen from './screens/service-preview-screen/containers/ServicePreviewScreen';
 import NotificationsScreen from './screens/notifications-screen/containers/NotificationsScreen';
 import ConversationsScreen from './screens/messages-screen/containers/ConversationsScreen';
 import ChatScreen from './screens/messages-screen/containers/ChatScreen';
 import NotificationSettingsScreen from './screens/notifications-screen/containers/NotificationSettingsScreen';
-import NewRequestsScreen from './screens/new-requests-screen/containers/NewRequestsScreen';
 import CreateGroupRequestScreen from './screens/group-requests-screen/containers/CreateGroupRequestScreen';
 import MyGroupRequestsScreen from './screens/group-requests-screen/containers/MyGroupRequestsScreen';
-import GroupRequestsScreen from './screens/group-requests-screen/containers/GroupRequestsScreen';
 import LiveSessionScreen from './screens/live-session-screen/containers/LiveSessionScreen';
-import PartnerHubScreen from './screens/partner-hub-screen/containers/PartnerHubScreen';
-import PartnerWelcomeScreen from './screens/partner-welcome-screen/containers/PartnerWelcomeScreen';
-import PromotionsScreen from './screens/promotions-screen/containers/PromotionsScreen';
-import CreatePromotionScreen from './screens/promotions-screen/containers/CreatePromotionScreen';
-import EditPromotionScreen from './screens/promotions-screen/containers/EditPromotionScreen';
-import PromotionAnalyticsScreen from './screens/promotions-screen/containers/PromotionAnalyticsScreen';
-import AdminDashboardScreen from './screens/admin-dashboard-screen/containers/AdminDashboardScreen';
-import AdminNewRequestsScreen from './screens/admin-new-requests-screen/containers/AdminNewRequestsScreen';
-import ApplicationReviewScreen from './screens/admin-new-requests-screen/containers/ApplicationReviewScreen';
-import AdminPartnersScreen from './screens/admin-partners-screen/containers/AdminPartnersScreen';
-import BlockedUsersScreen from './screens/blocked-users-screen/containers/BlockedUsersScreen';
-import AdminReportsScreen from './screens/admin-reports-screen/containers/AdminReportsScreen';
-import AdminReviewsScreen from './screens/admin-reviews-screen/containers/AdminReviewsScreen';
-import AdminAdoptionListingsScreen from './screens/admin-adoption-listings-screen/containers/AdminAdoptionListingsScreen';
-import PartnerDetailsScreen from './screens/admin-partners-screen/containers/PartnerDetailsScreen';
-import AdminBookingsScreen from './screens/admin-bookings-screen/containers/AdminBookingsScreen';
-import AdminCustomersScreen from './screens/admin-customers-screen/containers/AdminCustomersScreen';
-import AdminPaymentsScreen from './screens/admin-payments-screen/containers/AdminPaymentsScreen';
-import AdminGivingScreen from './screens/admin-giving-screen/containers/AdminGivingScreen';
-import CommunityGivingScreen from './screens/community-giving-screen/containers/CommunityGivingScreen';
-import AdminCustomerDetailsScreen from './screens/admin-customers-screen/containers/AdminCustomerDetailsScreen';
-import TimeOffScreen from './screens/time-off-screen/containers/TimeOffScreen';
-import AdminAddPartnerScreen from './screens/admin-add-partner-screen/containers/AdminAddPartnerScreen';
 import LoginScreen from './screens/login-screen/containers/LoginScreen';
 import RegisterScreen from './screens/register-screen/containers/RegisterScreen';
 import VerifyEmailScreen from './screens/verify-email-screen/containers/VerifyEmailScreen';
+import { lazyScreen } from './navigation/lazyScreen';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { LocaleProvider, useLocale } from './context/LocaleContext';
 import type { TranslationKey } from './i18n';
@@ -129,6 +86,142 @@ import TabBar from './components/shared/TabBar';
 import { useTabSlideOptions } from './navigation/tabTransition';
 import { enableDocumentScroll } from './styles/document-scroll';
 import { enableScreens } from 'react-native-screens';
+
+// Screens most visitors never open are fetched when first opened, so the web entry file carries
+// none of their code (navigation/lazyScreen.tsx; review 2026-12-16, T21).
+// Admin.
+const AdminDashboardScreen = lazyScreen(
+  () => import('./screens/admin-dashboard-screen/containers/AdminDashboardScreen')
+);
+const AdminNewRequestsScreen = lazyScreen(
+  () => import('./screens/admin-new-requests-screen/containers/AdminNewRequestsScreen')
+);
+const ApplicationReviewScreen = lazyScreen(
+  () => import('./screens/admin-new-requests-screen/containers/ApplicationReviewScreen')
+);
+const AdminPartnersScreen = lazyScreen(
+  () => import('./screens/admin-partners-screen/containers/AdminPartnersScreen')
+);
+const AdminReportsScreen = lazyScreen(
+  () => import('./screens/admin-reports-screen/containers/AdminReportsScreen')
+);
+const AdminReviewsScreen = lazyScreen(
+  () => import('./screens/admin-reviews-screen/containers/AdminReviewsScreen')
+);
+const AdminAdoptionListingsScreen = lazyScreen(
+  () => import('./screens/admin-adoption-listings-screen/containers/AdminAdoptionListingsScreen')
+);
+const PartnerDetailsScreen = lazyScreen(
+  () => import('./screens/admin-partners-screen/containers/PartnerDetailsScreen')
+);
+const AdminBookingsScreen = lazyScreen(
+  () => import('./screens/admin-bookings-screen/containers/AdminBookingsScreen')
+);
+const AdminCustomersScreen = lazyScreen(
+  () => import('./screens/admin-customers-screen/containers/AdminCustomersScreen')
+);
+const AdminPaymentsScreen = lazyScreen(
+  () => import('./screens/admin-payments-screen/containers/AdminPaymentsScreen')
+);
+const AdminGivingScreen = lazyScreen(
+  () => import('./screens/admin-giving-screen/containers/AdminGivingScreen')
+);
+const AdminCustomerDetailsScreen = lazyScreen(
+  () => import('./screens/admin-customers-screen/containers/AdminCustomerDetailsScreen')
+);
+const AdminAddPartnerScreen = lazyScreen(
+  () => import('./screens/admin-add-partner-screen/containers/AdminAddPartnerScreen')
+);
+// Partners, and becoming one.
+const BecomePartnerScreen = lazyScreen(
+  () => import('./screens/become-partner-screen/containers/BecomePartnerScreen')
+);
+const PartnerApplicationScreen = lazyScreen(
+  () => import('./screens/partner-application-screen/containers/PartnerApplicationScreen')
+);
+const ApplicationSubmittedScreen = lazyScreen(
+  () => import('./screens/application-submitted-screen/containers/ApplicationSubmittedScreen')
+);
+const PartnerHubScreen = lazyScreen(
+  () => import('./screens/partner-hub-screen/containers/PartnerHubScreen')
+);
+const PartnerWelcomeScreen = lazyScreen(
+  () => import('./screens/partner-welcome-screen/containers/PartnerWelcomeScreen')
+);
+const MyScheduleScreen = lazyScreen(
+  () => import('./screens/my-schedule-screen/containers/MyScheduleScreen')
+);
+const MyServicesScreen = lazyScreen(
+  () => import('./screens/my-services-screen/containers/MyServicesScreen')
+);
+const BusinessProfileScreen = lazyScreen(
+  () => import('./screens/business-profile-screen/containers/BusinessProfileScreen')
+);
+const AddEditServiceScreen = lazyScreen(
+  () => import('./screens/my-services-screen/containers/AddEditServiceScreen')
+);
+const ServicePreviewScreen = lazyScreen(
+  () => import('./screens/service-preview-screen/containers/ServicePreviewScreen')
+);
+const NewRequestsScreen = lazyScreen(
+  () => import('./screens/new-requests-screen/containers/NewRequestsScreen')
+);
+const GroupRequestsScreen = lazyScreen(
+  () => import('./screens/group-requests-screen/containers/GroupRequestsScreen')
+);
+const PromotionsScreen = lazyScreen(
+  () => import('./screens/promotions-screen/containers/PromotionsScreen')
+);
+const CreatePromotionScreen = lazyScreen(
+  () => import('./screens/promotions-screen/containers/CreatePromotionScreen')
+);
+const EditPromotionScreen = lazyScreen(
+  () => import('./screens/promotions-screen/containers/EditPromotionScreen')
+);
+const PromotionAnalyticsScreen = lazyScreen(
+  () => import('./screens/promotions-screen/containers/PromotionAnalyticsScreen')
+);
+const TimeOffScreen = lazyScreen(
+  () => import('./screens/time-off-screen/containers/TimeOffScreen')
+);
+// Community: adoption, the forum, giving.
+const CommunityScreen = lazyScreen(
+  () => import('./screens/community-screen/containers/CommunityScreen')
+);
+const AdoptionAgreementScreen = lazyScreen(
+  () => import('./screens/adoption-agreement-screen/containers/AdoptionAgreementScreen')
+);
+const AdoptionListScreen = lazyScreen(
+  () => import('./screens/adoption-screen/containers/AdoptionListScreen')
+);
+const AdoptionListingDetailScreen = lazyScreen(
+  () => import('./screens/adoption-screen/containers/AdoptionListingDetailScreen')
+);
+const ForumScreen = lazyScreen(() => import('./screens/forum-screen/containers/ForumScreen'));
+const ForumTopicScreen = lazyScreen(
+  () => import('./screens/forum-screen/containers/ForumTopicScreen')
+);
+const ForumTopicFormScreen = lazyScreen(
+  () => import('./screens/forum-screen/containers/ForumTopicFormScreen')
+);
+const RequestAdoptionScreen = lazyScreen(
+  () => import('./screens/adoption-screen/containers/RequestAdoptionScreen')
+);
+const MyAdoptionsScreen = lazyScreen(
+  () => import('./screens/adoption-screen/containers/MyAdoptionsScreen')
+);
+const AdoptionRequestDetailScreen = lazyScreen(
+  () => import('./screens/adoption-screen/containers/AdoptionRequestDetailScreen')
+);
+const AdoptionListingFormScreen = lazyScreen(
+  () => import('./screens/adoption-screen/containers/AdoptionListingFormScreen')
+);
+const CommunityGivingScreen = lazyScreen(
+  () => import('./screens/community-giving-screen/containers/CommunityGivingScreen')
+);
+const BlockedUsersScreen = lazyScreen(
+  () => import('./screens/blocked-users-screen/containers/BlockedUsersScreen')
+);
 
 enableScreens();
 
