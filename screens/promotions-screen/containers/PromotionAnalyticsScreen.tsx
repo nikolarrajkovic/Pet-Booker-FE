@@ -34,8 +34,7 @@ interface PromotionAnalyticsScreenProps {
 export default function PromotionAnalyticsScreen({ route }: PromotionAnalyticsScreenProps) {
   const gutter = usePageGutter();
   const navigation = useNavigation();
-  const { isDarkMode, bgColor, cardBg, textColor, subtextColor, borderColor, hex } =
-    useThemeColors();
+  const { isDarkMode, bgColor, cardBg, textColor, subtextColor, borderColor } = useThemeColors();
   const { t } = useLocale();
 
   const promotion = route?.params?.promotion;
@@ -93,9 +92,8 @@ export default function PromotionAnalyticsScreen({ route }: PromotionAnalyticsSc
           accessibilityLabel={t('promotions.editTitle')}
           activeOpacity={0.7}
           onPress={() => (navigation as any).replace('EditPromotion', { promotion })}
-          // Like the header's own round buttons: lighter than the green header, darker on the dark one.
-          className={`h-10 w-10 items-center justify-center rounded-xl ${isDarkMode ? 'bg-brand-600' : 'bg-brand-400'}`}>
-          <Ionicons name="pencil-outline" size={16} color={hex.onHeader} />
+          className="h-10 w-10 items-center justify-center rounded-xl bg-brand-600">
+          <Ionicons name="pencil-outline" size={16} color="white" />
         </TouchableOpacity>
       }>
       <ScrollView

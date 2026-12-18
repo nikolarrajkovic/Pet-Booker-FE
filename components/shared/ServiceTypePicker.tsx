@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { ON_BRAND_GREEN, useThemeColors } from '../../hooks/useThemeColors';
+import { useThemeColors } from '../../hooks/useThemeColors';
 import { useLocale } from '../../context/LocaleContext';
 import { useEnums } from '../../context/EnumsContext';
 import type { EnumEntry } from '../../services/enums';
@@ -59,16 +59,11 @@ export default function ServiceTypePicker({ selected, onChange, invalid }: Props
                 : `${inputBg} ${invalid ? 'border-red-500' : borderColor}`
             }`}>
             {isSelected ? (
-              <Ionicons
-                name="checkmark"
-                size={16}
-                color={ON_BRAND_GREEN}
-                style={{ marginRight: 6 }}
-              />
+              <Ionicons name="checkmark" size={16} color="white" style={{ marginRight: 6 }} />
             ) : null}
             <Text
               className={`font-medium ${
-                isSelected ? 'text-brand-900' : isDarkMode ? 'text-gray-300' : 'text-gray-700'
+                isSelected ? 'text-white' : isDarkMode ? 'text-gray-300' : 'text-gray-700'
               }`}>
               {tEnum('serviceProviderType', entry.value, entry.displayName ?? entry.name)}
             </Text>

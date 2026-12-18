@@ -12,7 +12,7 @@ import {
 import { useNavigation, useRoute } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useToast } from '../../../context/ToastContext';
 import { useLocale } from '../../../context/LocaleContext';
 import { getErrorMessage } from '../../../services/http';
@@ -204,19 +204,20 @@ export default function ApplicationReviewScreen() {
                 justifyContent: 'center',
                 marginRight: 12,
               }}>
-              <Ionicons name="arrow-back" size={20} color={ON_BRAND_GREEN} />
+              <Ionicons name="arrow-back" size={20} color="white" />
             </TouchableOpacity>
           )}
           <View style={{ flex: 1 }}>
             <Text
               style={{
-                color: isWebLayout ? hex.text : ON_BRAND_GREEN,
+                color: isWebLayout ? hex.text : 'white',
                 fontSize: isWebLayout ? 28 : 20,
                 fontWeight: '700',
               }}>
               {t('admin.applicationReview')}
             </Text>
-            <Text style={{ color: isWebLayout ? hex.subtext : ON_BRAND_GREEN, fontSize: 13 }}>
+            <Text
+              style={{ color: isWebLayout ? hex.subtext : 'rgba(255,255,255,0.8)', fontSize: 13 }}>
               {t('admin.applicationId', { id: application.id })}
             </Text>
           </View>
@@ -739,16 +740,16 @@ export default function ApplicationReviewScreen() {
                 opacity: isSubmitting ? 0.7 : 1,
               }}>
               {isSubmitting ? (
-                <ActivityIndicator color={ON_BRAND_GREEN} />
+                <ActivityIndicator color="white" />
               ) : (
                 <>
                   <Ionicons
                     name="checkmark-circle-outline"
                     size={18}
-                    color={ON_BRAND_GREEN}
+                    color="white"
                     style={{ marginRight: 6 }}
                   />
-                  <Text style={{ color: ON_BRAND_GREEN, fontSize: 15, fontWeight: '700' }}>
+                  <Text style={{ color: 'white', fontSize: 15, fontWeight: '700' }}>
                     {t('admin.approveApplication')}
                   </Text>
                 </>
@@ -819,7 +820,7 @@ export default function ApplicationReviewScreen() {
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <Ionicons name="close" size={26} color={ON_BRAND_GREEN} />
+            <Ionicons name="close" size={26} color="white" />
           </TouchableOpacity>
           <Text
             style={{

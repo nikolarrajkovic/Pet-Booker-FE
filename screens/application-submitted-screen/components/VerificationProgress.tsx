@@ -2,7 +2,6 @@ import React from 'react';
 import { Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocale } from '../../../context/LocaleContext';
-import { ON_BRAND_GREEN } from '../../../hooks/useThemeColors';
 
 interface VerificationProgressProps {
   isDarkMode: boolean;
@@ -26,7 +25,7 @@ export default function VerificationProgress({
       <View className="mb-6 flex-row">
         <View className="mr-4 items-center">
           <View className="h-12 w-12 items-center justify-center rounded-full bg-brand-500">
-            <Ionicons name="checkmark" size={24} color={ON_BRAND_GREEN} />
+            <Ionicons name="checkmark" size={24} color="white" />
           </View>
           <View className="mt-2 w-0.5 flex-1 bg-gray-200" style={{ height: 40 }} />
         </View>

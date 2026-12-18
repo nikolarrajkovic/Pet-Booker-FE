@@ -96,7 +96,7 @@ export default function TimeSlotPicker({
       <Text
         className={`text-sm font-medium ${
           selectedSlotId === slot.id
-            ? 'text-brand-900'
+            ? 'text-white'
             : slot.available
               ? `${linkText}`
               : isDarkMode

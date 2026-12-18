@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal, View, Text, TextInput, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { BRAND_GREEN, ON_BRAND_GREEN, themeColors } from '../../hooks/useThemeColors';
+import { BRAND_GREEN, themeColors } from '../../hooks/useThemeColors';
 import { useLocale } from '../../context/LocaleContext';
 import {
   reverseGeocodeToAddress,
@@ -362,9 +362,9 @@ export default function MapAddressPicker({
               opacity: busy ? 0.7 : 1,
             }}>
             {busy ? (
-              <ActivityIndicator color={ON_BRAND_GREEN} />
+              <ActivityIndicator color="white" />
             ) : (
-              <Text style={{ color: ON_BRAND_GREEN, fontSize: 16, fontWeight: '700' }}>
+              <Text style={{ color: 'white', fontSize: 16, fontWeight: '700' }}>
                 {t('shared.confirmLocation')}
               </Text>
             )}

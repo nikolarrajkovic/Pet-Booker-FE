@@ -89,7 +89,7 @@ function ConversationRow({
           </Text>
           {hasUnread && (
             <View className="ml-2 h-5 min-w-[20px] items-center justify-center rounded-full bg-brand-500 px-1.5">
-              <Text className="text-[11px] font-bold text-brand-900">{unreadCount}</Text>
+              <Text className="text-[11px] font-bold text-white">{unreadCount}</Text>
             </View>
           )}
         </View>

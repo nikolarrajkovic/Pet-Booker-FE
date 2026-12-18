@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, Text, View, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
-import { ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { useThemeColors } from '../../../hooks/useThemeColors';
 import { useLocation } from '../../../hooks/useLocation';
 import { useLocale } from '../../../context/LocaleContext';
 import ScreenLayout from '../../../components/shared/ScreenLayout';
@@ -158,9 +158,9 @@ export default function AdminAddPartnerScreen() {
         disabled={isSubmitting}
         className={`items-center rounded-2xl bg-brand-500 py-4 ${isSubmitting ? 'opacity-70' : ''}`}>
         {isSubmitting ? (
-          <ActivityIndicator color={ON_BRAND_GREEN} />
+          <ActivityIndicator color="white" />
         ) : (
-          <Text className="text-lg font-bold text-brand-900">
+          <Text className="text-lg font-bold text-white">
             {step === totalSteps ? t('admin.sendInvite') : t('admin.continue')}
           </Text>
         )}
@@ -224,7 +224,7 @@ export default function AdminAddPartnerScreen() {
                       onPress={() => setInviteLanguage(lang.code)}
                       className={`rounded-full border px-4 py-2 ${selected ? 'border-brand-500 bg-brand-500' : borderColor}`}>
                       <Text
-                        className={`text-sm font-medium ${selected ? 'text-brand-900' : textColor}`}>
+                        className={`text-sm font-medium ${selected ? 'text-white' : textColor}`}>
                         {lang.label}
                       </Text>
                     </TouchableOpacity>

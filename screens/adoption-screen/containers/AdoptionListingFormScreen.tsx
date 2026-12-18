@@ -25,7 +25,7 @@ import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useCommunityGuidelinesGate } from '../../../hooks/useCommunityGuidelinesGate';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { useResource } from '../../../hooks/useResource';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import type { TranslationKey } from '../../../i18n';
 import { formatShortDate } from '../../../i18n/dates';
 import { formatDateOnly, parseDateOnly } from '../../../services/date-only';
@@ -911,9 +911,9 @@ function ListingForm({
           style={{ opacity: submitting ? 0.7 : 1 }}
           className="mt-2 items-center rounded-2xl bg-brand-500 py-4">
           {submitting ? (
-            <ActivityIndicator color={ON_BRAND_GREEN} />
+            <ActivityIndicator color="white" />
           ) : (
-            <Text className="text-lg font-bold text-brand-900">{submitLabel}</Text>
+            <Text className="text-lg font-bold text-white">{submitLabel}</Text>
           )}
         </Pressable>
       </FormCard>

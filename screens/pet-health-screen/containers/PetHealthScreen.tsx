@@ -15,7 +15,7 @@ import { usePagedList } from '../../../hooks/usePagedList';
 import { useNearBottomLoader } from '../../../hooks/useNearBottomLoader';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { useResponsive } from '../../../hooks/useResponsive';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { formatMonthYear } from '../../../i18n/dates';
 import { linkTo } from '../../../navigation/links';
 import { parseDateOnly } from '../../../services/date-only';
@@ -140,8 +140,8 @@ export default function PetHealthScreen() {
         list.reload();
       }}
       className="flex-row items-center rounded-full bg-brand-500 px-4 py-2">
-      <Ionicons name="refresh" size={16} color={ON_BRAND_GREEN} />
-      <Text className="ml-1 text-sm font-semibold text-brand-900">{t('health.refresh')}</Text>
+      <Ionicons name="refresh" size={16} color="white" />
+      <Text className="ml-1 text-sm font-semibold text-white">{t('health.refresh')}</Text>
     </TouchableOpacity>
   ) : undefined;
 

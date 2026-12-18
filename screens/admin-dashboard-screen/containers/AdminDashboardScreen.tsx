@@ -3,12 +3,7 @@ import React, { useCallback, useState } from 'react';
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import {
-  BRAND_GREEN,
-  ON_BRAND_GREEN,
-  SERVICE_TYPE_COLORS,
-  useThemeColors,
-} from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, SERVICE_TYPE_COLORS, useThemeColors } from '../../../hooks/useThemeColors';
 import { useToast } from '../../../context/ToastContext';
 import { useLocale } from '../../../context/LocaleContext';
 import ScreenLayout from '../../../components/shared/ScreenLayout';
@@ -198,11 +193,10 @@ export default function AdminDashboardScreen() {
           // or the sheet cuts across it — which is what was slicing off this subtitle. Same
           // reason ProfileScreen's header card carries `mb-8`.
           <View style={{ marginBottom: 32 }}>
-            <Text
-              style={{ color: hex.onHeader, fontSize: 26, fontWeight: '700', letterSpacing: -0.5 }}>
+            <Text style={{ color: 'white', fontSize: 26, fontWeight: '700', letterSpacing: -0.5 }}>
               {t('admin.dashboardTitle')}
             </Text>
-            <Text style={{ color: hex.onHeader, fontSize: 14, marginTop: 2 }}>
+            <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 14, marginTop: 2 }}>
               {t('admin.dashboardSubtitle')}
             </Text>
           </View>
@@ -455,7 +449,7 @@ export default function AdminDashboardScreen() {
                       }}>
                       <Text
                         numberOfLines={1}
-                        style={{ color: ON_BRAND_GREEN, fontSize: 10, fontWeight: '700' }}>
+                        style={{ color: 'white', fontSize: 10, fontWeight: '700' }}>
                         {t('admin.nActive', { n: fmtCount(metrics.activePartners) })}
                       </Text>
                     </View>

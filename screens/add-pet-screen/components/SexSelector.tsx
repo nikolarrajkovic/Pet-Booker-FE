@@ -3,7 +3,6 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocale } from '../../../context/LocaleContext';
 import { useResponsive } from '../../../hooks/useResponsive';
-import { ON_BRAND_GREEN } from '../../../hooks/useThemeColors';
 
 // Backend Sex enum: 1=Male, 2=Female (0 is not a valid value per the API spec)
 const sexOptions = [
@@ -59,10 +58,10 @@ export default function SexSelector({
             <Ionicons
               name={option.icon}
               size={isWebLayout ? 18 : 32}
-              color={selectedSex === option.value ? ON_BRAND_GREEN : option.color}
+              color={selectedSex === option.value ? 'white' : option.color}
             />
             <Text
-              className={`text-xs font-medium ${isWebLayout ? 'ml-2' : 'mt-1'} ${selectedSex === option.value ? 'text-brand-900' : isDarkMode ? 'text-gray-300' : 'text-gray-600'}`}>
+              className={`text-xs font-medium ${isWebLayout ? 'ml-2' : 'mt-1'} ${selectedSex === option.value ? 'text-white' : isDarkMode ? 'text-gray-300' : 'text-gray-600'}`}>
               {tEnum('sex', option.value, option.label)}
             </Text>
           </TouchableOpacity>

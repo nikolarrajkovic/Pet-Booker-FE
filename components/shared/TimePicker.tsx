@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { BRAND_GREEN, ON_BRAND_GREEN, themeColors } from '../../hooks/useThemeColors';
+import { BRAND_GREEN, themeColors } from '../../hooks/useThemeColors';
 import { useLocale } from '../../context/LocaleContext';
 
 interface TimePickerProps {
@@ -233,7 +233,7 @@ export default function TimePicker({
           alignItems: 'center',
           backgroundColor: BRAND_GREEN,
         }}>
-        <Text style={{ color: ON_BRAND_GREEN, fontWeight: '600', fontSize: 14 }}>
+        <Text style={{ color: '#ffffff', fontWeight: '600', fontSize: 14 }}>
           {t('shared.done')}
         </Text>
       </TouchableOpacity>

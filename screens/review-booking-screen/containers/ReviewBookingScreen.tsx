@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import { useLocale } from '../../../context/LocaleContext';
@@ -339,11 +339,9 @@ export default function ReviewBookingScreen() {
       className="items-center rounded-2xl bg-brand-500 py-4"
       style={{ opacity: isSubmitting ? 0.7 : 1 }}>
       {isSubmitting ? (
-        <ActivityIndicator color={ON_BRAND_GREEN} />
+        <ActivityIndicator color="white" />
       ) : (
-        <Text className="text-lg font-bold text-brand-900">
-          {t('reviewBooking.confirmBooking')}
-        </Text>
+        <Text className="text-lg font-bold text-white">{t('reviewBooking.confirmBooking')}</Text>
       )}
     </TouchableOpacity>
   );
@@ -549,7 +547,7 @@ export default function ReviewBookingScreen() {
         ].map((step, i) => (
           <View key={i} className="mb-3 flex-row items-start">
             <View className="mr-3 h-6 w-6 items-center justify-center rounded-full bg-brand-500">
-              <Text className="text-xs font-bold text-brand-900">{i + 1}</Text>
+              <Text className="text-xs font-bold text-white">{i + 1}</Text>
             </View>
             <Text className={`flex-1 text-sm leading-5 ${subtextColor}`}>{step}</Text>
           </View>

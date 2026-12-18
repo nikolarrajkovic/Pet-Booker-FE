@@ -236,7 +236,7 @@ export default function AcceptGroupRequestDialog({ request, onClose, onConfirm }
               onConfirm(chosen.serviceId, needsOption ? optionId : null, asap ? startIn : null);
             }}
             className={`flex-1 items-center rounded-xl py-3 ${ready ? 'bg-brand-500' : 'bg-gray-300'}`}>
-            <Text className="font-semibold text-brand-900">{t('groupRequest.acceptConfirm')}</Text>
+            <Text className="font-semibold text-white">{t('groupRequest.acceptConfirm')}</Text>
           </TouchableOpacity>
         </View>
       </View>

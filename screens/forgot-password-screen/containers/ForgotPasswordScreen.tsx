@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ScrollView, Text, TouchableOpacity, TextInput, ActivityIndicator } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
-import { ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { useThemeColors } from '../../../hooks/useThemeColors';
 import { useFormChain } from '../../../hooks/useFormChain';
 import { useToast } from '../../../context/ToastContext';
 import { useLocale } from '../../../context/LocaleContext';
@@ -143,11 +143,9 @@ export default function ForgotPasswordScreen() {
               className="mt-2 items-center rounded-2xl bg-brand-500 py-4"
               style={{ opacity: isSubmitting ? 0.7 : 1 }}>
               {isSubmitting ? (
-                <ActivityIndicator color={ON_BRAND_GREEN} />
+                <ActivityIndicator color="white" />
               ) : (
-                <Text className="text-lg font-bold text-brand-900">
-                  {t('forgotPassword.sendCode')}
-                </Text>
+                <Text className="text-lg font-bold text-white">{t('forgotPassword.sendCode')}</Text>
               )}
             </TouchableOpacity>
             <TouchableOpacity
@@ -204,9 +202,9 @@ export default function ForgotPasswordScreen() {
               className="mt-2 items-center rounded-2xl bg-brand-500 py-4"
               style={{ opacity: isSubmitting ? 0.7 : 1 }}>
               {isSubmitting ? (
-                <ActivityIndicator color={ON_BRAND_GREEN} />
+                <ActivityIndicator color="white" />
               ) : (
-                <Text className="text-lg font-bold text-brand-900">
+                <Text className="text-lg font-bold text-white">
                   {t('forgotPassword.resetPassword')}
                 </Text>
               )}

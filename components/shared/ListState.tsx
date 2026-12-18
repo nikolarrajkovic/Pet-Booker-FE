@@ -87,7 +87,7 @@ export function MessageState({
             accessibilityRole="button"
             onPress={action.onPress}
             className="mt-5 rounded-full bg-brand-500 px-6 py-3">
-            <Text className="text-sm font-semibold text-brand-900">{action.label}</Text>
+            <Text className="text-sm font-semibold text-white">{action.label}</Text>
           </Pressable>
         ) : null}
       </View>

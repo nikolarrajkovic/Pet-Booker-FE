@@ -13,7 +13,7 @@ import * as ImagePicker from 'expo-image-picker';
 import Avatar from '../../../components/shared/Avatar';
 import { uploadFile } from '../../../services/files';
 import { showAlert } from '../../../services/alert';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useFormChain } from '../../../hooks/useFormChain';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
@@ -308,7 +308,7 @@ export default function BusinessProfileScreen() {
                 accessibilityLabel={t('businessProfile.changePhoto')}
                 onPress={pickPhoto}
                 className="absolute bottom-0 right-0 h-10 w-10 items-center justify-center rounded-full border-4 border-white bg-brand-500">
-                <Ionicons name="camera" size={18} color={ON_BRAND_GREEN} />
+                <Ionicons name="camera" size={18} color="white" />
               </TouchableOpacity>
             </View>
             <TouchableOpacity accessibilityRole="button" onPress={pickPhoto} className="mt-3">
@@ -543,9 +543,9 @@ export default function BusinessProfileScreen() {
             className="mt-2 items-center rounded-2xl bg-brand-500 py-4"
             style={{ opacity: isSaving ? 0.7 : 1 }}>
             {isSaving ? (
-              <ActivityIndicator color={ON_BRAND_GREEN} />
+              <ActivityIndicator color="white" />
             ) : (
-              <Text className="text-lg font-bold text-brand-900">{t('businessProfile.save')}</Text>
+              <Text className="text-lg font-bold text-white">{t('businessProfile.save')}</Text>
             )}
           </TouchableOpacity>
         </View>

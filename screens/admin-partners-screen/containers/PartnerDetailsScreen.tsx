@@ -13,7 +13,7 @@ import { useNavigation, useRoute } from '@react-navigation/native';
 import { linkTo } from '../../../navigation/links';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useLocale } from '../../../context/LocaleContext';
 import { formatMoney } from '../../../services/currency';
 import { formatFileSize, openDocument } from '../../../services/open-document';
@@ -330,12 +330,12 @@ export default function PartnerDetailsScreen() {
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <Ionicons name="arrow-back" size={20} color={ON_BRAND_GREEN} />
+            <Ionicons name="arrow-back" size={20} color="white" />
           </TouchableOpacity>
         )}
         <Text
           style={{
-            color: isWebLayout ? hex.text : ON_BRAND_GREEN,
+            color: isWebLayout ? hex.text : 'white',
             fontSize: isWebLayout ? 28 : 20,
             fontWeight: '700',
             marginTop: 10,
@@ -956,7 +956,7 @@ export default function PartnerDetailsScreen() {
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <Ionicons name="close" size={26} color={ON_BRAND_GREEN} />
+            <Ionicons name="close" size={26} color="white" />
           </TouchableOpacity>
           <Text
             style={{

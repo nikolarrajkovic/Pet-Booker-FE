@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import ResponsiveModal from '../../../components/shared/ResponsiveModal';
-import { ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { useThemeColors } from '../../../hooks/useThemeColors';
 import { useLocale } from '../../../context/LocaleContext';
 import { parseBookingDate } from '../../../services/bookings';
 import {
@@ -121,9 +121,9 @@ export default function SendAgainDialog({ request, busy, onClose, onConfirm }: P
             onPress={() => onConfirm(openFor, anyMatching ? distance : null)}
             className="flex-1 items-center rounded-xl bg-brand-500 py-3">
             {busy ? (
-              <ActivityIndicator color={ON_BRAND_GREEN} />
+              <ActivityIndicator color="white" />
             ) : (
-              <Text className="font-semibold text-brand-900">{t('groupRequest.sendAgain')}</Text>
+              <Text className="font-semibold text-white">{t('groupRequest.sendAgain')}</Text>
             )}
           </TouchableOpacity>
         </View>

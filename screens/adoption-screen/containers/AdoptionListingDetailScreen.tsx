@@ -64,7 +64,7 @@ export default function AdoptionListingDetailScreen() {
   const { showError, showSuccess } = useToast();
   const { isWebLayout } = useResponsive();
   const gutter = usePageGutter();
-  const { textColor, subtextColor, cardBg, borderColor, linkText, hex } = useThemeColors();
+  const { textColor, subtextColor, cardBg, borderColor, linkText } = useThemeColors();
   const communityAction = useCommunityAction();
   const viewerId = currentUser?.id ?? 0;
   const today = formatDateOnly(new Date());
@@ -261,7 +261,7 @@ export default function AdoptionListingDetailScreen() {
                 accessibilityLabel={t('adoption.share')}
                 onPress={share}
                 className="h-10 w-10 items-center justify-center rounded-full bg-white/20">
-                <Ionicons name="share-outline" size={20} color={hex.onHeader} />
+                <Ionicons name="share-outline" size={20} color="white" />
               </TouchableOpacity>
             ) : null}
             <ContentActionsMenu actions={contentActions} presentation="header" />

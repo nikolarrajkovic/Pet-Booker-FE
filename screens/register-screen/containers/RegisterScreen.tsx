@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useNavigation } from '@react-navigation/native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { useThemeColors } from '../../../hooks/useThemeColors';
 import { useFormChain } from '../../../hooks/useFormChain';
 import { useLocale } from '../../../context/LocaleContext';
 import Button from '../../../components/shared/Button';
@@ -313,7 +313,7 @@ export default function RegisterScreen() {
             textClassName={`text-2xl font-bold ${linkText}`}
           />
           <View className="absolute -bottom-1 -right-1 h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-brand-500">
-            <Ionicons name="camera" size={14} color={ON_BRAND_GREEN} />
+            <Ionicons name="camera" size={14} color="white" />
           </View>
         </TouchableOpacity>
         <View className="ml-4 flex-1">

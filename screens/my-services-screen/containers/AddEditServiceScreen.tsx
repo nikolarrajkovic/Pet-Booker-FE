@@ -14,7 +14,7 @@ import {
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useFormChain } from '../../../hooks/useFormChain';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
@@ -1058,7 +1058,7 @@ export default function AddEditServiceScreen() {
                         borderBottomLeftRadius: 12,
                         borderBottomRightRadius: 12,
                       }}>
-                      <Text style={{ color: ON_BRAND_GREEN, fontSize: 9, fontWeight: '700' }}>
+                      <Text style={{ color: 'white', fontSize: 9, fontWeight: '700' }}>
                         {t('addPet.profileBadge')}
                       </Text>
                     </View>
@@ -1643,7 +1643,7 @@ export default function AddEditServiceScreen() {
                           <Text
                             className={`text-center text-sm ${
                               service.chargeType === opt.value
-                                ? 'font-medium text-brand-900'
+                                ? 'font-medium text-white'
                                 : textColor
                             }`}>
                             {opt.label}
@@ -1968,9 +1968,9 @@ export default function AddEditServiceScreen() {
             className={`mt-4 items-center rounded-2xl bg-brand-500 py-4 ${isEdit ? 'mb-3' : 'mb-6'}`}
             style={{ opacity: isSaving ? 0.7 : 1 }}>
             {isSaving ? (
-              <ActivityIndicator color={ON_BRAND_GREEN} />
+              <ActivityIndicator color="white" />
             ) : (
-              <Text className="text-lg font-bold text-brand-900">
+              <Text className="text-lg font-bold text-white">
                 {isEdit ? t('addEditService.updateService') : t('addEditService.saveService')}
               </Text>
             )}

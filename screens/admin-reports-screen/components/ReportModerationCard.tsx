@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocale } from '../../../context/LocaleContext';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import type { ReportItem } from '../reportToItem';
 import { ReasonChips, ReportPills, ShowReports } from './ReportPieces';
 
@@ -83,9 +83,7 @@ function ReportModerationCardItem({ item, busy, onView, onResolve, onDismiss }: 
               backgroundColor: BRAND_GREEN,
               opacity: busy ? 0.5 : 1,
             }}>
-            <Text style={{ color: ON_BRAND_GREEN, fontWeight: '700' }}>
-              {t('admin.reportResolve')}
-            </Text>
+            <Text style={{ color: 'white', fontWeight: '700' }}>{t('admin.reportResolve')}</Text>
           </TouchableOpacity>
         </View>
       ) : null}

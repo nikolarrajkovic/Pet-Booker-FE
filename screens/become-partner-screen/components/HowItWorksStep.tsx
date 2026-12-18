@@ -22,7 +22,7 @@ export default function HowItWorksStep({
     <View className="mb-4 flex-row">
       <View className="mr-4 items-center">
         <View className="h-10 w-10 items-center justify-center rounded-full bg-brand-500">
-          <Text className="text-base font-bold text-brand-900">{step}</Text>
+          <Text className="text-base font-bold text-white">{step}</Text>
         </View>
         {!isLast && <View className="mt-2 w-0.5 flex-1 bg-brand-200" style={{ height: 40 }} />}
       </View>

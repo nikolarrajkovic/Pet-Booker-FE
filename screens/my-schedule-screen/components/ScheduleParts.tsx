@@ -108,9 +108,7 @@ export function ScheduleHeader({
               accessibilityRole="button"
               onPress={onToday}
               className="mt-1 rounded-full bg-brand-500 px-3 py-0.5">
-              <Text className="text-xs font-semibold text-brand-900">
-                {t('schedule.goToToday')}
-              </Text>
+              <Text className="text-xs font-semibold text-white">{t('schedule.goToToday')}</Text>
             </TouchableOpacity>
           )}
         </View>

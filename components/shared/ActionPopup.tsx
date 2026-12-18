@@ -21,8 +21,7 @@ const actionButtonColor: Record<ActionPopupMode, string> = {
 };
 
 const actionTextColor: Record<ActionPopupMode, string> = {
-  // Dark green on the brand green: white was 2.2:1 (review 2026-12-16, T22).
-  confirmation: 'text-brand-900',
+  confirmation: 'text-white',
   warning: 'text-white',
   error: 'text-white',
 };

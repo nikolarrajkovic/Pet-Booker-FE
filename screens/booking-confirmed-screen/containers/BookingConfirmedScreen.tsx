@@ -50,9 +50,7 @@ export default function BookingConfirmedScreen() {
             accessibilityRole="button"
             onPress={() => resetToTab('Home')}
             className="mb-3 items-center rounded-2xl bg-brand-500 py-4">
-            <Text className="text-lg font-bold text-brand-900">
-              {t('bookingConfirmed.backToHome')}
-            </Text>
+            <Text className="text-lg font-bold text-white">{t('bookingConfirmed.backToHome')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             accessibilityRole="button"

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { BRAND_GREEN, ON_BRAND_GREEN, themeColors } from '../../hooks/useThemeColors';
+import { BRAND_GREEN, themeColors } from '../../hooks/useThemeColors';
 import { useLocale } from '../../context/LocaleContext';
 import { DAY_SHORT_KEYS, MONTH_KEYS, MONTH_SHORT_KEYS } from '../../i18n';
 
@@ -211,14 +211,14 @@ export default function DatePicker({
           gap: 3,
         }}>
         <Text
-          style={{ color: active ? ON_BRAND_GREEN : textColor, fontWeight: '700', fontSize: 15 }}
+          style={{ color: active ? '#ffffff' : textColor, fontWeight: '700', fontSize: 15 }}
           numberOfLines={1}>
           {label}
         </Text>
         <Ionicons
           name={active ? 'chevron-up' : 'chevron-down'}
           size={13}
-          color={active ? ON_BRAND_GREEN : subtextColor}
+          color={active ? '#ffffff' : subtextColor}
         />
       </TouchableOpacity>
     );
@@ -297,7 +297,7 @@ export default function DatePicker({
                   style={{
                     fontSize: 14,
                     fontWeight: isActive ? '700' : '400',
-                    color: isActive ? ON_BRAND_GREEN : textColor,
+                    color: isActive ? '#ffffff' : textColor,
                   }}>
                   {year}
                 </Text>
@@ -334,7 +334,7 @@ export default function DatePicker({
                   style={{
                     fontSize: 14,
                     fontWeight: isActive ? '700' : '400',
-                    color: isActive ? ON_BRAND_GREEN : textColor,
+                    color: isActive ? '#ffffff' : textColor,
                   }}>
                   {label}
                 </Text>
@@ -384,7 +384,7 @@ export default function DatePicker({
                       style={{
                         fontSize: 14,
                         fontWeight: selected_ ? '700' : '400',
-                        color: selected_ ? ON_BRAND_GREEN : today_ ? BRAND_GREEN : textColor,
+                        color: selected_ ? '#ffffff' : today_ ? BRAND_GREEN : textColor,
                       }}>
                       {day}
                     </Text>
@@ -427,7 +427,7 @@ export default function DatePicker({
             backgroundColor: BRAND_GREEN,
             opacity: selected ? 1 : 0.5,
           }}>
-          <Text style={{ color: ON_BRAND_GREEN, fontWeight: '600', fontSize: 14 }}>
+          <Text style={{ color: '#ffffff', fontWeight: '600', fontSize: 14 }}>
             {t('shared.done')}
           </Text>
         </TouchableOpacity>
