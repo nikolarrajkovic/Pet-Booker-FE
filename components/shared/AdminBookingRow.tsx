@@ -23,7 +23,7 @@ export const BOOKING_STATE_COLORS: Record<number, string> = {
  * number and day, who booked what with whom, how much, and where it stands. `hide` leaves out the
  * side the page is already about.
  */
-export default function AdminBookingRow({
+function AdminBookingRow({
   booking,
   link,
   hide,
@@ -87,3 +87,7 @@ export default function AdminBookingRow({
     </TouchableOpacity>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export default React.memo(AdminBookingRow);

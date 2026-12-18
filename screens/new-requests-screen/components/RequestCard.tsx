@@ -75,7 +75,7 @@ const petTypeEmoji: Record<string, string> = {
   other: '🐾',
 };
 
-export default function RequestCard({
+function RequestCard({
   request,
   isDarkMode,
   cardBg,
@@ -386,3 +386,7 @@ export default function RequestCard({
     </View>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export default React.memo(RequestCard);

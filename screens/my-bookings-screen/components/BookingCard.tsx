@@ -71,7 +71,7 @@ const STATUS_TO_STATE: Record<string, number> = {
   expired: 5,
 };
 
-export default function BookingCard({
+function BookingCard({
   booking,
   isDarkMode,
   cardBg,
@@ -173,3 +173,7 @@ export default function BookingCard({
     </View>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export default React.memo(BookingCard);

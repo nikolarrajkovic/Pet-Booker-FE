@@ -91,7 +91,7 @@ const STATUS_CONFIG: Record<
   },
 };
 
-export function PartnerApplicationCard({
+function PartnerApplicationCardItem({
   application,
   isDarkMode,
   cardBg,
@@ -388,3 +388,7 @@ function DocStatus({
     </View>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export const PartnerApplicationCard = React.memo(PartnerApplicationCardItem);

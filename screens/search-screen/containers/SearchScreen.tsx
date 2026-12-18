@@ -35,7 +35,6 @@ import {
 } from '../../../services/services';
 import type { PagedResult } from '../../../services/http';
 import { usePagedList } from '../../../hooks/usePagedList';
-import { forwardGeocode, GeoPoint } from '../../../services/geocoding';
 import { parseDateOnly } from '../../../services/date-only';
 import { getRecentlyBooked, getNearMe } from '../../../services/home';
 import { resolveImageUrl, providerTypeValue } from '../../../services/service-providers';
@@ -141,9 +140,8 @@ function toSearchItem(svc: ServiceDto, language = 'en'): ServiceSearchItem | nul
     price: serviceFromPrice(svc),
     image: resolveImageUrl(photoSrc),
     // Map pin position: the server's resolved point (the service's own address, else its
-    // provider's business address, else the provider's account address). null = no pin yet: an
-    // address without coords is forward-geocoded lazily when the map view opens (see the geocode
-    // effect below).
+    // provider's business address, else the provider's account address). The server geocodes
+    // every address as it is saved, and those that predate that at start-up; null = no pin.
     latitude:
       svc.mapLocation?.latitude ??
       (svc.effectiveAddress ?? svc.address)?.location?.latitude ??
@@ -494,43 +492,6 @@ export default function SearchScreen() {
     [serviceDtos, tEnum, language]
   );
 
-  // Lazily resolve pin coordinates when the map view opens: services whose
-  // address has no geo coords yet are forward-geocoded from the address text,
-  // one at a time (Nominatim's fair-use rate on web). Keyed by service id;
-  // null = lookup failed (don't retry). Fail-soft — a service that can't be
-  // geocoded simply gets no pin.
-  const [geocoded, setGeocoded] = useState<Record<number, GeoPoint | null>>({});
-  useEffect(() => {
-    if (viewMode !== 'map') return;
-    const pending = allServices
-      .filter(
-        (s) =>
-          s.latitude == null &&
-          (s.dto.effectiveAddress ?? s.dto.address) &&
-          geocoded[s.id] === undefined
-      )
-      .slice(0, 25);
-    if (!pending.length) return;
-    let cancelled = false;
-    (async () => {
-      for (const item of pending) {
-        const a = (item.dto.effectiveAddress ?? item.dto.address)!;
-        const query = [a.line1, a.postalCode, a.city, a.country].filter(Boolean).join(', ');
-        let point: GeoPoint | null = null;
-        try {
-          point = await forwardGeocode(query);
-        } catch {
-          point = null;
-        }
-        if (cancelled) return;
-        setGeocoded((prev) => ({ ...prev, [item.id]: point }));
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [viewMode, allServices, geocoded]);
-
   /**
    * The rows to render.
    *
@@ -582,13 +543,12 @@ export default function SearchScreen() {
     });
   }, [allServices, clientFiltered, filters, query]);
 
-  // Map items with the lazily-geocoded coordinates merged in (list view never
-  // needs coords, so the merge is map-only).
-  const mapServices = services.map((s) => {
-    if (s.latitude != null) return s;
-    const g = geocoded[s.id];
-    return g ? { ...s, latitude: g.latitude, longitude: g.longitude } : s;
-  });
+  // The map draws the same rows as the list, pinned at the server's point (`mapLocation`). It
+  // used to geocode the rows without one in the browser, one Nominatim call at a time, and every
+  // result restarted the loop, so each address was looked up twice and the rows were copied on
+  // every render, which rebuilt the map (review 2026-12-16, T21). The server had already tried
+  // each address with the same geocoder.
+  const mapServices = services;
 
   const appliedCount = activeFilterCount(filters, maxPrice);
   const clearFilters = () => {

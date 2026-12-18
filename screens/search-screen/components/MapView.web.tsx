@@ -363,13 +363,29 @@ export default function MapViewComponent({
     };
   };
 
+  // What the pins' click handlers read when they fire, so a later render's values (the day, the
+  // theme, the language) are used without rebuilding the pins.
+  const latest = useRef({ navigation, date, isDarkMode, t, selectMode });
+  latest.current = { navigation, date, isDarkMode, t, selectMode };
+
+  // The map is created once, and only made again for a new theme or language (its tiles and
+  // labels). It used to be torn down and rebuilt on every change of the results, so each page of
+  // results paging in reloaded the tiles and threw away the reader's pan and zoom (review
+  // 2026-12-16, T21).
+  const latestLocation = useRef(location);
+  latestLocation.current = location;
+  const mapRef = useRef<WebMap | null>(null);
+  const userDotRef = useRef<WebMapMarker | null>(null);
+  const fittedRef = useRef(false);
+  const [mapVersion, setMapVersion] = useState(0);
+  const mapReady = !location.loading;
   useEffect(() => {
-    if (location.loading || !containerRef.current) return;
+    if (!mapReady || !containerRef.current) return;
     let cancelled = false;
-    let map: WebMap | null = null;
-    const userPos = { lat: location.latitude, lng: location.longitude };
+    let created: WebMap | null = null;
+    const here = latestLocation.current;
     createWebMap(containerRef.current, {
-      center: userPos,
+      center: { lat: here.latitude, lng: here.longitude },
       zoom: 13,
       language,
       isDarkMode,
@@ -380,75 +396,15 @@ export default function MapViewComponent({
           m.destroy();
           return;
         }
-        map = m;
-
-        // User location dot
-        m.addMarker({
-          position: userPos,
-          title: t('shared.youAreHere'),
+        created = m;
+        mapRef.current = m;
+        fittedRef.current = false;
+        userDotRef.current = m.addMarker({
+          position: { lat: here.latitude, lng: here.longitude },
+          title: latest.current.t('shared.youAreHere'),
           visual: { kind: 'svg', svg: USER_DOT_SVG, width: 22, height: 22 },
         });
-
-        // Service markers — one per spot: a price pill and a styled card, or for several services
-        // at the same spot a count pill and a list of them.
-        markersRef.current = new Map();
-        const groups = groupByLocation(services);
-        const open = (s: ServiceSearchItem) =>
-          (navigation as any).navigate('ServiceDetail', serviceDetailParams(s.dto, date));
-        // The page a pin's card opens, so the card is a link a new tab can open.
-        const hrefOf = (s: ServiceSearchItem) =>
-          screenHref('ServiceDetail', serviceDetailParams(s.dto, date));
-        const isPicked = (id: number) => pickedRef.current.has(id);
-        groups.forEach((group) => {
-          const only = group.items.length === 1 ? group.items[0] : null;
-          const marker: WebMapMarker = m.addMarker({
-            position: { lat: group.latitude, lng: group.longitude },
-            visual: pinFor(group, isPicked),
-            title: group.items.map((i) => i.name).join(', '),
-            onClick: () => {
-              if (only) {
-                openGroupRefresh.current = null;
-                if (toggleRef.current) toggleRef.current(only);
-                else
-                  m.openPopup(
-                    marker,
-                    buildInfoCard(only, isDarkMode, () => open(only), hrefOf(only))
-                  );
-                return;
-              }
-              const card = buildGroupCard(
-                group,
-                t('search.servicesHere', { count: group.items.length }),
-                isDarkMode,
-                selectMode,
-                isPicked,
-                (item) => (toggleRef.current ? toggleRef.current(item) : open(item)),
-                toggleRef.current ? undefined : hrefOf
-              );
-              openGroupRefresh.current = card.refresh;
-              m.openPopup(marker, card.element);
-            },
-          });
-          markersRef.current.set(group.key, { marker, group });
-        });
-
-        // Bring the pins into view. Centred on the reader alone at a fixed zoom, results a few
-        // kilometres away sat just past the edge and the map read as empty. Fit the reader and
-        // the pins around them — or, with nothing that close, the nearest few.
-        if (groups.length > 0) {
-          const here = { latitude: userPos.lat, longitude: userPos.lng };
-          const byDistance = groups
-            .map((g) => ({
-              g,
-              km: haversineKm(here, { latitude: g.latitude, longitude: g.longitude }),
-            }))
-            .sort((a, b) => a.km - b.km);
-          const nearby = byDistance.filter((d) => d.km <= NEARBY_KM);
-          const shown = (nearby.length > 0 ? nearby : byDistance.slice(0, NEAREST_FALLBACK)).map(
-            (d) => ({ lat: d.g.latitude, lng: d.g.longitude })
-          );
-          m.fitBounds([userPos, ...shown], 60);
-        }
+        setMapVersion((v) => v + 1);
       })
       .catch(() => {
         if (!cancelled) setMapError(true);
@@ -457,10 +413,114 @@ export default function MapViewComponent({
       cancelled = true;
       markersRef.current = new Map();
       openGroupRefresh.current = null;
-      map?.destroy();
+      mapRef.current = null;
+      userDotRef.current = null;
+      created?.destroy();
     };
+  }, [mapReady, isDarkMode, language]);
+
+  // The reader's spot moves the dot; it doesn't make the map again.
+  useEffect(() => {
+    userDotRef.current?.setPosition({ lat: location.latitude, lng: location.longitude });
+  }, [location.latitude, location.longitude]);
+
+  // The pins, kept in step with the results by spot: a new spot gets a pin, a spot still in the
+  // results keeps its pin with its label and list brought up to date, and a spot gone is removed.
+  useEffect(() => {
+    const m = mapRef.current;
+    if (!m) return;
+    const groups = groupByLocation(services);
+    const isPicked = (id: number) => pickedRef.current.has(id);
+    const seen = new Set<string>();
+    for (const group of groups) {
+      seen.add(group.key);
+      const existing = markersRef.current.get(group.key);
+      const title = group.items.map((i) => i.name).join(', ');
+      if (existing) {
+        existing.group = group;
+        existing.marker.setVisual(pinFor(group, isPicked));
+        existing.marker.setTitle(title);
+        continue;
+      }
+      const entry: { marker: WebMapMarker; group: PinGroup } = {
+        group,
+        marker: m.addMarker({
+          position: { lat: group.latitude, lng: group.longitude },
+          visual: pinFor(group, isPicked),
+          title,
+          onClick: () => openPin(m, entry),
+        }),
+      };
+      markersRef.current.set(group.key, entry);
+    }
+    markersRef.current.forEach((entry, key) => {
+      if (seen.has(key)) return;
+      entry.marker.remove();
+      markersRef.current.delete(key);
+    });
+
+    // Bring the pins into view, once per map: centred on the reader alone at a fixed zoom,
+    // results a few kilometres away sat just past the edge and the map read as empty. Fit the
+    // reader and the pins around them, or with nothing that close the nearest few. Later pages
+    // of results don't move the view the reader has chosen.
+    if (!fittedRef.current && groups.length > 0) {
+      fittedRef.current = true;
+      const here = { latitude: location.latitude, longitude: location.longitude };
+      const byDistance = groups
+        .map((g) => ({
+          g,
+          km: haversineKm(here, { latitude: g.latitude, longitude: g.longitude }),
+        }))
+        .sort((a, b) => a.km - b.km);
+      const nearby = byDistance.filter((d) => d.km <= NEARBY_KM);
+      const shown = (nearby.length > 0 ? nearby : byDistance.slice(0, NEAREST_FALLBACK)).map(
+        (d) => ({ lat: d.g.latitude, lng: d.g.longitude })
+      );
+      m.fitBounds([{ lat: location.latitude, lng: location.longitude }, ...shown], 60);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [services, location.loading, location.latitude, location.longitude, isDarkMode, selectMode]);
+  }, [mapVersion, services, selectMode]);
+
+  // A pin's click: one service opens its card (or toggles it in selection mode), several open
+  // their list. Reads the pin's current group and the latest render's values.
+  const openPin = (m: WebMap, entry: { marker: WebMapMarker; group: PinGroup }) => {
+    const {
+      navigation: nav,
+      date: day,
+      isDarkMode: dark,
+      t: tr,
+      selectMode: picking,
+    } = latest.current;
+    const group = entry.group;
+    const open = (s: ServiceSearchItem) =>
+      (nav as any).navigate('ServiceDetail', serviceDetailParams(s.dto, day));
+    // The page a pin's card opens, so the card is a link a new tab can open.
+    const hrefOf = (s: ServiceSearchItem) =>
+      screenHref('ServiceDetail', serviceDetailParams(s.dto, day));
+    const isPicked = (id: number) => pickedRef.current.has(id);
+    const only = group.items.length === 1 ? group.items[0] : null;
+    if (only) {
+      openGroupRefresh.current = null;
+      if (toggleRef.current) toggleRef.current(only);
+      else
+        m.openPopup(
+          entry.marker,
+          buildInfoCard(only, dark, () => open(only), hrefOf(only))
+        );
+      return;
+    }
+    const card = buildGroupCard(
+      group,
+      tr('search.servicesHere', { count: group.items.length }),
+      dark,
+      picking,
+      isPicked,
+      (item) => (toggleRef.current ? toggleRef.current(item) : open(item)),
+      toggleRef.current ? undefined : hrefOf
+    );
+    openGroupRefresh.current = card.refresh;
+    m.openPopup(entry.marker, card.element);
+  };
 
   // Selection mode: restyle the pins (and an open group list) in place as the selection changes.
   useEffect(() => {

@@ -41,7 +41,7 @@ type ServiceCardProps = {
   href?: string;
 };
 
-export default function ServiceCard({
+function ServiceCard({
   image,
   name,
   service,
@@ -163,3 +163,7 @@ export default function ServiceCard({
     </TouchableOpacity>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export default React.memo(ServiceCard);

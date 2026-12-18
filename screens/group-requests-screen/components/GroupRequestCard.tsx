@@ -27,13 +27,7 @@ type Props = {
  * what they need to decide — plus whether they were named personally or matched an open request.
  * The street address is not on it until they have accepted (the server withholds it).
  */
-export default function GroupRequestCard({
-  request: r,
-  busy,
-  onAccept,
-  onDecline,
-  bookingLink,
-}: Props) {
+function GroupRequestCard({ request: r, busy, onAccept, onDecline, bookingLink }: Props) {
   const { isDarkMode, cardBg, textColor, subtextColor, borderColor } = useThemeColors();
   const { t, tEnum } = useLocale();
   // The provider sees only their own recipient row; `isInvited` on it means the owner named them.
@@ -166,3 +160,7 @@ export default function GroupRequestCard({
     </View>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export default React.memo(GroupRequestCard);

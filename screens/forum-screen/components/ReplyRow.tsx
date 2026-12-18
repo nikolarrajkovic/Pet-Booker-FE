@@ -19,7 +19,7 @@ type Props = {
  * One reply: who and when (and "edited"), the plain-text body, and the actions menu. A hidden reply
  * reaches only its author and admins, in a grey box with why it is hidden.
  */
-export default function ReplyRow({ reply, actions }: Props) {
+function ReplyRow({ reply, actions }: Props) {
   const { t } = useLocale();
   const { textColor, subtextColor, borderColor, hex } = useThemeColors();
   const notice = hiddenNotice(t, reply);
@@ -50,3 +50,7 @@ export default function ReplyRow({ reply, actions }: Props) {
     </View>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export default React.memo(ReplyRow);

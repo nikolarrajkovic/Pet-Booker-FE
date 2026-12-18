@@ -15,7 +15,7 @@ type Props = {
 };
 
 /** A report case on the phone queue. */
-export function ReportModerationCard({ item, busy, onView, onResolve, onDismiss }: Props) {
+function ReportModerationCardItem({ item, busy, onView, onResolve, onDismiss }: Props) {
   const { t } = useLocale();
   const { hex } = useThemeColors();
   return (
@@ -101,3 +101,7 @@ export function ReportModerationCard({ item, busy, onView, onResolve, onDismiss 
     </View>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export const ReportModerationCard = React.memo(ReportModerationCardItem);

@@ -55,7 +55,7 @@ type Props = {
  * No status chip: the list is already one status per tab, and on the phone card the chip was
  * what squeezed the applicant's name down to an ellipsis once it sat in a column.
  */
-export function PartnerApplicationRow({ application, onOpen, onApprove, onReject, busy }: Props) {
+function PartnerApplicationRowItem({ application, onOpen, onApprove, onReject, busy }: Props) {
   const { isDesktop } = useResponsive();
   const { isDarkMode, textColor, subtextColor } = useThemeColors();
   const { t, tEnum } = useLocale();
@@ -219,3 +219,7 @@ function DocMark({ ok, label }: { ok: boolean; label: string }) {
     </View>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export const PartnerApplicationRow = React.memo(PartnerApplicationRowItem);

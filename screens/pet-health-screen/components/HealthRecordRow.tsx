@@ -27,7 +27,7 @@ function subLine(record: PetHealthRecordDto, subject: string): string {
 }
 
 /** A record on a pet's timeline: a link to the record, with its due state when it has one. */
-export default function HealthRecordRow({ record, href, onPress }: Props) {
+function HealthRecordRow({ record, href, onPress }: Props) {
   const { t, tEnum } = useLocale();
   const { hex, isDarkMode } = useThemeColors();
   const subject = recordSubject(tEnum, record);
@@ -102,3 +102,7 @@ export default function HealthRecordRow({ record, href, onPress }: Props) {
     </Pressable>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export default React.memo(HealthRecordRow);

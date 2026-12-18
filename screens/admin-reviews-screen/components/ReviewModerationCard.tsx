@@ -39,7 +39,7 @@ const STATUS_STYLE: Record<ReviewStatus, { labelKey: string; color: string; bg: 
   rejected: { labelKey: 'admin.statusDeclined', color: '#B91C1C', bg: '#FEE2E2' },
 };
 
-export function ReviewModerationCard({
+function ReviewModerationCardItem({
   review,
   isDarkMode,
   cardBg,
@@ -229,3 +229,7 @@ export function ReviewModerationCard({
     </View>
   );
 }
+
+// A row of a paged list: drawn again only when its own props change, not whenever the list's
+// screen does (review 2026-12-16, T21).
+export const ReviewModerationCard = React.memo(ReviewModerationCardItem);
