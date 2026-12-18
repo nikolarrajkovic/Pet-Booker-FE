@@ -41,6 +41,7 @@ import { showAlert } from '../../../services/alert';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import StepProgress from '../../../components/shared/StepProgress';
 import { useResponsive } from '../../../hooks/useResponsive';
+import { useFormBaseline, useUnsavedChangesGuard } from '../../../hooks/useUnsavedChangesGuard';
 
 /** Each checked field's label on the form, for naming what is missing. */
 const FIELD_LABELS: Record<ApplicationField, TranslationKey> = {
@@ -301,6 +302,20 @@ export default function PartnerApplicationScreen() {
 
   const totalSteps = 3;
 
+  // Back goes to the step before, and leaving asks while anything is filled in: Back used to
+  // leave from any step and drop the whole application (review 2026-12-16, T23).
+  const previousStep = step > 1 ? () => setStep(step - 1) : null;
+  const { dirty } = useFormBaseline({
+    formData,
+    profilePhoto,
+    governmentIdFront,
+    governmentIdBack,
+    certificates,
+    petPhotos,
+    acceptedTerms,
+  });
+  const { release } = useUnsavedChangesGuard(dirty, { previousStep });
+
   const themeProps = {
     isDarkMode,
     textColor,
@@ -401,6 +416,8 @@ export default function PartnerApplicationScreen() {
         certificateFiles,
         userId: currentUser?.id ?? 0,
       });
+      // Application Submitted resets the stack, which removes this form: it is sent now.
+      release();
       (navigation as any).navigate('ApplicationSubmitted');
     } catch (error) {
       // The name customers would see is another partner's: back to step 1, where Business name is.
@@ -443,6 +460,7 @@ export default function PartnerApplicationScreen() {
       narrow
       headerVariant="standard"
       showBackButton
+      onBackPress={previousStep ?? undefined}
       headerTitle={t('partnerApplication.title')}
       contentBg={bgColor}
       headerChildren={<StepProgress step={step} total={totalSteps} />}>

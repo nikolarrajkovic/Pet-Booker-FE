@@ -42,6 +42,7 @@ import { formatMoney } from '../../../services/currency';
 import { showAlert } from '../../../services/alert';
 import { ensurePaymentMethodId } from '../../../services/payment-methods';
 import { usePageGutter } from '../../../hooks/usePageGutter';
+import { useAppNavigation } from '../../../hooks/useAppNavigation';
 
 type ReviewBookingRouteParams = {
   /** Every service in this checkout (the booking cart plus the form's own). */
@@ -133,6 +134,7 @@ function priceSection(
 export default function ReviewBookingScreen() {
   const gutter = usePageGutter();
   const navigation = useNavigation();
+  const { resetToScreen } = useAppNavigation();
   const route = useRoute<RouteProp<{ params: ReviewBookingRouteParams }, 'params'>>();
   const params = route.params;
   // A checkout of one service or several (feedback 2026-10-21): the sections the form sends, or
@@ -250,7 +252,9 @@ export default function ReviewBookingScreen() {
 
       // Booked: what was waiting in the cart is done with.
       cart.clear();
-      (navigation as any).navigate('BookingConfirmed', {
+      // The confirmation replaces the checkout: pushed on top, Back from it returned to the form
+      // and this review, ready to book the same thing again (review 2026-12-16, T23).
+      resetToScreen('BookingConfirmed', {
         serviceName:
           sections.length === 1
             ? (sections[0].service.name ?? t('reviewBooking.yourService'))

@@ -70,10 +70,16 @@ const appointment = (
 });
 
 const mockNavigate = jest.fn();
+const mockReset = jest.fn();
 let mockParams: unknown = {};
 jest.mock('@react-navigation/native', () => ({
   ...jest.requireActual('@react-navigation/native'),
-  useNavigation: () => ({ navigate: mockNavigate, canGoBack: () => true, goBack: jest.fn() }),
+  useNavigation: () => ({
+    navigate: mockNavigate,
+    reset: mockReset,
+    canGoBack: () => true,
+    goBack: jest.fn(),
+  }),
   useRoute: () => ({ name: 'ReviewBooking', key: 'k', params: mockParams }),
 }));
 
@@ -146,7 +152,16 @@ describe('Review with several services', () => {
       [8, 5],
     ]);
     expect(sent[0].note).toBe('Pulls on the lead.');
-    expect(mockNavigate).toHaveBeenCalledWith('BookingConfirmed', { serviceName: '2 services' });
+    // T23: "Request sent!" replaces the checkout, so Back from it can't return to a live checkout
+    // and book again; it was pushed on top of the form and the review.
+    expect(mockNavigate).not.toHaveBeenCalledWith('BookingConfirmed', expect.anything());
+    expect(mockReset).toHaveBeenCalledWith({
+      index: 1,
+      routes: [
+        { name: 'MainTabs', state: { routes: [{ name: 'Home' }] } },
+        { name: 'BookingConfirmed', params: { serviceName: '2 services' } },
+      ],
+    });
   });
 
   // Backend review 2026-12-16, T16: the shown total was the form's quote, possibly minutes old.

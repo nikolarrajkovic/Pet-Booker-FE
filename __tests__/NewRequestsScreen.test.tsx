@@ -48,9 +48,25 @@ jest.mock('../context/AuthContext', () => {
 });
 
 const mockShowError = jest.fn();
+const mockShowSuccess = jest.fn();
 jest.mock('../context/ToastContext', () => ({
-  useToast: () => ({ showError: mockShowError, showSuccess: jest.fn(), showInfo: jest.fn() }),
+  useToast: () => ({ showError: mockShowError, showSuccess: mockShowSuccess, showInfo: jest.fn() }),
 }));
+
+const mockShowAlert = jest.fn();
+jest.mock('../services/alert', () => ({
+  showAlert: (...args: unknown[]) => mockShowAlert(...args),
+}));
+
+/** Answers the last dialog with its confirming (non-cancel) button. */
+const confirmDialog = () =>
+  act(async () => {
+    const buttons = mockShowAlert.mock.calls.at(-1)![2] as {
+      style?: string;
+      onPress?: () => unknown;
+    }[];
+    await buttons.find((b) => b.style !== 'cancel')!.onPress?.();
+  });
 
 // The locale value must be STABLE across renders. The screen memoizes its loader on `t`, so a
 // fresh function each render invalidates it, re-runs the focus effect, sets state, and loops —
@@ -158,6 +174,7 @@ describe('NewRequestsScreen — accepting a request', () => {
     expect(mockGetBookings).toHaveBeenCalledTimes(1);
 
     fireEvent.press(screen.getAllByText('requests.accept')[0]);
+    await confirmDialog();
     await waitFor(() => expect(mockConfirmBooking).toHaveBeenCalledWith(101));
     await flush();
 
@@ -173,6 +190,31 @@ describe('NewRequestsScreen — accepting a request', () => {
     expect(screen.getByText('Milo')).toBeTruthy();
   });
 
+  // T23: one tap used to accept, with nothing said afterwards.
+  it('asks before accepting, and says so once it is accepted', async () => {
+    mockConfirmBooking.mockResolvedValue({
+      ...pendingBooking(101, 'Rex'),
+      state: BookingState.Accepted,
+      currentStatus: BookingStatusType.ServiceConfirmedByProvider,
+    });
+
+    render(withProviders(<NewRequestsScreen />));
+    await screen.findByText('Rex');
+
+    fireEvent.press(screen.getAllByText('requests.accept')[0]);
+    expect(mockShowAlert).toHaveBeenCalledWith(
+      'requests.acceptTitle',
+      'requests.acceptMessage:{"pet":"Rex"}',
+      expect.any(Array)
+    );
+    await flush();
+    expect(mockConfirmBooking).not.toHaveBeenCalled();
+
+    await confirmDialog();
+    await waitFor(() => expect(mockConfirmBooking).toHaveBeenCalledWith(101));
+    expect(mockShowSuccess).toHaveBeenCalledWith('requests.accepted');
+  });
+
   it('keeps the card and surfaces the error when the transition fails', async () => {
     mockConfirmBooking.mockRejectedValue(new Error('Only pending bookings can be decided on.'));
 
@@ -180,6 +222,7 @@ describe('NewRequestsScreen — accepting a request', () => {
     await screen.findByText('Rex');
 
     fireEvent.press(screen.getAllByText('requests.accept')[0]);
+    await confirmDialog();
 
     await waitFor(() =>
       expect(mockShowError).toHaveBeenCalledWith('Only pending bookings can be decided on.')
