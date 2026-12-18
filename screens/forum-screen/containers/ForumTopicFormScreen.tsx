@@ -13,7 +13,7 @@ import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useCommunityGuidelinesGate } from '../../../hooks/useCommunityGuidelinesGate';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { useResource } from '../../../hooks/useResource';
-import { ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { useThemeColors } from '../../../hooks/useThemeColors';
 import { linkTo } from '../../../navigation/links';
 import { ApiError, getErrorMessage } from '../../../services/http';
 import {
@@ -274,9 +274,9 @@ function TopicForm({ original, startCategory, onSaved }: FormProps) {
           style={{ opacity: submitting || unchanged ? 0.6 : 1 }}
           className="mt-2 items-center rounded-2xl bg-brand-500 py-4">
           {submitting ? (
-            <ActivityIndicator color={ON_BRAND_GREEN} />
+            <ActivityIndicator color="white" />
           ) : (
-            <Text className="text-lg font-bold text-brand-900">
+            <Text className="text-lg font-bold text-white">
               {original ? t('forum.saveChanges') : t('forum.post')}
             </Text>
           )}

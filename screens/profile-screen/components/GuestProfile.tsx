@@ -16,16 +16,8 @@ import ScreenLayout from '../../../components/shared/ScreenLayout';
 export default function GuestProfile() {
   const navigation = useNavigation<any>();
   const gutter = usePageGutter();
-  const {
-    isDarkMode,
-    cardBg,
-    bgColor,
-    textColor,
-    subtextColor,
-    borderColor,
-    linkText,
-    onHeaderText,
-  } = useThemeColors();
+  const { isDarkMode, cardBg, bgColor, textColor, subtextColor, borderColor, linkText } =
+    useThemeColors();
   const { t } = useLocale();
   const { isWebLayout } = useResponsive();
   const tabBarSpacing = useTabBarSpacing();
@@ -53,7 +45,7 @@ export default function GuestProfile() {
       headerTitle={isWebLayout ? t('profile.title') : undefined}
       headerChildren={
         isWebLayout ? undefined : (
-          <Text className={`mb-6 text-2xl font-bold ${onHeaderText}`}>{t('profile.title')}</Text>
+          <Text className="mb-6 text-2xl font-bold text-white">{t('profile.title')}</Text>
         )
       }>
       <ScrollView
@@ -76,7 +68,7 @@ export default function GuestProfile() {
               accessibilityRole="button"
               onPress={() => navigation.navigate('Login')}
               className="mt-5 w-full items-center rounded-2xl bg-brand-500 py-4">
-              <Text className="text-base font-bold text-brand-900">{t('login.signIn')}</Text>
+              <Text className="text-base font-bold text-white">{t('login.signIn')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
               accessibilityRole="button"

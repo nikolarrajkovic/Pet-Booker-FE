@@ -10,7 +10,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import ResponsiveModal from '../../../components/shared/ResponsiveModal';
 import { useLocale } from '../../../context/LocaleContext';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import type { TranslationKey } from '../../../i18n';
 import { ContentReportResolution } from '../../../services/content-reports';
 import type { ReportItem, ReportTargetKind } from '../reportToItem';
@@ -250,11 +250,9 @@ export default function ResolveReportDialog({
               opacity: submitting ? 0.6 : 1,
             }}>
             {submitting ? (
-              <ActivityIndicator color={needsReason ? 'white' : ON_BRAND_GREEN} />
+              <ActivityIndicator color="white" />
             ) : (
-              <Text style={{ color: needsReason ? 'white' : ON_BRAND_GREEN, fontWeight: '600' }}>
-                {labelOf(resolution)}
-              </Text>
+              <Text style={{ color: 'white', fontWeight: '600' }}>{labelOf(resolution)}</Text>
             )}
           </TouchableOpacity>
         </View>

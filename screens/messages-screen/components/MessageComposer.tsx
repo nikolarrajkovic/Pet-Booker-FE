@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import { BRAND_GREEN, ON_BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
 import { useLocale } from '../../../context/LocaleContext';
 import { showAlert } from '../../../services/alert';
 
@@ -194,9 +194,9 @@ export default function MessageComposer({
             canSend ? 'bg-brand-500' : isDarkMode ? 'bg-[#243447]' : 'bg-gray-200'
           }`}>
           {sending ? (
-            <ActivityIndicator size="small" color={canSend ? ON_BRAND_GREEN : BRAND_GREEN} />
+            <ActivityIndicator size="small" color={canSend ? 'white' : BRAND_GREEN} />
           ) : (
-            <Ionicons name="send" size={18} color={canSend ? ON_BRAND_GREEN : placeholderColor} />
+            <Ionicons name="send" size={18} color={canSend ? 'white' : placeholderColor} />
           )}
         </TouchableOpacity>
       </View>

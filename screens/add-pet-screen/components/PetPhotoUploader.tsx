@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocale } from '../../../context/LocaleContext';
 
-import { BRAND_GREEN, ON_BRAND_GREEN } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN } from '../../../hooks/useThemeColors';
 interface PetPhotoUploaderProps {
   photos: string[];
   isDarkMode: boolean;
@@ -63,7 +63,7 @@ export default function PetPhotoUploader({
                   borderBottomLeftRadius: 12,
                   borderBottomRightRadius: 12,
                 }}>
-                <Text style={{ color: ON_BRAND_GREEN, fontSize: 9, fontWeight: '700' }}>
+                <Text style={{ color: 'white', fontSize: 9, fontWeight: '700' }}>
                   {t('addPet.profileBadge')}
                 </Text>
               </View>

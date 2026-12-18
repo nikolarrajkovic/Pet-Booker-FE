@@ -4,7 +4,7 @@ import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { linkTo } from '../../../navigation/links';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTabBarSpacing } from '../../../hooks/useSafeAreaSpacing';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import { useLocale } from '../../../context/LocaleContext';
@@ -609,7 +609,7 @@ export default function PartnerHubScreen() {
               <View style={{ flex: 1 }}>
                 <Text
                   style={{
-                    color: hex.onHeader,
+                    color: 'white',
                     fontSize: 26,
                     fontWeight: '700',
                     letterSpacing: -0.5,
@@ -618,7 +618,7 @@ export default function PartnerHubScreen() {
                 </Text>
                 <Text
                   style={{
-                    color: hex.onHeader,
+                    color: 'rgba(255,255,255,0.85)',
                     fontSize: 14,
                     marginTop: 2,
                   }}>
@@ -640,7 +640,7 @@ export default function PartnerHubScreen() {
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}>
-                <Ionicons name="settings-outline" size={20} color={hex.onHeader} />
+                <Ionicons name="settings-outline" size={20} color="white" />
               </TouchableOpacity>
             </View>
           )}
@@ -674,14 +674,14 @@ export default function PartnerHubScreen() {
                   <Ionicons
                     name={stat.icon}
                     size={18}
-                    color={isWebLayout ? BRAND_GREEN : hex.onHeader}
+                    color={isWebLayout ? BRAND_GREEN : 'white'}
                   />
                 </View>
                 <View style={{ flex: 1 }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <Text
                       style={{
-                        color: isWebLayout ? hex.text : hex.onHeader,
+                        color: isWebLayout ? hex.text : 'white',
                         fontSize: 18,
                         fontWeight: '700',
                       }}>
@@ -695,7 +695,7 @@ export default function PartnerHubScreen() {
                           paddingHorizontal: 5,
                           paddingVertical: 1,
                         }}>
-                        <Text style={{ color: hex.onHeader, fontSize: 10, fontWeight: '600' }}>
+                        <Text style={{ color: 'white', fontSize: 10, fontWeight: '600' }}>
                           {stat.change}
                         </Text>
                       </View>
@@ -703,7 +703,7 @@ export default function PartnerHubScreen() {
                   </View>
                   <Text
                     style={{
-                      color: isWebLayout ? hex.subtext : hex.onHeader,
+                      color: isWebLayout ? hex.subtext : 'rgba(255,255,255,0.8)',
                       fontSize: 11,
                       marginTop: 1,
                     }}>
@@ -814,26 +814,26 @@ export default function PartnerHubScreen() {
               className="flex-row items-center rounded-2xl bg-brand-500 p-4"
               style={{ marginHorizontal: gutter.value, marginTop: 24, gap: 12 }}>
               <View className="h-11 w-11 items-center justify-center rounded-xl bg-white/25">
-                <Ionicons name="paw" size={22} color={ON_BRAND_GREEN} />
+                <Ionicons name="paw" size={22} color="white" />
               </View>
               <View className="flex-1">
-                <Text className="text-base font-bold text-brand-900">
+                <Text className="text-base font-bold text-white">
                   {hub.serviceCount === 0
                     ? t('partnerHub.setupFirstTitle')
                     : t('partnerHub.setupBookableTitle')}
                 </Text>
-                <Text className="mt-0.5 text-xs text-brand-900/90">
+                <Text className="mt-0.5 text-xs text-white/90">
                   {hub.serviceCount === 0
                     ? t('partnerHub.setupFirstBody')
                     : t('partnerHub.setupBookableBody')}
                 </Text>
-                <Text className="mt-2 text-sm font-semibold text-brand-900">
+                <Text className="mt-2 text-sm font-semibold text-white">
                   {hub.serviceCount === 0
                     ? t('partnerHub.setupFirstCta')
                     : t('partnerHub.setupBookableCta')}
                 </Text>
               </View>
-              <Ionicons name="chevron-forward" size={20} color={ON_BRAND_GREEN} />
+              <Ionicons name="chevron-forward" size={20} color="white" />
             </TouchableOpacity>
           )}
 

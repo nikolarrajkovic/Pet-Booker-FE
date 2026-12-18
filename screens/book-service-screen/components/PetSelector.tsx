@@ -5,7 +5,6 @@ import ServicePhoto from '../../../components/shared/ServicePhoto';
 import { useLocale } from '../../../context/LocaleContext';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { useResponsive } from '../../../hooks/useResponsive';
-import { ON_BRAND_GREEN } from '../../../hooks/useThemeColors';
 
 interface Pet {
   id: number;
@@ -54,9 +53,9 @@ export default function PetSelector({
         <View
           className={`h-6 w-6 items-center justify-center rounded-full ${anySelected ? 'bg-brand-500' : 'bg-gray-300'}`}>
           {anySelected ? (
-            <Ionicons name="checkmark" size={16} color={ON_BRAND_GREEN} />
+            <Ionicons name="checkmark" size={16} color="white" />
           ) : (
-            <Text className="text-xs font-bold text-brand-900">{step}</Text>
+            <Text className="text-xs font-bold text-white">{step}</Text>
           )}
         </View>
         <Text className={`text-base font-semibold ${textColor} ml-3`}>

@@ -1,7 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Image, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useLocale } from '../../../context/LocaleContext';
 import { resolveImageUrl } from '../../../services/service-providers';
 import { addressLabel } from '../../../services/geocoding';
@@ -68,8 +68,7 @@ function GroupRequestCard({ request: r, busy, onAccept, onDecline, bookingLink }
         <View className="items-end" style={{ gap: 4 }}>
           <View
             className={`rounded-full px-2.5 py-1 ${named ? 'bg-brand-500' : isDarkMode ? 'bg-[#243447]' : 'bg-brand-50'}`}>
-            <Text
-              className={`text-[11px] font-semibold ${named ? 'text-brand-900' : `${linkText}`}`}>
+            <Text className={`text-[11px] font-semibold ${named ? 'text-white' : `${linkText}`}`}>
               {named ? t('groupRequest.badgeNamed') : t('groupRequest.badgeOpen')}
             </Text>
           </View>
@@ -139,9 +138,9 @@ function GroupRequestCard({ request: r, busy, onAccept, onDecline, bookingLink }
               onPress={() => onAccept(r)}
               className={`flex-1 items-center rounded-xl py-3 ${canAccept ? 'bg-brand-500' : 'bg-gray-300'}`}>
               {busy ? (
-                <ActivityIndicator color={ON_BRAND_GREEN} />
+                <ActivityIndicator color="white" />
               ) : (
-                <Text className="font-semibold text-brand-900">{t('requests.accept')}</Text>
+                <Text className="font-semibold text-white">{t('requests.accept')}</Text>
               )}
             </TouchableOpacity>
           </View>

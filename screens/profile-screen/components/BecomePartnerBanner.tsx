@@ -3,7 +3,7 @@ import { Image, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useResponsive } from '../../../hooks/useResponsive';
 import { useLocale } from '../../../context/LocaleContext';
-import { BRAND_GREEN, ON_BRAND_GREEN } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN } from '../../../hooks/useThemeColors';
 
 type Props = {
   onPress: () => void;
@@ -39,10 +39,10 @@ export default function BecomePartnerBanner({ onPress }: Props) {
       onPress={onPress}
       className="flex-row overflow-hidden rounded-2xl bg-brand-500">
       <View className={`flex-1 justify-center ${isWebLayout ? 'py-6 pl-8' : 'py-5 pl-5'} pr-2`}>
-        <Text className={`${isWebLayout ? 'text-2xl' : 'text-xl'} font-bold text-brand-900`}>
+        <Text className={`${isWebLayout ? 'text-2xl' : 'text-xl'} font-bold text-white`}>
           {t('profile.becomePartner')}
         </Text>
-        <Text className="mt-1 text-sm text-brand-900/90">{t('profile.becomePartnerSub')}</Text>
+        <Text className="mt-1 text-sm text-white/90">{t('profile.becomePartnerSub')}</Text>
 
         {isWebLayout ? (
           <View className="mt-4 flex-row flex-wrap" style={{ gap: 8 }}>
@@ -50,8 +50,8 @@ export default function BecomePartnerBanner({ onPress }: Props) {
               <View
                 key={b.key}
                 className="flex-row items-center rounded-full bg-white/15 px-3 py-1.5">
-                <Ionicons name={b.icon} size={14} color={ON_BRAND_GREEN} />
-                <Text className="ml-1.5 text-xs font-semibold text-brand-900">{t(b.key)}</Text>
+                <Ionicons name={b.icon} size={14} color="white" />
+                <Text className="ml-1.5 text-xs font-semibold text-white">{t(b.key)}</Text>
               </View>
             ))}
           </View>

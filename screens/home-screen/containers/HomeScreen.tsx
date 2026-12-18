@@ -12,12 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 
 import { usePlace } from '../../../context/PlaceContext';
 import PlacePicker from '../../../components/shared/PlacePicker';
-import {
-  BRAND_GREEN,
-  ON_BRAND_GREEN,
-  SERVICE_TYPE_COLORS,
-  useThemeColors,
-} from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, SERVICE_TYPE_COLORS, useThemeColors } from '../../../hooks/useThemeColors';
 import { useResponsive } from '../../../hooks/useResponsive';
 import { useTabBarSpacing } from '../../../hooks/useSafeAreaSpacing';
 import { useLocale } from '../../../context/LocaleContext';
@@ -157,7 +152,7 @@ export default function HomeScreen() {
   // review 2026-11-13, finding 44). The header label opens the picker.
   const { place } = usePlace();
   const [placePickerOpen, setPlacePickerOpen] = useState(false);
-  const { isDarkMode, textColor, subtextColor, onHeaderText, hex } = useThemeColors();
+  const { isDarkMode, textColor, subtextColor } = useThemeColors();
   const { isWebLayout } = useResponsive();
   const tabBarSpacing = useTabBarSpacing();
   const { t, tEnum } = useLocale();
@@ -196,7 +191,7 @@ export default function HomeScreen() {
   const { unreadCount: unreadMessages, refreshUnreadCount: refreshUnreadMessages } = useMessages();
 
   const contentBg = isDarkMode ? 'bg-[#0f1621]' : 'bg-gray-50';
-  const subtitleColor = isDarkMode ? 'text-gray-400' : 'text-brand-900';
+  const subtitleColor = isDarkMode ? 'text-gray-400' : 'text-brand-100';
 
   const { latitude, longitude, loading: locating } = place;
   // No known place (no position, no home pin, nothing picked): the coordinates are the
@@ -400,8 +395,8 @@ export default function HomeScreen() {
           // four bare "Retry" buttons are indistinguishable to a screen reader.
           accessibilityLabel={opts.retryLabel}
           onPress={opts.onRetry}
-          className="ml-3 rounded-xl bg-brand-500 px-4 py-2">
-          <Text className="text-sm font-semibold text-brand-900">{t('common.retry')}</Text>
+          className="ml-3 rounded-xl bg-brand-600 px-4 py-2">
+          <Text className="text-sm font-semibold text-white">{t('common.retry')}</Text>
         </TouchableOpacity>
       )}
     </View>
@@ -462,8 +457,8 @@ export default function HomeScreen() {
             accessibilityRole="button"
             onPress={() => (navigation as any).navigate('AddPet', { goBackOnSave: true })}
             className="flex-row items-center rounded-xl bg-brand-500 px-4 py-2">
-            <Ionicons name="add" size={16} color={ON_BRAND_GREEN} />
-            <Text className="ml-1 text-sm font-bold text-brand-900">{t('home.petPromptAdd')}</Text>
+            <Ionicons name="add" size={16} color="white" />
+            <Text className="ml-1 text-sm font-bold text-white">{t('home.petPromptAdd')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             accessibilityRole="button"
@@ -497,20 +492,15 @@ export default function HomeScreen() {
                 accessibilityLabel={`${t('place.title')}: ${place.label}`}
                 onPress={() => setPlacePickerOpen(true)}
                 className="flex-1 flex-row items-center">
-                <Ionicons name="location-outline" size={18} color={hex.onHeader} />
+                <Ionicons name="location-outline" size={18} color="#ffffff" />
                 {place.loading ? (
-                  <ActivityIndicator size="small" color={hex.onHeader} style={{ marginLeft: 8 }} />
+                  <ActivityIndicator size="small" color="#ffffff" style={{ marginLeft: 8 }} />
                 ) : (
-                  <Text className={`ml-2 shrink text-sm ${onHeaderText}`} numberOfLines={1}>
+                  <Text className="ml-2 shrink text-sm text-white" numberOfLines={1}>
                     {place.label}
                   </Text>
                 )}
-                <Ionicons
-                  name="chevron-down"
-                  size={14}
-                  color={hex.onHeader}
-                  style={{ marginLeft: 4 }}
-                />
+                <Ionicons name="chevron-down" size={14} color="#ffffff" style={{ marginLeft: 4 }} />
               </TouchableOpacity>
               {!isLoggedIn ? (
                 // A guest browsing (app review G7): the way in, where the inbox icons would be.
@@ -537,7 +527,7 @@ export default function HomeScreen() {
                     }
                     accessible
                     onPress={() => (navigation as any).navigate('Messages')}>
-                    <Ionicons name="chatbubble-ellipses-outline" size={22} color={hex.onHeader} />
+                    <Ionicons name="chatbubble-ellipses-outline" size={22} color="white" />
                     {unreadMessages > 0 && (
                       <View className="absolute right-0.5 top-0.5 h-[18px] min-w-[18px] items-center justify-center rounded-full border border-brand-500 bg-red-500 px-1">
                         <Text className="text-[10px] font-bold text-white">
@@ -558,7 +548,7 @@ export default function HomeScreen() {
                     }
                     accessible
                     onPress={() => (navigation as any).navigate('Notifications')}>
-                    <Ionicons name="notifications-outline" size={22} color={hex.onHeader} />
+                    <Ionicons name="notifications-outline" size={22} color="white" />
                     {unreadCount > 0 && (
                       <View className="absolute right-0.5 top-0.5 h-[18px] min-w-[18px] items-center justify-center rounded-full border border-brand-500 bg-red-500 px-1">
                         <Text className="text-[10px] font-bold text-white">
@@ -575,9 +565,7 @@ export default function HomeScreen() {
               {/* Plated: this header is `bg-brand-500`, and the mark's light-green half is
                   within a few percent of it. See BrandMark. */}
               <BrandMark size={36} plated radius={10} />
-              <Text className={`ml-2 text-2xl font-bold ${onHeaderText}`}>
-                {t('login.appName')}
-              </Text>
+              <Text className="ml-2 text-2xl font-bold text-white">{t('login.appName')}</Text>
             </View>
             <Text className={`${subtitleColor} mb-8 text-sm`}>{t('home.tagline')}</Text>
           </>

@@ -19,7 +19,7 @@ import { usePagedList } from '../../../hooks/usePagedList';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { useResponsive } from '../../../hooks/useResponsive';
 import { useBottomInset } from '../../../hooks/useSafeAreaSpacing';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { formatShortDate } from '../../../i18n/dates';
 import { showAlert } from '../../../services/alert';
 import { BASE_CURRENCY, formatMoney } from '../../../services/currency';
@@ -307,9 +307,9 @@ export default function AdminGivingScreen() {
                 className="flex-1 items-center rounded-xl py-3"
                 style={{ backgroundColor: BRAND_GREEN, opacity: saving ? 0.5 : 1 }}>
                 {saving ? (
-                  <ActivityIndicator color={ON_BRAND_GREEN} />
+                  <ActivityIndicator color="#ffffff" />
                 ) : (
-                  <Text className="font-semibold text-brand-900">
+                  <Text className="font-semibold text-white">
                     {editingId != null ? t('giving.save') : t('giving.add')}
                   </Text>
                 )}

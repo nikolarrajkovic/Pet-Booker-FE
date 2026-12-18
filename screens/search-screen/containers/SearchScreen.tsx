@@ -20,7 +20,7 @@ import { formatDistanceKm } from '../../../services/distance';
 import PlacePicker from '../../../components/shared/PlacePicker';
 import { useDebouncedValue } from '../../../hooks/useDebouncedValue';
 import { useCurrency } from '../../../hooks/useCurrency';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { ListView, MapViewComponent } from '../components';
 import type { ServiceSearchItem } from '../components/ListView';
 import {
@@ -230,7 +230,6 @@ export default function SearchScreen() {
     subtextColor,
     borderColor,
     cardBg,
-    hex,
     linkText,
   } = useThemeColors();
   const { t, tEnum, language } = useLocale();
@@ -578,14 +577,11 @@ export default function SearchScreen() {
           text={mode === 'list' ? t('search.listView') : t('search.mapView')}
           onPress={() => setViewMode(mode)}
           selected={active}
-          icon={<Ionicons name={mode} size={18} color={highlighted ? ON_BRAND_GREEN : hex.link} />}
+          icon={<Ionicons name={mode} size={18} color={highlighted ? 'white' : BRAND_GREEN} />}
           variant={highlighted ? 'primary' : 'outline'}
-          // Both carry the outline's 2px border, so the pair stays the same height. On the green
-          // header the filled one is a lighter green, or it would vanish into the header.
+          // Both carry the outline's 2px border, so the pair stays the same height.
           className={
-            highlighted
-              ? `border-2 border-brand-600 ${onGreenHeader ? 'bg-brand-400' : ''}`
-              : cardBg
+            highlighted ? 'border-2 border-brand-600' : onGreenHeader ? 'bg-white' : cardBg
           }
         />
       </View>
@@ -739,8 +735,8 @@ export default function SearchScreen() {
         <Ionicons name="options-outline" size={15} color={BRAND_GREEN} />
         <Text className={`ml-1.5 text-xs font-medium ${textColor}`}>{t('shared.filters')}</Text>
         {appliedCount > 0 && (
-          <View className="ml-1.5 h-4 min-w-4 items-center justify-center rounded-full bg-brand-500 px-1">
-            <Text className="text-[10px] font-bold text-brand-900">{appliedCount}</Text>
+          <View className="ml-1.5 h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1">
+            <Text className="text-[10px] font-bold text-white">{appliedCount}</Text>
           </View>
         )}
       </TouchableOpacity>
@@ -885,9 +881,8 @@ export default function SearchScreen() {
           accessibilityLabel={t('shared.filters')}
           accessibilityRole="button"
           onPress={() => setFilterModalVisible(true)}
-          // Like the header's own round buttons: lighter than the green header, darker on the dark one.
-          className={`h-10 w-10 items-center justify-center rounded-full ${isDarkMode ? 'bg-brand-600' : 'bg-brand-400'}`}>
-          <Ionicons name="options-outline" size={20} color={hex.onHeader} />
+          className="h-10 w-10 items-center justify-center rounded-full bg-brand-600">
+          <Ionicons name="options-outline" size={20} color="white" />
         </TouchableOpacity>
       }
       webHeaderRight={

@@ -1050,29 +1050,23 @@ fails if a folder holding class names drops out of the list again.
 Custom brand palette (green):
 | Token | Hex | Usage |
 |---|---|---|
-| `brand-500` | `#00C870` | The brand green: fills (buttons, the phone header, the sign-in band, selected chips), icons, spinners, dots, bars; link text in dark mode. **What is written on it is `brand-900`, never white** (white is 2.2:1) |
-| `brand-400` | `#2CE07F` | Hover / lighter accents; a button on the green header (dark green on it is 7.6:1) |
-| `brand-600` | `#00A85A` | Active / pressed states. Nothing written on it in light mode (white 3.1:1, dark green 4.3:1) |
+| `brand-500` | `#00C870` | Primary green, main CTAs; link text in dark mode |
+| `brand-400` | `#2CE07F` | Hover / lighter accents |
+| `brand-600` | `#00A85A` | Active / pressed states |
 | `brand-700` | `#007F42` | Link text in light mode (5.1:1 on white, 4.7:1 on the page) |
-| `brand-50`/`100` | `#E6FAF0`/`#CFF5E3` | Light backgrounds; `Button`'s `secondary` fill (100) |
-| `brand-900` | `#003822` | **Text and icons on the brand green** (6.0:1; `ON_BRAND_GREEN` raw) |
+| `brand-50` | `#E6FAF0` | Light backgrounds |
+| `brand-900` | `#003822` | Dark text on brand |
 
-**Text on green, and green text, must read at 4.5:1** (WCAG AA; review 2026-12-16, T22). The owner
-chose to keep the brand green as the fill and write on it in dark green (`text-brand-900`,
-`ON_BRAND_GREEN`), over darkening the fill. Green text on the page or a card takes the theme's
-**`linkText`** (`linkBorder` for an outline, `hex.link` raw): `brand-700` in light mode, the brand
-green in dark mode, where `brand-700` is 3.1:1 on a card. In dark mode the phone header is dark and
-keeps white text. `__tests__/brandContrast.test.tsx` renders `Button`, `AppHeader` and `AuthLayout`
-in both themes, looks up the colours they really paint and computes the ratios. It also reads the
-source: no `text-brand-500`/`text-brand-600` class anywhere, and no `Text` styled in the brand green
-or `#00A85A` (`hex.link` instead). A pill that is always white takes `text-brand-700` whatever the
-theme, since `linkText` is the brand green in dark mode. And nothing white is written inside an
-element filled with the brand green (`text-brand-900`, `ON_BRAND_GREEN`), nor into the phone
-header's `headerChildren`/`rightAction`, which take the theme's **`onHeaderText`** /
-`hex.onHeader` (dark green on the green header, white on the dark one). A button inside the green
-header is `brand-400`, lighter than the header, with dark green on it (7.6:1); a fill in
-`brand-600` can't carry dark green (4.3:1) and takes the brand green. A red button or badge keeps
-white (those colours are outside T22).
+**Text on the green stays white** (the owner's decision, 2026-12-18): buttons, banners, chips
+and the phone header keep white text and icons on the brand green, as before review
+2026-12-16's T22, although that reads at about 2.2:1 (3.1:1 on `brand-600`), under WCAG AA's
+4.5:1. T22 had written dark green on it, and was undone for this. **Green text on the page or a
+card** must still read at 4.5:1: it takes the theme's **`linkText`** (`linkBorder` for an
+outline, `hex.link` raw): `brand-700` in light mode, the brand green in dark mode, where
+`brand-700` is 3.1:1 on a card. `__tests__/brandContrast.test.tsx` holds that half: the link
+colours, the outline and ghost buttons, and no `text-brand-500`/`text-brand-600` class or `Text`
+styled in the brand green or `#00A85A` anywhere. A pill that is always white takes
+`text-brand-700` whatever the theme, since `linkText` is the brand green in dark mode.
 
 **Dark mode — `hooks/useThemeColors.ts` is the single source of truth.**
 
@@ -1102,7 +1096,7 @@ What the hook returns:
 - **`hex`** — raw hex object (`bg`, `card`, `text`, `subtext`, `border`, `inputBg`, `link`, plus `mutedIcon` for a large empty-state glyph and `chipBg` for an inactive count badge) for `style={}` props / native components that can't take Tailwind classes (admin screens, pickers, maps).
 - **`isDarkMode`** — so you don't need a second `useTheme()` call.
 
-The same module also exports the **theme-independent brand palette**: **`BRAND`** (`50`/`100`/`400`/`500`/`600`/`700`/`800`/`900`, mirroring the `brand-*` Tailwind tokens), **`BRAND_GREEN`** (= `BRAND[500]`, the default for spinners, active icons and green fills) and **`ON_BRAND_GREEN`** (= `BRAND[900]`, text and icons on the brand green, such as an icon handed to a filled `Button`). Use a `brand-*` class wherever a `className` will do; reach for these only where a raw string is required — `color=` on an `Ionicons`/`ActivityIndicator`, a `style={}` value, or a native component. `#00C870` had been pasted into 200+ such places across 70 files.
+The same module also exports the **theme-independent brand palette**: **`BRAND`** (`50`/`400`/`500`/`600`/`700`/`900`, mirroring the `brand-*` Tailwind tokens) and **`BRAND_GREEN`** (= `BRAND[500]`, the default for spinners and active icons). Use a `brand-*` class wherever a `className` will do; reach for these only where a raw string is required — `color=` on an `Ionicons`/`ActivityIndicator`, a `style={}` value, or a native component. `#00C870` had been pasted into 200+ such places across 70 files.
 
 Canonical values: screen bg `#0f1621`/`#F1F8F4`, card `#1a2332`/`white`, input `#243447`/`gray-50`, text `white`/`gray-900`, subtext `gray-400`/`gray-600`, border `gray-700`/`gray-200`.
 

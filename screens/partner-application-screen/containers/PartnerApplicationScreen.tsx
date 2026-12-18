@@ -10,7 +10,7 @@ import {
 import { useNavigation } from '@react-navigation/native';
 import * as ImagePicker from 'expo-image-picker';
 import * as DocumentPicker from 'expo-document-picker';
-import { ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { useThemeColors } from '../../../hooks/useThemeColors';
 import { useLocation } from '../../../hooks/useLocation';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
@@ -443,9 +443,9 @@ export default function PartnerApplicationScreen() {
         className="items-center rounded-2xl bg-brand-500 py-4"
         style={{ opacity: isSubmitting ? 0.7 : 1 }}>
         {isSubmitting ? (
-          <ActivityIndicator color={ON_BRAND_GREEN} />
+          <ActivityIndicator color="white" />
         ) : (
-          <Text className="text-lg font-bold text-brand-900">
+          <Text className="text-lg font-bold text-white">
             {step === totalSteps
               ? t('partnerApplication.submitApplication')
               : t('partnerApplication.continue')}

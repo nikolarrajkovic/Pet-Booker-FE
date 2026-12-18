@@ -3,7 +3,6 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocale } from '../../../context/LocaleContext';
 import { usePageGutter } from '../../../hooks/usePageGutter';
-import { ON_BRAND_GREEN } from '../../../hooks/useThemeColors';
 
 interface PaymentMethodSelectorProps {
   isDarkMode: boolean;
@@ -44,7 +43,7 @@ export default function PaymentMethodSelector({
             <MaterialCommunityIcons
               name="credit-card"
               size={24}
-              color={selectedMethod === 'online' ? ON_BRAND_GREEN : '#6B7280'}
+              color={selectedMethod === 'online' ? 'white' : '#6B7280'}
             />
           </View>
           <View className="flex-1">
@@ -65,7 +64,7 @@ export default function PaymentMethodSelector({
             <MaterialCommunityIcons
               name="cash"
               size={24}
-              color={selectedMethod === 'cash' ? ON_BRAND_GREEN : '#6B7280'}
+              color={selectedMethod === 'cash' ? 'white' : '#6B7280'}
             />
           </View>
           <View className="flex-1">

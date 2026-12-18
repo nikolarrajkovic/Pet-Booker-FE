@@ -5,7 +5,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useBookingCart } from '../../context/BookingCartContext';
 import { useLocale } from '../../context/LocaleContext';
 import { useResponsive } from '../../hooks/useResponsive';
-import { ON_BRAND_GREEN } from '../../hooks/useThemeColors';
 
 /**
  * "Your booking · 3 appointments · Review" — what is waiting in the booking cart (feedback
@@ -42,16 +41,11 @@ export default function BookingCartPill({ bottomOffset = 0 }: { bottomOffset?: n
           shadowRadius: 10,
           shadowOffset: { width: 0, height: 4 },
         }}>
-        <Ionicons name="cart-outline" size={18} color={ON_BRAND_GREEN} />
-        <Text className="ml-2 text-sm font-bold text-brand-900">
+        <Ionicons name="cart-outline" size={18} color="white" />
+        <Text className="ml-2 text-sm font-bold text-white">
           {t('bookService.cartPill', { count: cart.count })}
         </Text>
-        <Ionicons
-          name="chevron-forward"
-          size={16}
-          color={ON_BRAND_GREEN}
-          style={{ marginLeft: 6 }}
-        />
+        <Ionicons name="chevron-forward" size={16} color="white" style={{ marginLeft: 6 }} />
       </TouchableOpacity>
     </View>
   );

@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../hooks/useThemeColors';
 import { useLocale } from '../../context/LocaleContext';
 import type { CreateGroupRequestParams } from '../../screens/group-requests-screen/containers/CreateGroupRequestScreen';
 import { useRequireSignIn } from '../../hooks/useRequireSignIn';
@@ -60,13 +60,13 @@ export default function GroupRequestCta({ variant = 'bar', params, fill = false 
           onPress={() => open()}
           className="flex-row items-center">
           <View className="h-12 w-12 items-center justify-center rounded-full bg-white/20">
-            <Ionicons name="people" size={24} color={ON_BRAND_GREEN} />
+            <Ionicons name="people" size={24} color="white" />
           </View>
           <View className="ml-3 flex-1">
-            <Text className="text-base font-bold text-brand-900">{t('groupRequest.ctaTitle')}</Text>
-            <Text className="mt-0.5 text-xs text-brand-900/90">{t('groupRequest.ctaBody')}</Text>
+            <Text className="text-base font-bold text-white">{t('groupRequest.ctaTitle')}</Text>
+            <Text className="mt-0.5 text-xs text-white/90">{t('groupRequest.ctaBody')}</Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color={ON_BRAND_GREEN} />
+          <Ionicons name="chevron-forward" size={20} color="white" />
         </TouchableOpacity>
         <View className="ml-[60px] mt-3 flex-row">{nowButton(true)}</View>
       </View>

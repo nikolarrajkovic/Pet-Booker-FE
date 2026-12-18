@@ -5,7 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useLocale } from '../../../context/LocaleContext';
 import { formatMoney } from '../../../services/currency';
 
-import { BRAND_GREEN, ON_BRAND_GREEN } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN } from '../../../hooks/useThemeColors';
 export type PromotionStatus = 'active' | 'paused' | 'scheduled' | 'ended';
 
 /**
@@ -263,8 +263,8 @@ function PromotionCard({
             onPress={() => onStart(promotion.id)}
             activeOpacity={0.7}
             className="flex-1 flex-row items-center justify-center rounded-xl bg-brand-500 py-2.5">
-            <Ionicons name="play" size={14} color={ON_BRAND_GREEN} style={{ marginRight: 6 }} />
-            <Text className="text-sm font-semibold text-brand-900">{t('promotions.startNow')}</Text>
+            <Ionicons name="play" size={14} color="white" style={{ marginRight: 6 }} />
+            <Text className="text-sm font-semibold text-white">{t('promotions.startNow')}</Text>
           </TouchableOpacity>
         ) : isEnded ? (
           <TouchableOpacity
@@ -272,15 +272,8 @@ function PromotionCard({
             onPress={() => (navigation as any).navigate('EditPromotion', { promotion })}
             activeOpacity={0.7}
             className="flex-1 flex-row items-center justify-center rounded-xl bg-brand-500 py-2.5">
-            <Ionicons
-              name="calendar-outline"
-              size={14}
-              color={ON_BRAND_GREEN}
-              style={{ marginRight: 6 }}
-            />
-            <Text className="text-sm font-semibold text-brand-900">
-              {t('promotions.extendDates')}
-            </Text>
+            <Ionicons name="calendar-outline" size={14} color="white" style={{ marginRight: 6 }} />
+            <Text className="text-sm font-semibold text-white">{t('promotions.extendDates')}</Text>
           </TouchableOpacity>
         ) : (
           <TouchableOpacity

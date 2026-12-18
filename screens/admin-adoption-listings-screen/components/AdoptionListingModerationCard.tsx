@@ -2,7 +2,7 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocale } from '../../../context/LocaleContext';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import type { ListingModerationItem, ModerationStatus } from '../listingToModerationItem';
 import ListingThumb from './ListingThumb';
 
@@ -154,7 +154,7 @@ function AdoptionListingModerationCardItem({ item, busy, onOpen, onApprove, onDe
                 backgroundColor: BRAND_GREEN,
                 opacity: busy ? 0.5 : 1,
               }}>
-              <Text style={{ color: ON_BRAND_GREEN, fontWeight: '700' }}>{t('admin.approve')}</Text>
+              <Text style={{ color: 'white', fontWeight: '700' }}>{t('admin.approve')}</Text>
             </TouchableOpacity>
           ) : null}
         </View>

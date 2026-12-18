@@ -3,7 +3,7 @@ import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-nativ
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useResponsive } from '../../../hooks/useResponsive';
 import { useBottomInset } from '../../../hooks/useSafeAreaSpacing';
 import { useLocale } from '../../../context/LocaleContext';
@@ -374,7 +374,7 @@ function PhoneTabs({
               }}>
               <Text
                 style={{
-                  color: isActive ? ON_BRAND_GREEN : hex.subtext,
+                  color: isActive ? 'white' : hex.subtext,
                   fontSize: 13,
                   fontWeight: '600',
                 }}>
@@ -397,7 +397,7 @@ function PhoneTabs({
                 }}>
                 <Text
                   style={{
-                    color: isActive ? ON_BRAND_GREEN : hex.subtext,
+                    color: isActive ? 'white' : hex.subtext,
                     fontSize: 11,
                     fontWeight: '700',
                   }}>

@@ -67,7 +67,7 @@ export default function PushPermissionNotice({
           accessibilityRole="button"
           onPress={onOpenSettings}
           className="mt-2 self-start rounded-lg bg-brand-500 px-3 py-2">
-          <Text className="text-xs font-semibold text-brand-900">
+          <Text className="text-xs font-semibold text-white">
             {t('notificationSettings.openSettings')}
           </Text>
         </TouchableOpacity>

@@ -19,7 +19,6 @@ import { dueWhen } from '../../../components/health/dueWhen';
 import { useForumNewReplies } from '../../forum-screen/useForumNewReplies';
 import { NEW_TOPIC_REPLIES } from '../../forum-screen/forumFormat';
 import GivingCard from '../../community-giving-screen/components/GivingCard';
-import { useThemeColors } from '../../../hooks/useThemeColors';
 
 /**
  * The Community tab: one card per live area (adoption, health records, forum) and the shortcuts
@@ -33,7 +32,6 @@ import { useThemeColors } from '../../../hooks/useThemeColors';
  * then), which shows "not available yet".
  */
 export default function CommunityScreen() {
-  const { hex } = useThemeColors();
   const navigation = useNavigation<any>();
   const { isLoggedIn, isProviderProfile } = useAuth();
   const { t, tPlural } = useLocale();
@@ -146,11 +144,10 @@ export default function CommunityScreen() {
           // `marginBottom: 32` clears the content sheet that ScreenLayout pulls up over the slab
           // (see AdminDashboardScreen).
           <View style={{ marginBottom: 32 }}>
-            <Text
-              style={{ color: hex.onHeader, fontSize: 26, fontWeight: '700', letterSpacing: -0.5 }}>
+            <Text style={{ color: 'white', fontSize: 26, fontWeight: '700', letterSpacing: -0.5 }}>
               {t('community.title')}
             </Text>
-            <Text style={{ color: hex.onHeader, fontSize: 14, marginTop: 2 }}>
+            <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 14, marginTop: 2 }}>
               {t('community.subtitle')}
             </Text>
           </View>

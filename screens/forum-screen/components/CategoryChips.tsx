@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useLocale } from '../../../context/LocaleContext';
 import { useResponsive } from '../../../hooks/useResponsive';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { FORUM_CATEGORIES } from '../../../services/forum';
 
 type Props = {
@@ -53,7 +53,7 @@ export default function CategoryChips({ value, onChange }: Props) {
         borderColor: chosen ? BRAND_GREEN : hex.border,
         backgroundColor: chosen ? BRAND_GREEN : hovered ? hex.inputBg : 'transparent',
       })}>
-      <Text style={{ color: chosen ? ON_BRAND_GREEN : hex.text, fontSize: 14, fontWeight: '600' }}>
+      <Text style={{ color: chosen ? 'white' : hex.text, fontSize: 14, fontWeight: '600' }}>
         {label}
       </Text>
     </Pressable>

@@ -3,7 +3,7 @@ import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'rea
 import { useNavigation } from '@react-navigation/native';
 import ResponsiveModal from '../shared/ResponsiveModal';
 import { useLocale } from '../../context/LocaleContext';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../hooks/useThemeColors';
 import type { TranslationKey } from '../../i18n';
 import {
   COMMUNITY_GUIDELINES_SECTION_COUNT,
@@ -128,9 +128,9 @@ export default function CommunityGuidelinesModal({
                 opacity: accepting ? 0.6 : 1,
               }}>
               {accepting ? (
-                <ActivityIndicator color={ON_BRAND_GREEN} />
+                <ActivityIndicator color="white" />
               ) : (
-                <Text style={{ color: ON_BRAND_GREEN, fontWeight: '600' }}>
+                <Text style={{ color: 'white', fontWeight: '600' }}>
                   {t('community.guidelinesAccept')}
                 </Text>
               )}

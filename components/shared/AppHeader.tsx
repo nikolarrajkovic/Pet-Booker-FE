@@ -6,7 +6,6 @@ import { useTopInset } from '../../hooks/useSafeAreaSpacing';
 import { useTheme } from '../../context/ThemeContext';
 import { useLocale } from '../../context/LocaleContext';
 import { usePageGutter } from '../../hooks/usePageGutter';
-import { ON_BRAND_GREEN } from '../../hooks/useThemeColors';
 
 type AppHeaderProps = {
   // Size variant
@@ -51,12 +50,6 @@ export default function AppHeader({
   const topInset = useTopInset();
 
   const bgColor = isDarkMode ? 'bg-[#0f1621]' : 'bg-brand-500';
-  // On the brand green everything is written in dark green: white was 2.2:1 (review 2026-12-16,
-  // T22). The round buttons are a lighter green there, so they still read as buttons.
-  const titleColor = isDarkMode ? 'text-white' : 'text-brand-900';
-  const subtitleColor = isDarkMode ? 'text-gray-400' : 'text-brand-900';
-  const circleBg = isDarkMode ? 'bg-brand-600' : 'bg-brand-400';
-  const iconColor = isDarkMode ? 'white' : ON_BRAND_GREEN;
 
   // Breathing room between the status bar and the header's own content. Pure spacing: clearing
   // the status bar is the inset's job below, not a number baked into these.
@@ -112,8 +105,8 @@ export default function AppHeader({
               // the two for no reason.
               accessibilityRole="button"
               accessibilityLabel={t('common.back')}
-              className={`h-10 w-10 items-center justify-center rounded-full ${circleBg}`}>
-              <Ionicons name="arrow-back" size={20} color={iconColor} />
+              className="h-10 w-10 items-center justify-center rounded-full bg-brand-600">
+              <Ionicons name="arrow-back" size={20} color="white" />
             </TouchableOpacity>
           ) : (
             <View className="h-10 w-10" />
@@ -125,7 +118,7 @@ export default function AppHeader({
             <Text
               role="heading"
               aria-level={1}
-              className={`flex-1 text-center text-lg font-semibold ${titleColor}`}>
+              className="flex-1 text-center text-lg font-semibold text-white">
               {title}
             </Text>
           )}
@@ -136,8 +129,8 @@ export default function AppHeader({
               onPress={handleNotificationPress}
               accessibilityRole="button"
               accessibilityLabel={t('profile.notifications')}
-              className={`h-10 w-10 items-center justify-center rounded-full ${circleBg}`}>
-              <Ionicons name="notifications-outline" size={20} color={iconColor} />
+              className="h-10 w-10 items-center justify-center rounded-full bg-brand-600">
+              <Ionicons name="notifications-outline" size={20} color="white" />
             </TouchableOpacity>
           ) : rightAction ? (
             rightAction
@@ -150,10 +143,14 @@ export default function AppHeader({
       {/* Title and Subtitle (full width centered style - only if no nav row) */}
       {title && !showBackButton && !showNotificationButton && !rightAction && (
         <View className="items-center">
-          <Text role="heading" aria-level={1} className={`text-2xl font-bold ${titleColor}`}>
+          <Text role="heading" aria-level={1} className="text-2xl font-bold text-white">
             {title}
           </Text>
-          {subtitle && <Text className={`${subtitleColor} mt-2`}>{subtitle}</Text>}
+          {subtitle && (
+            <Text className={`${isDarkMode ? 'text-gray-400' : 'text-brand-100'} mt-2`}>
+              {subtitle}
+            </Text>
+          )}
         </View>
       )}
 

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ScrollView, Text, View, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useLocale } from '../../../context/LocaleContext';
 import { addonLabel } from '../../../services/service-addons';
 import ScreenLayout from '../../../components/shared/ScreenLayout';
@@ -494,9 +494,9 @@ export default function BookingDetailsScreen() {
                     }
                     className="flex-1 items-center rounded-xl bg-brand-500 py-2.5">
                     {answering === 'acceptPrice' ? (
-                      <ActivityIndicator color={ON_BRAND_GREEN} size="small" />
+                      <ActivityIndicator color="white" size="small" />
                     ) : (
-                      <Text className="font-semibold text-brand-900">
+                      <Text className="font-semibold text-white">
                         {t('bookingDetails.acceptPrice')}
                       </Text>
                     )}
@@ -579,9 +579,9 @@ export default function BookingDetailsScreen() {
                     }
                     className="flex-1 items-center rounded-xl bg-brand-500 py-2.5">
                     {answering === 'acceptTime' ? (
-                      <ActivityIndicator color={ON_BRAND_GREEN} size="small" />
+                      <ActivityIndicator color="white" size="small" />
                     ) : (
-                      <Text className="font-semibold text-brand-900">
+                      <Text className="font-semibold text-white">
                         {t('bookingDetails.acceptTime')}
                       </Text>
                     )}
@@ -671,9 +671,9 @@ export default function BookingDetailsScreen() {
               <Ionicons
                 name={dto.service?.supportsLiveTracking ? 'navigate-outline' : 'pulse-outline'}
                 size={18}
-                color={ON_BRAND_GREEN}
+                color="white"
               />
-              <Text className="ml-2 text-base font-bold text-brand-900">
+              <Text className="ml-2 text-base font-bold text-white">
                 {isCustomer && dto.service?.supportsLiveTracking
                   ? t('bookingDetails.followLive')
                   : t('bookingDetails.openLiveSession')}
@@ -1075,8 +1075,8 @@ export default function BookingDetailsScreen() {
               }
               activeOpacity={0.85}
               className="flex-row items-center justify-center rounded-2xl bg-brand-500 py-4">
-              <Ionicons name="star" size={18} color={ON_BRAND_GREEN} />
-              <Text className="ml-2 text-base font-bold text-brand-900">
+              <Ionicons name="star" size={18} color="white" />
+              <Text className="ml-2 text-base font-bold text-white">
                 {t('bookingDetails.leaveAReview')}
               </Text>
             </TouchableOpacity>
