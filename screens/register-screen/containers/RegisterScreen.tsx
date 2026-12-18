@@ -344,6 +344,7 @@ export default function RegisterScreen() {
         </View>
         <Text className={`text-xs ${subtextColor} mb-2`}>{t('register.usernameHint')}</Text>
         <TextInput
+          accessibilityLabel={t('register.username')}
           {...form.field('username')}
           value={username}
           onChangeText={(v) => {
@@ -368,6 +369,7 @@ export default function RegisterScreen() {
           <Text className="ml-1 text-sm font-semibold text-red-500">*</Text>
         </View>
         <TextInput
+          accessibilityLabel={t('register.email')}
           {...form.field('email')}
           value={email}
           onChangeText={(v) => {
@@ -394,6 +396,7 @@ export default function RegisterScreen() {
             <Text className="ml-1 text-sm font-semibold text-red-500">*</Text>
           </View>
           <TextInput
+            accessibilityLabel={t('register.firstName')}
             {...form.field('firstName')}
             value={firstName}
             onChangeText={(v) => {
@@ -415,6 +418,7 @@ export default function RegisterScreen() {
             <Text className="ml-1 text-sm font-semibold text-red-500">*</Text>
           </View>
           <TextInput
+            accessibilityLabel={t('register.lastName')}
             {...form.field('lastName')}
             value={lastName}
             onChangeText={(v) => {
@@ -439,6 +443,7 @@ export default function RegisterScreen() {
           <Text className="ml-1 text-sm font-semibold text-red-500">*</Text>
         </View>
         <PhoneInput
+          label={t('register.phoneNumber')}
           value={phone}
           onChangeText={(v) => {
             setPhone(v);
@@ -564,6 +569,7 @@ export default function RegisterScreen() {
         </View>
         <View>
           <TextInput
+            accessibilityLabel={t('register.password')}
             {...form.field('password')}
             value={password}
             onChangeText={(v) => {
@@ -657,6 +663,7 @@ export default function RegisterScreen() {
         </View>
         <View>
           <TextInput
+            accessibilityLabel={t('register.confirmPassword')}
             {...form.field('confirmPassword')}
             value={confirmPassword}
             onChangeText={(v) => {

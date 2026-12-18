@@ -13,6 +13,8 @@ type Props = Omit<TextInputProps, 'keyboardType'> & {
   /** Classes for the currency symbol (usually the screen's subtext color). */
   affixClassName?: string;
   keyboardType?: TextInputProps['keyboardType'];
+  /** The field's visible label: what a screen reader announces as its name. */
+  accessibilityLabel: string;
 };
 
 /**
@@ -30,6 +32,7 @@ export default function CurrencyInput({
   affixClassName = '',
   keyboardType = 'numeric',
   style,
+  accessibilityLabel,
   ...inputProps
 }: Props) {
   const { prefix, suffix } = useCurrency(currency);
@@ -43,6 +46,7 @@ export default function CurrencyInput({
       ) : null}
       <TextInput
         {...inputProps}
+        accessibilityLabel={accessibilityLabel}
         className={`flex-1 ${inputClassName}`}
         // minWidth:0 is load-bearing. On React Native Web a TextInput is an <input>, which
         // gets `min-width: auto` in a flex row — that resolves to the control's intrinsic

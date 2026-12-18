@@ -171,6 +171,7 @@ export default function ReviewModal({
 
             {/* Comment */}
             <TextInput
+              accessibilityLabel={t('reviewModal.commentPlaceholder')}
               value={comment}
               onChangeText={setComment}
               editable={!submitting}

@@ -431,6 +431,7 @@ function PetForm({
               {t('addPet.petName')} <Text className="text-red-500">*</Text>
             </Text>
             <TextInput
+              accessibilityLabel={t('addPet.petName')}
               {...form.field('petName')}
               placeholder={t('addPet.petNamePlaceholder')}
               placeholderTextColor={placeholderColor}
@@ -448,6 +449,7 @@ function PetForm({
               {t('addPet.breed')} <Text className="text-red-500">*</Text>
             </Text>
             <TextInput
+              accessibilityLabel={t('addPet.breed')}
               {...form.field('breed')}
               placeholder={t('addPet.breedPlaceholder')}
               placeholderTextColor={placeholderColor}
@@ -547,6 +549,7 @@ function PetForm({
                 {t('addPet.weight', { unit: weightUnit })}
               </Text>
               <TextInput
+                accessibilityLabel={t('addPet.weight', { unit: weightUnit })}
                 {...form.field('weight')}
                 placeholder={t('addPet.egPlaceholder', { value: isMetric ? '20' : '50' })}
                 placeholderTextColor={placeholderColor}
@@ -566,6 +569,7 @@ function PetForm({
                 {t('addPet.height', { unit: heightUnit })}
               </Text>
               <TextInput
+                accessibilityLabel={t('addPet.height', { unit: heightUnit })}
                 {...form.field('height')}
                 placeholder={t('addPet.egPlaceholder', { value: isMetric ? '50' : '20' })}
                 placeholderTextColor={placeholderColor}
@@ -587,6 +591,7 @@ function PetForm({
               {t('addPet.dietaryNotes')}
             </Text>
             <TextInput
+              accessibilityLabel={t('addPet.dietaryNotes')}
               {...form.field('dietaryNotes')}
               placeholder={t('addPet.dietaryPlaceholder')}
               placeholderTextColor={placeholderColor}
@@ -601,6 +606,7 @@ function PetForm({
               {t('addPet.favoriteFood')}
             </Text>
             <TextInput
+              accessibilityLabel={t('addPet.favoriteFood')}
               {...form.field('favoriteFood')}
               placeholder={t('addPet.favoritePlaceholder')}
               placeholderTextColor={placeholderColor}
@@ -616,6 +622,7 @@ function PetForm({
               {t('addPet.additionalNotes')}
             </Text>
             <TextInput
+              accessibilityLabel={t('addPet.additionalNotes')}
               placeholder={t('addPet.additionalPlaceholder')}
               placeholderTextColor={placeholderColor}
               value={additionalNotes}

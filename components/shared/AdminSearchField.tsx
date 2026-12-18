@@ -47,6 +47,7 @@ export default function AdminSearchField({
         color={isWebLayout ? hex.subtext : isDarkMode ? 'rgba(255,255,255,0.6)' : '#6B7280'}
       />
       <TextInput
+        accessibilityLabel={placeholder}
         testID={testID}
         value={value}
         onChangeText={onChange}

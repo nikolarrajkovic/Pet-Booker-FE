@@ -62,6 +62,7 @@ export default function ChangePasswordScreen() {
     <View className="mb-4">
       <Text className={`text-sm font-semibold ${textColor} mb-2`}>{label}</Text>
       <TextInput
+        accessibilityLabel={label}
         {...form.field(name)}
         value={value}
         onChangeText={setter}

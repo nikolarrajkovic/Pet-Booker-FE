@@ -115,6 +115,7 @@ export default function ServiceInfoStep({
             className={`flex-1 ${inputText}`}
             placeholder={t('partnerApplication.yearsPlaceholder')}
             placeholderTextColor={placeholderColor}
+            accessibilityLabel={t('partnerApplication.yearsOfExperience')}
             {...form.field('yearsOfExperience')}
             value={formData.yearsOfExperience}
             onChangeText={(text) => setFormData({ ...formData, yearsOfExperience: text })}
@@ -139,6 +140,7 @@ export default function ServiceInfoStep({
             multiline
             numberOfLines={4}
             textAlignVertical="top"
+            accessibilityLabel={t('partnerApplication.aboutMe')}
             {...form.field('aboutYou')}
             value={formData.aboutYou}
             onChangeText={(text) => setFormData({ ...formData, aboutYou: text })}
@@ -164,6 +166,7 @@ export default function ServiceInfoStep({
               multiline
               numberOfLines={4}
               textAlignVertical="top"
+              accessibilityLabel={t('partnerApplication.motivation')}
               {...form.field('motivation')}
               value={formData.motivation}
               onChangeText={(text) => setFormData({ ...formData, motivation: text })}

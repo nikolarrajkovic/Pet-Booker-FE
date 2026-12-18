@@ -120,8 +120,12 @@ export default function AppHeader({
           )}
 
           {/* Center - Title in navigation row */}
+          {/* The page's h1, in either layout of the header. */}
           {title && (
-            <Text className={`flex-1 text-center text-lg font-semibold ${titleColor}`}>
+            <Text
+              role="heading"
+              aria-level={1}
+              className={`flex-1 text-center text-lg font-semibold ${titleColor}`}>
               {title}
             </Text>
           )}
@@ -146,7 +150,9 @@ export default function AppHeader({
       {/* Title and Subtitle (full width centered style - only if no nav row) */}
       {title && !showBackButton && !showNotificationButton && !rightAction && (
         <View className="items-center">
-          <Text className={`text-2xl font-bold ${titleColor}`}>{title}</Text>
+          <Text role="heading" aria-level={1} className={`text-2xl font-bold ${titleColor}`}>
+            {title}
+          </Text>
           {subtitle && <Text className={`${subtitleColor} mt-2`}>{subtitle}</Text>}
         </View>
       )}

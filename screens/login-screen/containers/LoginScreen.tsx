@@ -146,6 +146,7 @@ export default function LoginScreen() {
           {t('login.emailOrUsername')}
         </Text>
         <TextInput
+          accessibilityLabel={t('login.emailOrUsername')}
           {...form.field('identifier')}
           value={identifier}
           onChangeText={(v) => {
@@ -178,6 +179,7 @@ export default function LoginScreen() {
         <Text className={`text-sm font-semibold ${textColor} mb-2`}>{t('login.password')}</Text>
         <View>
           <TextInput
+            accessibilityLabel={t('login.password')}
             {...form.field('password')}
             value={password}
             onChangeText={(v) => {

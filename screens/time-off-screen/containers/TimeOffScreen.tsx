@@ -241,6 +241,7 @@ export default function TimeOffScreen() {
               {t('timeOff.note')}
             </Text>
             <TextInput
+              accessibilityLabel={t('timeOff.note')}
               testID="time-off-note"
               value={note}
               onChangeText={setNote}

@@ -94,8 +94,15 @@ export default function ForgotPasswordScreen() {
     step === 'request' ? sendEmail : submitReset
   );
 
-  const input = (name: string, value: string, setter: (v: string) => void, props: object = {}) => (
+  const input = (
+    name: string,
+    label: string,
+    value: string,
+    setter: (v: string) => void,
+    props: object = {}
+  ) => (
     <TextInput
+      accessibilityLabel={label}
       {...form.field(name)}
       value={value}
       onChangeText={setter}
@@ -124,7 +131,7 @@ export default function ForgotPasswordScreen() {
             <Text className={`text-sm font-semibold ${textColor} mb-2`}>
               {t('forgotPassword.email')}
             </Text>
-            {input('email', email, setEmail, {
+            {input('email', t('forgotPassword.email'), email, setEmail, {
               placeholder: t('forgotPassword.emailPlaceholderExample'),
               keyboardType: 'email-address',
               autoCapitalize: 'none',
@@ -164,7 +171,7 @@ export default function ForgotPasswordScreen() {
                 <Text className={`text-sm font-semibold ${textColor} mb-2`}>
                   {t('forgotPassword.resetCode')}
                 </Text>
-                {input('resetToken', resetToken, setResetToken, {
+                {input('resetToken', t('forgotPassword.resetCode'), resetToken, setResetToken, {
                   placeholder: t('forgotPassword.resetCodePlaceholderPaste'),
                   autoCapitalize: 'none',
                 })}
@@ -173,17 +180,23 @@ export default function ForgotPasswordScreen() {
             <Text className={`text-sm font-semibold ${textColor} mb-2`}>
               {t('forgotPassword.newPassword')}
             </Text>
-            {input('newPassword', newPassword, setNewPassword, {
+            {input('newPassword', t('forgotPassword.newPassword'), newPassword, setNewPassword, {
               secureTextEntry: true,
               autoCapitalize: 'none',
             })}
             <Text className={`text-sm font-semibold ${textColor} mb-2`}>
               {t('forgotPassword.confirmPassword')}
             </Text>
-            {input('confirmPassword', confirmPassword, setConfirmPassword, {
-              secureTextEntry: true,
-              autoCapitalize: 'none',
-            })}
+            {input(
+              'confirmPassword',
+              t('forgotPassword.confirmPassword'),
+              confirmPassword,
+              setConfirmPassword,
+              {
+                secureTextEntry: true,
+                autoCapitalize: 'none',
+              }
+            )}
             <TouchableOpacity
               accessibilityRole="button"
               onPress={submitReset}
