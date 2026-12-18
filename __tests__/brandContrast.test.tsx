@@ -9,7 +9,9 @@ import * as path from 'path';
  * Text on the brand green must be readable (review 2026-12-16, T22).
  *
  * White text on the brand green (`#00C870`) was about 2.2:1 and green link text on white about
- * 3.1:1; WCAG AA asks 4.5:1 for text, and 3:1 for an icon or a control's outline. This test reads
+ * 3.1:1; WCAG AA asks 4.5:1 for text, and 3:1 for an icon or a control's outline. The brand green
+ * stays the fill and what is written on it is dark green (`brand-900`, the owner's choice). This
+ * test reads
  * the colour classes the components really render, looks each one up in the Tailwind palette,
  * and computes the contrast, so a palette or class change that makes the text unreadable again
  * fails here and not in a user's eyes.
@@ -41,7 +43,7 @@ jest.mock('@react-navigation/native', () => ({
 import Button from '../components/shared/Button';
 import AppHeader from '../components/shared/AppHeader';
 import AuthLayout from '../components/layout/AuthLayout';
-import { BRAND, BRAND_FILL, themeColors } from '../hooks/useThemeColors';
+import { BRAND, ON_BRAND_GREEN, themeColors } from '../hooks/useThemeColors';
 
 const PALETTE: Record<string, string> = require('../tailwind.config.js').theme.extend.colors.brand;
 const TAILWIND: Record<string, Record<string, string>> = require('tailwindcss/colors');
@@ -119,11 +121,11 @@ describe('the palette constants', () => {
     }
   });
 
-  it('the fill reads at 4.5:1 under white text and a header subtitle in the lightest shade', () => {
+  it('the dark green reads at 4.5:1 on the brand green and on the lighter header buttons', () => {
     expect(
       below(TEXT, [
-        ['#FFFFFF', BRAND_FILL],
-        [BRAND[50], BRAND_FILL],
+        [ON_BRAND_GREEN, BRAND[500]],
+        [ON_BRAND_GREEN, BRAND[400]],
       ])
     ).toEqual([]);
   });
@@ -198,22 +200,22 @@ describe.each([false, true])('the phone header (dark mode: %s)', (dark) => {
     ).toEqual([]);
   });
 
-  it('the back and bell buttons: a white icon that stands out from its circle', () => {
+  it('the back and bell buttons: an icon that stands out from its circle', () => {
     mockDark = dark;
     const tree = render(
       withSafeArea(<AppHeader title="Bookings" showBackButton showNotificationButton rounded />)
     );
-    const circles = tree
-      .UNSAFE_getAllByType(TouchableOpacity)
-      .map((b) => colourOf(b.props.className, 'bg'));
+    const pairs = tree.UNSAFE_getAllByType(TouchableOpacity).map((button) => {
+      const icon = button.findAll(
+        (n: { props: Record<string, unknown> }) =>
+          typeof n.props.name === 'string' && typeof n.props.color === 'string'
+      )[0];
+      const colour = icon.props.color === 'white' ? '#FFFFFF' : icon.props.color.toUpperCase();
+      return [colour, colourOf(button.props.className, 'bg')] as [string, string];
+    });
 
-    expect(circles).toHaveLength(2);
-    expect(
-      below(
-        NON_TEXT,
-        circles.map((c) => ['#FFFFFF', c])
-      )
-    ).toEqual([]);
+    expect(pairs).toHaveLength(2);
+    expect(below(NON_TEXT, pairs)).toEqual([]);
   });
 });
 
@@ -266,8 +268,7 @@ describe('the links colour', () => {
 
 /**
  * The two admin detail screens draw their own green header with inline styles, outside
- * `AppHeader`. They are checked by what they paint it with: the fill constant, not the brand
- * green (and the subtitle in the palette's lightest shade, a pair checked above).
+ * `AppHeader`. They are checked by what they write on it: `ON_BRAND_GREEN`, a pair checked above.
  */
 describe.each([
   'screens/admin-new-requests-screen/containers/ApplicationReviewScreen.tsx',
@@ -275,8 +276,9 @@ describe.each([
 ])('the hand-drawn header in %s', (file) => {
   const source = fs.readFileSync(path.join(__dirname, '..', file), 'utf8');
 
-  it('is painted with BRAND_FILL, not the brand green', () => {
-    expect(source).not.toMatch(/backgroundColor:[^,}]*BRAND_GREEN/);
-    expect(source).toMatch(/backgroundColor:[^,}]*BRAND_FILL/);
+  it('writes its title and back arrow in dark green, not white', () => {
+    expect(source).not.toMatch(/isWebLayout \? hex\.text : 'white'/);
+    expect(source).toMatch(/isWebLayout \? hex\.text : ON_BRAND_GREEN/);
+    expect(source).toMatch(/name="arrow-back" size=\{20\} color=\{ON_BRAND_GREEN\}/);
   });
 });
