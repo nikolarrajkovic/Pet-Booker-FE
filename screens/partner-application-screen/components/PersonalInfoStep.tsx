@@ -132,6 +132,7 @@ export default function PersonalInfoStep({
             className={`flex-1 ${inputText}`}
             placeholder={t('partnerApplication.fullNamePlaceholder')}
             placeholderTextColor={placeholderColor}
+            accessibilityLabel={t('partnerApplication.fullName')}
             {...form.field('fullName')}
             value={formData.fullName}
             onChangeText={(text) => setFormData({ ...formData, fullName: text })}
@@ -190,6 +191,7 @@ export default function PersonalInfoStep({
             placeholderTextColor={placeholderColor}
             keyboardType="email-address"
             autoCapitalize="none"
+            accessibilityLabel={t('partnerApplication.emailAddress')}
             {...form.field('email')}
             value={formData.email}
             onChangeText={(text) => setFormData({ ...formData, email: text })}
@@ -204,6 +206,7 @@ export default function PersonalInfoStep({
           {t('partnerApplication.phoneNumber')} <Text className="text-red-500">*</Text>
         </Text>
         <PhoneInput
+          label={t('partnerApplication.phoneNumber')}
           value={formData.phone}
           onChangeText={(text) => setFormData((prev) => ({ ...prev, phone: text }))}
           onChangeCountry={(iso) => setFormData((prev) => ({ ...prev, country: iso }))}
@@ -241,6 +244,7 @@ export default function PersonalInfoStep({
             className={`flex-1 ${inputText}`}
             placeholder={t('partnerApplication.streetPlaceholder')}
             placeholderTextColor={placeholderColor}
+            accessibilityLabel={t('partnerApplication.streetAddress')}
             {...form.field('streetAddress')}
             value={formData.streetAddress}
             onChangeText={(text) => setFormData({ ...formData, streetAddress: text })}
@@ -277,6 +281,7 @@ export default function PersonalInfoStep({
             className={inputText}
             placeholder={t('partnerApplication.cityPlaceholder')}
             placeholderTextColor={placeholderColor}
+            accessibilityLabel={t('partnerApplication.city')}
             {...form.field('city')}
             value={formData.city}
             onChangeText={(text) => setFormData({ ...formData, city: text })}
@@ -297,6 +302,7 @@ export default function PersonalInfoStep({
             placeholderTextColor={placeholderColor}
             keyboardType="number-pad"
             maxLength={5}
+            accessibilityLabel={t('partnerApplication.zipCode')}
             {...form.field('zipCode')}
             value={formData.zipCode}
             onChangeText={(text) => setFormData({ ...formData, zipCode: text })}

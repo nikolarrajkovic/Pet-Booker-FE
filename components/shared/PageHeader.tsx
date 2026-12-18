@@ -52,7 +52,12 @@ export default function PageHeader({
       {hasTitleRow && (
         <View className="flex-row items-start justify-between">
           <View className="flex-1 pr-4">
-            {title && <Text className={`text-3xl font-bold ${textColor}`}>{title}</Text>}
+            {/* The page's h1: a screen reader moves through a page by its headings. */}
+            {title && (
+              <Text role="heading" aria-level={1} className={`text-3xl font-bold ${textColor}`}>
+                {title}
+              </Text>
+            )}
             {subtitle && <Text className={`mt-2 text-base ${subtextColor}`}>{subtitle}</Text>}
           </View>
           {actions && <View className="flex-row items-center gap-2">{actions}</View>}

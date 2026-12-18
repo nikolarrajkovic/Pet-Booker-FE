@@ -8,7 +8,7 @@ import React, {
   useState,
   ReactNode,
 } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Platform, StyleSheet, View } from 'react-native';
 import { useTheme } from './ThemeContext';
 import { useTopInset } from '../hooks/useSafeAreaSpacing';
 import { useResponsive } from '../hooks/useResponsive';
@@ -38,6 +38,11 @@ type ToastContextType = {
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
 
 const AUTO_DISMISS_MS = 4500;
+/**
+ * An error stays twice as long: it is the one a user has to act on, and 4.5 seconds is not enough
+ * to read two lines with a screen reader or to look up from the keyboard (review 2026-12-16, T22).
+ */
+const ERROR_DISMISS_MS = 10000;
 const MAX_TOASTS = 3;
 
 /**
@@ -76,7 +81,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         ];
         return next.slice(-MAX_TOASTS);
       });
-      timers.current[id] = setTimeout(() => dismiss(id), AUTO_DISMISS_MS);
+      timers.current[id] = setTimeout(
+        () => dismiss(id),
+        variant === 'error' ? ERROR_DISMISS_MS : AUTO_DISMISS_MS
+      );
+      // iOS has no live regions, so the toast is read out on purpose; on Android and the web the
+      // host below is a live region and announces it itself.
+      if (Platform.OS === 'ios') AccessibilityInfo.announceForAccessibility(msg);
     },
     [dismiss]
   );
@@ -125,6 +136,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             hiding search and the account menu for as long as it showed. */}
         <View
           pointerEvents="box-none"
+          // A live region: a screen reader reads out a toast as it appears. It has to exist
+          // before the toast does, which is why it is the host and not each toast.
+          aria-live="polite"
           style={
             isWebLayout
               ? {

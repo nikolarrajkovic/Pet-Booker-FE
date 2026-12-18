@@ -163,10 +163,12 @@ export default function AdminGivingScreen() {
     ) : null;
   const input = (
     key: 'organisationName' | 'amount' | 'note',
+    name: string,
     testID: string,
     extra: Partial<React.ComponentProps<typeof TextInput>> = {}
   ) => (
     <TextInput
+      accessibilityLabel={name}
       testID={testID}
       value={values[key]}
       onChangeText={(text) => set(key, text)}
@@ -264,14 +266,17 @@ export default function AdminGivingScreen() {
             {fieldError('givenOn')}
 
             {label(t('giving.organisation'))}
-            {input('organisationName', 'giving-organisation', {
+            {input('organisationName', t('giving.organisation'), 'giving-organisation', {
               maxLength: GIVING_ORGANISATION_MAX_LENGTH,
               placeholder: t('giving.organisationPlaceholder'),
             })}
             {fieldError('organisationName')}
 
             {label(t('giving.amount'))}
-            {input('amount', 'giving-amount', { keyboardType: 'decimal-pad', placeholder: '0' })}
+            {input('amount', t('giving.amount'), 'giving-amount', {
+              keyboardType: 'decimal-pad',
+              placeholder: '0',
+            })}
             {fieldError('amount')}
 
             {label(t('giving.purpose'))}
@@ -286,7 +291,7 @@ export default function AdminGivingScreen() {
             />
 
             {label(t('giving.note'))}
-            {input('note', 'giving-note', {
+            {input('note', t('giving.note'), 'giving-note', {
               maxLength: GIVING_NOTE_MAX_LENGTH,
               placeholder: t('giving.notePlaceholder'),
               multiline: true,

@@ -882,6 +882,7 @@ export default function CreateGroupRequestScreen() {
 
       {label(t('groupRequest.note'))}
       <TextInput
+        accessibilityLabel={t('groupRequest.note')}
         {...noteChain.field('note')}
         value={note}
         onChangeText={setNote}

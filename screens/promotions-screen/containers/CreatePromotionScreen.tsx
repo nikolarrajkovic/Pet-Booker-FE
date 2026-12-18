@@ -271,6 +271,9 @@ export default function CreatePromotionScreen() {
               <Text className={`text-sm font-semibold ${subtextColor} mr-1`}>{currencyPrefix}</Text>
             ) : null}
             <TextInput
+              accessibilityLabel={
+                isPercent ? t('promotions.discountPercentage') : t('promotions.discountAmount')
+              }
               className={`flex-1 py-3.5 text-sm ${textColor}`}
               // See CurrencyInput: an <input> won't shrink below its intrinsic width in a
               // flex row without this, pushing the affix outside the box on web.

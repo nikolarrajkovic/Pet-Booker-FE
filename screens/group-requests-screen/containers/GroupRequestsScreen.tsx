@@ -250,6 +250,7 @@ export default function GroupRequestsScreen() {
             {t('groupRequest.declineSubtitle')}
           </Text>
           <TextInput
+            accessibilityLabel={t('groupRequest.declinePlaceholder')}
             value={declineReason}
             onChangeText={setDeclineReason}
             placeholder={t('groupRequest.declinePlaceholder')}

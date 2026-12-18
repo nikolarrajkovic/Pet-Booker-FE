@@ -236,6 +236,7 @@ const ru: TranslationDict = {
     subtitle: 'Мы отправили вам 6-значный код',
     codeSentTo: 'Код отправлен на',
     enterCode: 'Введите код подтверждения',
+    codeDigit: 'Цифра {n} из {total}',
     verify: 'Подтвердить email',
     verifying: 'Проверка…',
     verificationFailed: 'Подтверждение не удалось. Попробуйте снова.',
@@ -1118,6 +1119,7 @@ const ru: TranslationDict = {
     declineSubtitle:
       'Это отменит запрос на бронирование. Добавьте причину для клиента (необязательно).',
     declinePlaceholder: 'напр. В этот день всё занято',
+    declineReasonLabel: 'Причина для клиента (необязательно)',
     declineTooShort: 'Введите не менее 10 символов или оставьте пустым.',
     cancel: 'Отмена',
     decline: 'Отклонить',
@@ -1667,6 +1669,7 @@ const ru: TranslationDict = {
       'В час, в день или за ночь: клиенты выбирают длительность при бронировании и платят эту цену за каждую единицу.',
     remove: 'Удалить',
     addPriceTier: 'Добавить ещё одну цену',
+    tierPrice: 'Цена, вариант {n}',
     maxCapacity: 'Максимум питомцев *',
     maxCapacityHint: 'За сколькими питомцами вы можете ухаживать одновременно?',
     additionalServicesOffered: 'Предлагаемые дополнительные услуги',

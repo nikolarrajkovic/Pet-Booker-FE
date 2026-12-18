@@ -7,6 +7,7 @@ import React, {
   useState,
   ReactNode,
 } from 'react';
+import { Platform } from 'react-native';
 import {
   ensureLanguage,
   translate,
@@ -95,6 +96,14 @@ export const LocaleProvider = ({ children }: { children: ReactNode }) => {
         registerDateLanguage(lang);
       });
   }, []);
+
+  // The page's language on the web, so a screen reader reads Serbian and Russian in their own
+  // voice: `<html lang>` stayed `en` whatever was chosen (review 2026-12-16, T22). Serbian is
+  // written in Latin script here, which is what `sr-Latn` says; a bare `sr` reads as Cyrillic.
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    document.documentElement.lang = language === 'sr' ? 'sr-Latn' : language;
+  }, [language]);
 
   const t = useCallback<TFn>((key, params) => translate(language, key, params), [language]);
   const tPlural = useCallback<TPluralFn>(

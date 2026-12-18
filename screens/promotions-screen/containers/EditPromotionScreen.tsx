@@ -339,6 +339,7 @@ function EditPromotionForm({ promotion }: { promotion: Promotion }) {
         </Text>
         <TextInput
           className={`${inputStyle} mb-5`}
+          accessibilityLabel={t('promotions.promotionName')}
           {...form.field('name')}
           value={name}
           onChangeText={setName}
@@ -429,6 +430,7 @@ function EditPromotionForm({ promotion }: { promotion: Promotion }) {
               <Ionicons name="cash-outline" size={18} color="#9CA3AF" style={{ marginRight: 8 }} />
               <TextInput
                 className={`flex-1 py-3.5 text-sm ${textColor}`}
+                accessibilityLabel={t('promotions.budget')}
                 {...form.field('budget')}
                 value={budget}
                 onChangeText={setBudget}
@@ -503,6 +505,9 @@ function EditPromotionForm({ promotion }: { promotion: Promotion }) {
                 </Text>
               ) : null}
               <TextInput
+                accessibilityLabel={
+                  isPercent ? t('promotions.discountPercentage') : t('promotions.discountAmount')
+                }
                 className={`flex-1 py-3.5 text-sm ${textColor}`}
                 // See CurrencyInput: an <input> won't shrink below its intrinsic width in a
                 // flex row without this, pushing the affix outside the box on web.

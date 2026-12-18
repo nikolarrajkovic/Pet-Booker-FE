@@ -1,11 +1,12 @@
 import React, { Children, ReactNode } from 'react';
 import { View, Text, ScrollView, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { BRAND_GREEN, useThemeColors } from '../../hooks/useThemeColors';
+import { BRAND_GREEN } from '../../hooks/useThemeColors';
 import { useResponsive } from '../../hooks/useResponsive';
 import { usePageGutter } from '../../hooks/usePageGutter';
 import { useLocale } from '../../context/LocaleContext';
 import ResponsiveGrid from './ResponsiveGrid';
+import SectionTitle from './SectionTitle';
 
 type RailProps = {
   title: string;
@@ -52,7 +53,6 @@ export default function Rail({
   empty,
   className = '',
 }: RailProps) {
-  const { textColor } = useThemeColors();
   const { isWebLayout, isWide } = useResponsive();
   const gutter = usePageGutter();
   const { t } = useLocale();
@@ -64,9 +64,7 @@ export default function Rail({
     <View className={`mb-3 flex-row items-center justify-between ${gutter.px}`}>
       <View className="flex-row items-center">
         {icon && <Ionicons name={icon} size={20} color={BRAND_GREEN} />}
-        <Text className={`${icon ? 'ml-2' : ''} text-base font-semibold ${textColor}`}>
-          {title}
-        </Text>
+        <SectionTitle className={icon ? 'ml-2' : ''}>{title}</SectionTitle>
       </View>
       {isWebLayout && onSeeAll && !isEmpty && (
         <Pressable
