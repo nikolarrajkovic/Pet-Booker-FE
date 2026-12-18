@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useFormChain } from '../../../hooks/useFormChain';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
@@ -266,7 +266,7 @@ export default function AccountScreen() {
                   shadowOpacity: 0.25,
                   shadowRadius: 3.84,
                 }}>
-                <Ionicons name="camera" size={20} color="white" />
+                <Ionicons name="camera" size={20} color={ON_BRAND_GREEN} />
               </TouchableOpacity>
             </View>
             <TouchableOpacity
@@ -387,9 +387,9 @@ export default function AccountScreen() {
               className="mt-2 items-center rounded-2xl bg-brand-500 py-4"
               style={{ opacity: isSaving ? 0.7 : 1 }}>
               {isSaving ? (
-                <ActivityIndicator color="white" />
+                <ActivityIndicator color={ON_BRAND_GREEN} />
               ) : (
-                <Text className="text-lg font-bold text-white">{t('account.saveChanges')}</Text>
+                <Text className="text-lg font-bold text-brand-900">{t('account.saveChanges')}</Text>
               )}
             </TouchableOpacity>
           </View>

@@ -17,7 +17,7 @@ import { useAdoptionAgreementInfo } from '../../../hooks/useAdoptionAgreementInf
 import { useCommunityGuidelinesGate } from '../../../hooks/useCommunityGuidelinesGate';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { useResource } from '../../../hooks/useResource';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import type { TranslationKey } from '../../../i18n';
 import { formatDateOnly } from '../../../services/date-only';
 import { ApiError, getErrorMessage } from '../../../services/http';
@@ -589,9 +589,9 @@ function RequestForm({ listing, user, today, onSent, onRuleChanged }: FormProps)
           style={{ opacity: submitting ? 0.7 : 1 }}
           className="mt-2 items-center rounded-2xl bg-brand-500 py-4">
           {submitting ? (
-            <ActivityIndicator color="white" />
+            <ActivityIndicator color={ON_BRAND_GREEN} />
           ) : (
-            <Text className="text-lg font-bold text-white">
+            <Text className="text-lg font-bold text-brand-900">
               {t(foster ? 'adoption.sendOffer' : 'adoption.sendRequest')}
             </Text>
           )}

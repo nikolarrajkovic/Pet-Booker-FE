@@ -5,7 +5,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useLocale } from '../../../context/LocaleContext';
 import { providerTypeValue } from '../../../services/service-providers';
 
-import { BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
 export type ApplicationStatus = 'pending' | 'approved' | 'rejected';
 
 /** A viewable image document (absolute URL ready for <Image>). */
@@ -231,10 +231,10 @@ function PartnerApplicationCardItem({
             <Ionicons
               name="checkmark-circle-outline"
               size={16}
-              color="white"
+              color={ON_BRAND_GREEN}
               style={{ marginRight: 4 }}
             />
-            <Text style={{ color: 'white', fontSize: 13, fontWeight: '600' }}>
+            <Text style={{ color: ON_BRAND_GREEN, fontSize: 13, fontWeight: '600' }}>
               {t('admin.approve')}
             </Text>
           </TouchableOpacity>

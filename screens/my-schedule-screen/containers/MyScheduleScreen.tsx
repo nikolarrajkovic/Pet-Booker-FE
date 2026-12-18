@@ -38,7 +38,7 @@ export default function MyScheduleScreen() {
     subtextColor,
     cardBg,
     borderColor,
-    linkText,
+    onHeaderText,
   } = useThemeColors();
   const { t } = useLocale();
   const { isWebLayout } = useResponsive();
@@ -150,7 +150,8 @@ export default function MyScheduleScreen() {
             {(['day', 'week', 'month'] as const).map((view) => {
               const active = selectedView === view;
               const activeBg = isWebLayout ? 'bg-brand-500' : 'bg-white';
-              const activeText = isWebLayout ? 'text-white' : `${linkText}`;
+              // The pill on the phone header is always white, so it takes the light link green.
+              const activeText = isWebLayout ? 'text-brand-900' : 'text-brand-700';
               return (
                 <TouchableOpacity
                   key={view}
@@ -160,7 +161,7 @@ export default function MyScheduleScreen() {
                   onPress={() => setSelectedView(view)}>
                   <Text
                     className={`text-center font-semibold ${
-                      active ? activeText : isWebLayout ? subtextColor : 'text-white'
+                      active ? activeText : isWebLayout ? subtextColor : onHeaderText
                     }`}>
                     {t(`schedule.${view}`)}
                   </Text>

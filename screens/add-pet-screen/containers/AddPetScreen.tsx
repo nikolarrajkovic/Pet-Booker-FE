@@ -11,7 +11,7 @@ import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import * as Location from 'expo-location';
-import { useThemeColors } from '../../../hooks/useThemeColors';
+import { ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useFormChain } from '../../../hooks/useFormChain';
 import { useToast } from '../../../context/ToastContext';
 import { useLocale } from '../../../context/LocaleContext';
@@ -652,9 +652,9 @@ function PetForm({
             onPress={handleSave}
             className="mt-2 items-center rounded-2xl bg-brand-500 py-4">
             {isSubmitting ? (
-              <ActivityIndicator color="white" />
+              <ActivityIndicator color={ON_BRAND_GREEN} />
             ) : (
-              <Text className="text-lg font-bold text-white">{t('addPet.savePet')}</Text>
+              <Text className="text-lg font-bold text-brand-900">{t('addPet.savePet')}</Text>
             )}
           </TouchableOpacity>
         </FormCard>

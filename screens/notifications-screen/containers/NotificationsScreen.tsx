@@ -234,8 +234,10 @@ export default function NotificationsScreen() {
             <TouchableOpacity
               accessibilityRole="button"
               onPress={handleMarkAll}
-              className="h-10 items-center justify-center rounded-full bg-brand-600 px-3">
-              <Text className="text-xs font-semibold text-white">
+              // A lighter green than the header, so it reads as a button; dark green on it is
+              // 7.6:1 in either theme (review 2026-12-16, T22).
+              className="h-10 items-center justify-center rounded-full bg-brand-400 px-3">
+              <Text className="text-xs font-semibold text-brand-900">
                 {t('notifications.markAllRead')}
               </Text>
             </TouchableOpacity>
@@ -280,7 +282,9 @@ export default function NotificationsScreen() {
                   accessibilityRole="button"
                   onPress={() => load()}
                   className="mt-4 rounded-full bg-brand-500 px-5 py-2.5">
-                  <Text className="font-semibold text-white">{t('notifications.tryAgain')}</Text>
+                  <Text className="font-semibold text-brand-900">
+                    {t('notifications.tryAgain')}
+                  </Text>
                 </TouchableOpacity>
               </View>
             ) : notifications.length === 0 ? (

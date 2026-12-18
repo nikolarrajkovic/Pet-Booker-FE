@@ -10,7 +10,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useResponsive } from '../../../hooks/useResponsive';
 import { useBottomInset } from '../../../hooks/useSafeAreaSpacing';
 import { useLocale } from '../../../context/LocaleContext';
@@ -258,9 +258,9 @@ export default function TimeOffScreen() {
               className="mt-4 items-center rounded-xl py-3"
               style={{ backgroundColor: BRAND_GREEN, opacity: !from || saving ? 0.5 : 1 }}>
               {saving ? (
-                <ActivityIndicator color="#ffffff" />
+                <ActivityIndicator color={ON_BRAND_GREEN} />
               ) : (
-                <Text className="font-semibold text-white">{t('timeOff.add')}</Text>
+                <Text className="font-semibold text-brand-900">{t('timeOff.add')}</Text>
               )}
             </TouchableOpacity>
           </View>

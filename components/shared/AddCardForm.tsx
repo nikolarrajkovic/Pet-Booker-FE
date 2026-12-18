@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, Text, TextInput, TouchableOpacity, View } from 'react-native';
-import { BRAND_GREEN, useThemeColors } from '../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../hooks/useThemeColors';
 import { useLocale } from '../../context/LocaleContext';
 import {
   createPaymentMethod,
@@ -159,9 +159,9 @@ export default function AddCardForm({ userId, onSaved, onCancel, makeDefault = f
           className="flex-1 items-center rounded-xl py-3"
           style={{ backgroundColor: BRAND_GREEN, opacity: saving ? 0.7 : 1 }}>
           {saving ? (
-            <ActivityIndicator color="white" />
+            <ActivityIndicator color={ON_BRAND_GREEN} />
           ) : (
-            <Text className="font-semibold text-white">{t('payments.saveCard')}</Text>
+            <Text className="font-semibold text-brand-900">{t('payments.saveCard')}</Text>
           )}
         </TouchableOpacity>
       </View>

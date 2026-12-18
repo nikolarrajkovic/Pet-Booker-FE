@@ -6,7 +6,7 @@ import PrivateImage from '../shared/PrivateImage';
 import { useLocale } from '../../context/LocaleContext';
 import { useResponsive } from '../../hooks/useResponsive';
 import { useBottomInset, useTopInset } from '../../hooks/useSafeAreaSpacing';
-import { BRAND_GREEN, useThemeColors } from '../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../hooks/useThemeColors';
 import { resolveImageUrl } from '../../services/service-providers';
 import type { PetHealthRecordAttachmentDto } from '../../services/pet-health-records';
 
@@ -101,8 +101,9 @@ export default function AttachmentViewer({ attachment, onClose, onOpen }: Props)
                 borderRadius: 14,
                 backgroundColor: BRAND_GREEN,
               }}>
-              <Ionicons name="open-outline" size={18} color="white" />
-              <Text style={{ marginLeft: 8, fontSize: 15, fontWeight: '700', color: 'white' }}>
+              <Ionicons name="open-outline" size={18} color={ON_BRAND_GREEN} />
+              <Text
+                style={{ marginLeft: 8, fontSize: 15, fontWeight: '700', color: ON_BRAND_GREEN }}>
                 {t('health.open')}
               </Text>
             </TouchableOpacity>

@@ -2,7 +2,12 @@ import React, { useState, useCallback } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, ActivityIndicator } from 'react-native';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { BRAND_GREEN, useThemeColors, themeColors } from '../../../hooks/useThemeColors';
+import {
+  BRAND_GREEN,
+  ON_BRAND_GREEN,
+  themeColors,
+  useThemeColors,
+} from '../../../hooks/useThemeColors';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import { useLocale } from '../../../context/LocaleContext';
@@ -135,8 +140,8 @@ export default function MyServicesScreen() {
       }
       className="flex-row items-center rounded-full bg-brand-500 px-4 py-2"
       style={{ opacity: providerId ? 1 : 0.5 }}>
-      <Ionicons name="add" size={16} color="white" />
-      <Text className="ml-1 text-sm font-semibold text-white">{t('myServices.addNew')}</Text>
+      <Ionicons name="add" size={16} color={ON_BRAND_GREEN} />
+      <Text className="ml-1 text-sm font-semibold text-brand-900">{t('myServices.addNew')}</Text>
     </TouchableOpacity>
   );
 

@@ -11,7 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import ResponsiveModal from '../../../components/shared/ResponsiveModal';
 import { ChoiceChips } from '../../../components/shared/ChoiceChips';
 import { useLocale } from '../../../context/LocaleContext';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { formatShortDate } from '../../../i18n/dates';
 import { FosterEndOutcome } from '../../../services/adoption-listings';
 import { FOSTER_CANNOT_CONTINUE_MIN, FOSTER_TEXT_MAX } from '../../../services/adoption-requests';
@@ -107,9 +107,12 @@ function DialogShell({
               opacity: disabled ? 0.6 : 1,
             }}>
             {submitting ? (
-              <ActivityIndicator color="white" />
+              <ActivityIndicator color={tone === 'danger' ? 'white' : ON_BRAND_GREEN} />
             ) : (
-              <Text style={{ color: 'white', fontWeight: '600' }}>{confirmLabel}</Text>
+              <Text
+                style={{ color: tone === 'danger' ? 'white' : ON_BRAND_GREEN, fontWeight: '600' }}>
+                {confirmLabel}
+              </Text>
             )}
           </TouchableOpacity>
         </View>

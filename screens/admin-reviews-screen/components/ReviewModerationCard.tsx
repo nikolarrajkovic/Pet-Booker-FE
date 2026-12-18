@@ -3,7 +3,7 @@ import { View, Text, Image, TouchableOpacity, ActivityIndicator } from 'react-na
 import { Ionicons } from '@expo/vector-icons';
 import { useLocale } from '../../../context/LocaleContext';
 
-import { BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
 export type ReviewStatus = 'pending' | 'approved' | 'rejected';
 
 export type ReviewModerationItem = {
@@ -215,11 +215,12 @@ function ReviewModerationCardItem({
               opacity: busy ? 0.6 : 1,
             }}>
             {busy ? (
-              <ActivityIndicator size="small" color="white" />
+              <ActivityIndicator size="small" color={ON_BRAND_GREEN} />
             ) : (
               <>
-                <Ionicons name="checkmark-circle-outline" size={18} color="white" />
-                <Text style={{ color: 'white', fontWeight: '700', fontSize: 14, marginLeft: 6 }}>
+                <Ionicons name="checkmark-circle-outline" size={18} color={ON_BRAND_GREEN} />
+                <Text
+                  style={{ color: ON_BRAND_GREEN, fontWeight: '700', fontSize: 14, marginLeft: 6 }}>
                   {t('admin.approve')}
                 </Text>
               </>

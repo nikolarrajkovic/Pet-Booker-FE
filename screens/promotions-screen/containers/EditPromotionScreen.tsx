@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useFormChain } from '../../../hooks/useFormChain';
 import { useCurrency } from '../../../hooks/useCurrency';
 import { useToast } from '../../../context/ToastContext';
@@ -116,7 +116,7 @@ function PromotionMissing() {
 function EditPromotionForm({ promotion }: { promotion: Promotion }) {
   const gutter = usePageGutter();
   const navigation = useNavigation();
-  const { isDarkMode, cardBg, textColor, subtextColor, borderColor, inputBg, linkText } =
+  const { isDarkMode, cardBg, textColor, subtextColor, borderColor, inputBg, linkText, hex } =
     useThemeColors();
   const { showError } = useToast();
   const { t } = useLocale();
@@ -283,7 +283,7 @@ function EditPromotionForm({ promotion }: { promotion: Promotion }) {
               })
             }
             className="h-10 w-10 items-center justify-center rounded-full bg-white/20">
-            <Ionicons name="bar-chart-outline" size={18} color="white" />
+            <Ionicons name="bar-chart-outline" size={18} color={hex.onHeader} />
           </TouchableOpacity>
         ) : undefined
       }
@@ -480,10 +480,10 @@ function EditPromotionForm({ promotion }: { promotion: Promotion }) {
                     <MaterialCommunityIcons
                       name={opt.icon}
                       size={16}
-                      color={active ? 'white' : '#9CA3AF'}
+                      color={active ? ON_BRAND_GREEN : '#9CA3AF'}
                     />
                     <Text
-                      className={`ml-1.5 text-sm font-semibold ${active ? 'text-white' : subtextColor}`}>
+                      className={`ml-1.5 text-sm font-semibold ${active ? 'text-brand-900' : subtextColor}`}>
                       {opt.label}
                     </Text>
                   </TouchableOpacity>
@@ -530,9 +530,11 @@ function EditPromotionForm({ promotion }: { promotion: Promotion }) {
           className="mb-3 items-center rounded-2xl bg-brand-500 py-4"
           style={{ opacity: isSubmitting ? 0.7 : 1 }}>
           {isSubmitting ? (
-            <ActivityIndicator color="white" />
+            <ActivityIndicator color={ON_BRAND_GREEN} />
           ) : (
-            <Text className="text-base font-bold text-white">{t('promotions.saveChanges')}</Text>
+            <Text className="text-base font-bold text-brand-900">
+              {t('promotions.saveChanges')}
+            </Text>
           )}
         </TouchableOpacity>
 

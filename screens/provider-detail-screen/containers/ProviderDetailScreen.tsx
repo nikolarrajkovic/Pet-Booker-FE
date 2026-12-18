@@ -7,7 +7,7 @@ import { ScrollView, Text, View, TouchableOpacity, ActivityIndicator } from 'rea
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { useAuth } from '../../../context/AuthContext';
 import { Ionicons } from '@expo/vector-icons';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useResource } from '../../../hooks/useResource';
 import { serviceDetailParams } from '../../../navigation/linking';
 import { linkTo } from '../../../navigation/links';
@@ -335,8 +335,8 @@ export default function ProviderDetailScreen() {
                             </View>
                           ) : (
                             <View className="mt-2 flex-row items-center rounded-full bg-brand-500 px-4 py-1.5">
-                              <Ionicons name="calendar-outline" size={13} color="white" />
-                              <Text className="ml-1 text-xs font-bold text-white">
+                              <Ionicons name="calendar-outline" size={13} color={ON_BRAND_GREEN} />
+                              <Text className="ml-1 text-xs font-bold text-brand-900">
                                 {t('providerDetail.book')}
                               </Text>
                             </View>

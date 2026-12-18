@@ -19,7 +19,7 @@ import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { useFormChain, type FieldSpec } from '../../../hooks/useFormChain';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { useResource } from '../../../hooks/useResource';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import type { TranslationKey } from '../../../i18n';
 import { decimalInput } from '../../../services/decimal-input';
 import { getErrorMessage } from '../../../services/http';
@@ -510,13 +510,13 @@ function HealthRecordForm({ initial, recordId, today, dueSoonDays, onSaved }: Fo
           style={{ opacity: isSubmitting ? 0.7 : 1 }}
           className="mt-2 items-center rounded-2xl bg-brand-500 py-4">
           {uploading ? (
-            <Text className="text-lg font-bold text-white">
+            <Text className="text-lg font-bold text-brand-900">
               {t('health.uploading', { n: uploading.n, total: uploading.total })}
             </Text>
           ) : isSubmitting ? (
-            <ActivityIndicator color="white" />
+            <ActivityIndicator color={ON_BRAND_GREEN} />
           ) : (
-            <Text className="text-lg font-bold text-white">{t('health.save')}</Text>
+            <Text className="text-lg font-bold text-brand-900">{t('health.save')}</Text>
           )}
         </Pressable>
       </FormCard>

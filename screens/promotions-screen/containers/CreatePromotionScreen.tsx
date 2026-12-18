@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useCurrency } from '../../../hooks/useCurrency';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
@@ -199,7 +199,7 @@ export default function CreatePromotionScreen() {
                       className={`mr-3 h-5 w-5 items-center justify-center rounded-full border-2 ${
                         selected ? 'border-brand-500 bg-brand-500' : 'border-gray-400'
                       }`}>
-                      {selected && <Ionicons name="checkmark" size={12} color="white" />}
+                      {selected && <Ionicons name="checkmark" size={12} color={ON_BRAND_GREEN} />}
                     </View>
                     <View className="flex-1">
                       <Text
@@ -249,10 +249,10 @@ export default function CreatePromotionScreen() {
                   <MaterialCommunityIcons
                     name={opt.icon}
                     size={16}
-                    color={active ? 'white' : '#9CA3AF'}
+                    color={active ? ON_BRAND_GREEN : '#9CA3AF'}
                   />
                   <Text
-                    className={`ml-1.5 text-sm font-semibold ${active ? 'text-white' : subtextColor}`}>
+                    className={`ml-1.5 text-sm font-semibold ${active ? 'text-brand-900' : subtextColor}`}>
                     {opt.label}
                   </Text>
                 </TouchableOpacity>
@@ -367,9 +367,11 @@ export default function CreatePromotionScreen() {
             className="mt-4 items-center rounded-2xl bg-brand-500 py-4"
             style={{ opacity: isSubmitting ? 0.6 : 1 }}>
             {isSubmitting ? (
-              <ActivityIndicator color="white" />
+              <ActivityIndicator color={ON_BRAND_GREEN} />
             ) : (
-              <Text className="text-base font-bold text-white">{t('promotions.createOffer')}</Text>
+              <Text className="text-base font-bold text-brand-900">
+                {t('promotions.createOffer')}
+              </Text>
             )}
           </TouchableOpacity>
         </FormCard>

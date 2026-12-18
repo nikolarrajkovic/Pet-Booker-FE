@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useLocale } from '../../../context/LocaleContext';
 import { providerTypeValue } from '../../../services/service-providers';
 
-import { BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
 export type PartnerStatus = 'active' | 'timeout' | 'banned';
 
 export type Partner = {
@@ -137,7 +137,7 @@ function PartnerCardItem({
               borderWidth: 2,
               borderColor: cardBg,
             }}>
-            <Ionicons name="checkmark" size={11} color="white" />
+            <Ionicons name="checkmark" size={11} color={ON_BRAND_GREEN} />
           </View>
         )}
       </View>

@@ -211,7 +211,7 @@ export default function TopBar() {
                 cursor: 'pointer',
               } as any
             }>
-            <Text className="text-sm font-bold text-white">{t('login.signIn')}</Text>
+            <Text className="text-sm font-bold text-brand-900">{t('login.signIn')}</Text>
           </Pressable>
         </View>
       ) : (
@@ -252,7 +252,7 @@ export default function TopBar() {
             <View
               className="items-center justify-center rounded-full"
               style={{ width: 32, height: 32, backgroundColor: BRAND_GREEN }}>
-              <Text className="text-xs font-bold text-white">{initials}</Text>
+              <Text className="text-xs font-bold text-brand-900">{initials}</Text>
             </View>
             {!!displayName && (
               <Text

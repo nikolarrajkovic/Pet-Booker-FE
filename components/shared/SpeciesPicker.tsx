@@ -102,7 +102,7 @@ export default function SpeciesPicker({
                 {species.emoji}
               </Text>
               <Text
-                className={`text-xs font-medium ${selected ? 'text-white' : isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                className={`text-xs font-medium ${selected ? 'text-brand-900' : isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>
                 {tEnum('petSpeciesType', species.value, species.label)}
               </Text>
             </TouchableOpacity>

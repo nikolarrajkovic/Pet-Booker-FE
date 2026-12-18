@@ -132,6 +132,7 @@ export default function ProfileScreen() {
     textColor,
     subtextColor,
     borderColor,
+    onHeaderText,
   } = useThemeColors();
   const { signOut, isPartner, isAdmin, isProviderProfile, currentUser, isLoggedIn } = useAuth();
   const { t } = useLocale();
@@ -245,13 +246,13 @@ export default function ProfileScreen() {
       headerChildren={
         isWebLayout ? undefined : (
           <>
-            <Text className="mb-6 text-2xl font-bold text-white">{t('profile.title')}</Text>
+            <Text className={`mb-6 text-2xl font-bold ${onHeaderText}`}>{t('profile.title')}</Text>
             <View
               className={`${isDarkMode ? 'bg-[#243447]' : 'bg-brand-400'} mb-8 flex-row items-center rounded-2xl p-4`}>
               <Avatar uri={avatarUri} name={avatarName} size={64} className="mr-4" />
               <View className="flex-1">
-                <Text className="text-lg font-bold text-white">{fullName}</Text>
-                {email ? <Text className="mt-1 text-sm text-brand-100">{email}</Text> : null}
+                <Text className={`text-lg font-bold ${onHeaderText}`}>{fullName}</Text>
+                {email ? <Text className={`mt-1 text-sm ${onHeaderText}`}>{email}</Text> : null}
               </View>
             </View>
           </>

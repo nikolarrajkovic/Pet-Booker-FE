@@ -72,7 +72,7 @@ export default function MessageBubble({
           </View>
         ) : null}
         {body ? (
-          <Text className={`text-[15px] leading-5 ${isMine ? 'text-white' : textColor}`}>
+          <Text className={`text-[15px] leading-5 ${isMine ? 'text-brand-900' : textColor}`}>
             {body}
           </Text>
         ) : null}

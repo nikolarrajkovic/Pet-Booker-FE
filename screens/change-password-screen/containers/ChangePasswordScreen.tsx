@@ -8,7 +8,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
-import { useThemeColors } from '../../../hooks/useThemeColors';
+import { ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useFormChain } from '../../../hooks/useFormChain';
 import { useToast } from '../../../context/ToastContext';
 import { useLocale } from '../../../context/LocaleContext';
@@ -106,9 +106,9 @@ export default function ChangePasswordScreen() {
             className="mt-2 items-center rounded-2xl bg-brand-500 py-4"
             style={{ opacity: isSubmitting ? 0.7 : 1 }}>
             {isSubmitting ? (
-              <ActivityIndicator color="white" />
+              <ActivityIndicator color={ON_BRAND_GREEN} />
             ) : (
-              <Text className="text-lg font-bold text-white">
+              <Text className="text-lg font-bold text-brand-900">
                 {t('changePassword.updatePassword')}
               </Text>
             )}

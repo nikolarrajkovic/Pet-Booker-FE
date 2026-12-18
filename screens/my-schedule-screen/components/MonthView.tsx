@@ -162,7 +162,7 @@ export default function MonthView({
                           isToday ? 'bg-brand-500' : ''
                         }`}>
                         <Text
-                          className={`text-xs font-semibold ${isToday ? 'text-white' : textColor}`}>
+                          className={`text-xs font-semibold ${isToday ? 'text-brand-900' : textColor}`}>
                           {day.getDate()}
                         </Text>
                       </View>

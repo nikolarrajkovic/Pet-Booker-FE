@@ -129,7 +129,7 @@ export default function MapViewComponent({
                     highlighted ? 'border-brand-600 bg-brand-500' : 'border-gray-200 bg-white'
                   }`}>
                   <Text
-                    className={`text-xs font-bold ${highlighted ? 'text-white' : 'text-gray-900'}`}>
+                    className={`text-xs font-bold ${highlighted ? 'text-brand-900' : 'text-gray-900'}`}>
                     {label.text}
                   </Text>
                 </View>

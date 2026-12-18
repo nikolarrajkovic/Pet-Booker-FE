@@ -739,16 +739,16 @@ export default function ApplicationReviewScreen() {
                 opacity: isSubmitting ? 0.7 : 1,
               }}>
               {isSubmitting ? (
-                <ActivityIndicator color="white" />
+                <ActivityIndicator color={ON_BRAND_GREEN} />
               ) : (
                 <>
                   <Ionicons
                     name="checkmark-circle-outline"
                     size={18}
-                    color="white"
+                    color={ON_BRAND_GREEN}
                     style={{ marginRight: 6 }}
                   />
-                  <Text style={{ color: 'white', fontSize: 15, fontWeight: '700' }}>
+                  <Text style={{ color: ON_BRAND_GREEN, fontSize: 15, fontWeight: '700' }}>
                     {t('admin.approveApplication')}
                   </Text>
                 </>
@@ -819,7 +819,7 @@ export default function ApplicationReviewScreen() {
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <Ionicons name="close" size={26} color="white" />
+            <Ionicons name="close" size={26} color={ON_BRAND_GREEN} />
           </TouchableOpacity>
           <Text
             style={{

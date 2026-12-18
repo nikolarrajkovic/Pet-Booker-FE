@@ -4,7 +4,7 @@ import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { useLocale } from '../../../context/LocaleContext';
 import { formatMoney } from '../../../services/currency';
 
-import { BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, themeColors } from '../../../hooks/useThemeColors';
 // 'expired': a request nobody answered before its start time; it can no longer be accepted.
 export type RequestStatus = 'new' | 'accepted' | 'declined' | 'expired';
 
@@ -349,8 +349,13 @@ function RequestCard({
               onPress={() => onAccept(request.id)}
               activeOpacity={0.7}
               className="flex-1 flex-row items-center justify-center rounded-br-2xl bg-brand-500 py-4">
-              <Ionicons name="checkmark" size={16} color="white" style={{ marginRight: 6 }} />
-              <Text className="text-sm font-semibold text-white">{t('requests.accept')}</Text>
+              <Ionicons
+                name="checkmark"
+                size={16}
+                color={ON_BRAND_GREEN}
+                style={{ marginRight: 6 }}
+              />
+              <Text className="text-sm font-semibold text-brand-900">{t('requests.accept')}</Text>
             </TouchableOpacity>
           ) : null}
         </View>

@@ -61,7 +61,10 @@ export default function AlertHost() {
                 className={`min-w-[96px] items-center rounded-xl px-4 py-3 ${
                   isCancel ? `border ${borderColor}` : isDestructive ? 'bg-red-500' : 'bg-brand-500'
                 }`}>
-                <Text className={`font-semibold ${isCancel ? textColor : 'text-white'}`}>
+                <Text
+                  className={`font-semibold ${
+                    isCancel ? textColor : isDestructive ? 'text-white' : 'text-brand-900'
+                  }`}>
                   {button.text ?? t('common.ok')}
                 </Text>
               </TouchableOpacity>

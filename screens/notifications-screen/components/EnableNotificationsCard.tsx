@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocale } from '../../../context/LocaleContext';
 import { usePageGutter } from '../../../hooks/usePageGutter';
+import { ON_BRAND_GREEN } from '../../../hooks/useThemeColors';
 
 interface EnableNotificationsCardProps {
   isDarkMode: boolean;
@@ -24,7 +25,7 @@ export default function EnableNotificationsCard({
       className={`${enableModalBg} ${gutter.mx} mt-4 rounded-2xl border p-6 ${isDarkMode ? 'border-[#243447]' : 'border-green-100'}`}>
       <View className="mb-4 items-center">
         <View className="mb-3 h-16 w-16 items-center justify-center rounded-full bg-brand-500">
-          <Ionicons name="notifications" size={28} color="white" />
+          <Ionicons name="notifications" size={28} color={ON_BRAND_GREEN} />
         </View>
         <Text className={`text-base font-bold ${isDarkMode ? 'text-white' : 'text-gray-900'} mb-2`}>
           {t('notificationSettings.enableTitle')}
@@ -37,7 +38,7 @@ export default function EnableNotificationsCard({
         accessibilityRole="button"
         className="mb-2 rounded-xl bg-brand-500 py-3"
         onPress={onEnable}>
-        <Text className="text-center text-base font-semibold text-white">
+        <Text className="text-center text-base font-semibold text-brand-900">
           {t('notificationSettings.enableCta')}
         </Text>
       </TouchableOpacity>

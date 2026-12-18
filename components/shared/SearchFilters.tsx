@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Slider from '@react-native-community/slider';
-import { BRAND_GREEN, useThemeColors } from '../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../hooks/useThemeColors';
 import { useCurrency } from '../../hooks/useCurrency';
 import { useEnums } from '../../context/EnumsContext';
 import { useLocale } from '../../context/LocaleContext';
@@ -192,7 +192,7 @@ export default function SearchFilters({
           className={`h-5 w-5 items-center justify-center rounded border ${
             value.onSaleOnly ? 'border-brand-500 bg-brand-500' : borderColor
           }`}>
-          {value.onSaleOnly && <Ionicons name="checkmark" size={13} color="white" />}
+          {value.onSaleOnly && <Ionicons name="checkmark" size={13} color={ON_BRAND_GREEN} />}
         </View>
       </TouchableOpacity>
 
@@ -406,7 +406,7 @@ export default function SearchFilters({
               }`}>
               <Text
                 className={`text-center text-sm font-medium ${
-                  value.minimumRating === rating ? 'text-white' : subtextColor
+                  value.minimumRating === rating ? 'text-brand-900' : subtextColor
                 }`}>
                 {rating === 'Any' ? t('shared.any') : rating}
               </Text>
