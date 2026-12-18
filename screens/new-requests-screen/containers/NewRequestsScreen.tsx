@@ -7,6 +7,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import { useLocale } from '../../../context/LocaleContext';
 import { getErrorMessage } from '../../../services/http';
+import { showAlert } from '../../../services/alert';
 import { subscribeResource } from '../../../services/cache';
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import ScreenLayout from '../../../components/shared/ScreenLayout';
@@ -263,7 +264,7 @@ export default function NewRequestsScreen() {
 
   // Accept/decline use the dedicated /bookings/{id}/confirm|decline endpoints.
   // Both are server-guarded to bookings still in ServiceRequestedByUser.
-  const handleAccept = async (id: number) => {
+  const accept = async (id: number) => {
     if (busyId !== null) return;
     setBusyId(id);
     try {
@@ -271,11 +272,23 @@ export default function NewRequestsScreen() {
       // rather than refetching every one of the partner's bookings to learn one status.
       const updated = await confirmBooking(id);
       applyDecision(updated);
+      showSuccess(t('requests.accepted'));
     } catch (e) {
       showError(getErrorMessage(e, t('requests.acceptFailed')));
     } finally {
       setBusyId(null);
     }
+  };
+
+  // Accepting tells the customer at once and can't be taken back here, so it asks first; it was
+  // one tap with nothing said afterwards (review 2026-12-16, T23).
+  const handleAccept = (id: number) => {
+    if (busyId !== null) return;
+    const pet = filtered.find((r) => r.id === id)?.petName ?? '';
+    showAlert(t('requests.acceptTitle'), t('requests.acceptMessage', { pet }), [
+      { text: t('common.no'), style: 'cancel' },
+      { text: t('requests.accept'), onPress: () => accept(id) },
+    ]);
   };
 
   // Re-price a request before accepting it: POST /bookings/{id}/adjust-price with the service

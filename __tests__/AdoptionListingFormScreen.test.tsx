@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { describeBothLayouts, setPlatform } from './test-utils';
 import { clearCache } from '../services/cache';
 import { ApiError } from '../services/http';
@@ -45,6 +45,9 @@ jest.mock('../context/ToastContext', () => ({
 const mockNavigate = jest.fn();
 const mockReplace = jest.fn();
 const mockGoBack = jest.fn();
+const mockDispatch = jest.fn();
+// The unsaved-changes guard (T23): whether it is on, and what it does when the form is left.
+const mockPreventRemove = jest.fn();
 let mockRoute: { name: string; params: Record<string, unknown> } = {
   name: 'CreateAdoptionListing',
   params: {},
@@ -57,9 +60,11 @@ jest.mock('@react-navigation/native', () => ({
     canGoBack: () => true,
     goBack: mockGoBack,
     popTo: jest.fn(),
+    dispatch: mockDispatch,
   }),
   useRoute: () => ({ key: 'k', ...mockRoute }),
   useFocusEffect: jest.fn(),
+  usePreventRemove: (prevent: boolean, onLeave: unknown) => mockPreventRemove(prevent, onLeave),
 }));
 
 let mockListing: AdoptionListingDto = listingFixture({ isMine: true, openRequestCount: 0 });
@@ -176,6 +181,26 @@ describeBothLayouts('AdoptionListingFormScreen', ({ renderScreen }) => {
     );
     expect(mockShowSuccess).toHaveBeenCalledWith('Changes saved');
     expect(mockGoBack).toHaveBeenCalled();
+  });
+
+  it('asks before an edited listing is left, and not once it is saved', async () => {
+    edit();
+    renderScreen(<AdoptionListingFormScreen />);
+    const guardOn = () => mockPreventRemove.mock.calls.at(-1)![0] as boolean;
+    const leave = () =>
+      (mockPreventRemove.mock.calls.at(-1)![1] as (e: object) => void)({
+        data: { action: { type: 'GO_BACK' } },
+      });
+
+    const title = await screen.findByLabelText('Title');
+    expect(guardOn()).toBe(false);
+    fireEvent.changeText(title, 'Mila is looking for a home');
+    expect(guardOn()).toBe(true);
+
+    fireEvent.press(screen.getByText('Save and send for review'));
+    await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(1));
+    act(() => leave());
+    expect(mockDispatch).toHaveBeenCalledWith({ type: 'GO_BACK' });
   });
 
   it('warns that a text change sends an approved listing back to review', async () => {

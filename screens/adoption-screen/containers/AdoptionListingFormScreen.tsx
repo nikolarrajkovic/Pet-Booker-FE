@@ -67,6 +67,7 @@ import {
   type ListingFormValues,
 } from '../listingForm';
 import { validateListing, type ListingField } from '../listingValidation';
+import { useFormBaseline, useUnsavedChangesGuard } from '../../../hooks/useUnsavedChangesGuard';
 
 const EXOTIC: readonly number[] = [
   PetSpecies.Parrot,
@@ -257,6 +258,9 @@ function ListingForm({
   // The server's word on a field (the content filter), until the field changes.
   const [serverErrors, setServerErrors] = useState<Record<string, string>>({});
   const gate = useCommunityGuidelinesGate();
+  // Leaving asks while the form differs from what it opened with (review 2026-12-16, T23).
+  const { dirty } = useFormBaseline(values);
+  const { release } = useUnsavedChangesGuard(dirty);
   const set = <K extends keyof ListingFormValues>(key: K, value: ListingFormValues[K]) => {
     setValues((v) => ({ ...v, [key]: value }));
     setServerErrors((e) => (e[key] ? { ...e, [key]: '' } : e));
@@ -310,6 +314,7 @@ function ListingForm({
           ? t('adoption.submittedToast')
           : t('adoption.savedToast')
       );
+      release();
       onSaved(saved);
     } catch (error) {
       if (error instanceof ApiError && error.status === 413)

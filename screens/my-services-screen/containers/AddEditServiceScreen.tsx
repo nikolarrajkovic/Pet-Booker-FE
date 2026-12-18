@@ -1,5 +1,5 @@
 import { parseAmount } from '../../../services/amount';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -16,6 +16,7 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useFormChain } from '../../../hooks/useFormChain';
+import { useFormBaseline, useUnsavedChangesGuard } from '../../../hooks/useUnsavedChangesGuard';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import { useLocale } from '../../../context/LocaleContext';
@@ -418,6 +419,39 @@ export default function AddEditServiceScreen() {
   const customerPlace = currentAddress ? servicePlace(previewService, provider) : null;
   const customerSeesMap = serviceLocationRole(previewService) === 'place';
 
+  // Leaving asks while an edit isn't saved (review 2026-12-16, T23): this is the longest form in
+  // the app, and Back dropped all of it.
+  const { dirty, markClean } = useFormBaseline({
+    serviceType,
+    serviceName,
+    description,
+    serviceImages,
+    mainImageIndex,
+    pricingTiers,
+    pricingUnit,
+    maxPetCapacity,
+    additionalServices,
+    isActive,
+    minWeightKg,
+    maxWeightKg,
+    noticeHours,
+    depositKind,
+    depositValue,
+    supportsLiveTracking,
+    acceptedPayments,
+    venue,
+    visitMinutes,
+    workingHours,
+    acceptedSpecies,
+    pickedAddress,
+    useProviderLocation,
+  });
+  const { release } = useUnsavedChangesGuard(dirty);
+  const dirtyRef = useRef(dirty);
+  useEffect(() => {
+    dirtyRef.current = dirty;
+  });
+
   const isFirstService = !isEdit && provider?.serviceCount === 0;
   // Weekday hours for the first service, unless the partner has already set some.
   useEffect(() => {
@@ -425,7 +459,9 @@ export default function AddEditServiceScreen() {
     setWorkingHours((cur) =>
       Object.values(cur).some((d) => d.enabled) ? cur : FIRST_SERVICE_HOURS
     );
-  }, [isFirstService]);
+    // The suggested hours are where the form starts, not an edit of the partner's.
+    if (!dirtyRef.current) markClean();
+  }, [isFirstService, markClean]);
 
   // Only the kinds the partner offers (G13), plus the service's own when editing one saved
   // before they narrowed the list. Every kind until the provider has loaded.
@@ -815,6 +851,7 @@ export default function AddEditServiceScreen() {
           showError(t('addEditService.hoursSaveFailed'));
         }
       }
+      release();
       navigation.goBack();
     } catch (e) {
       showError(getErrorMessage(e, t('addEditService.saveFailed')));
@@ -835,6 +872,7 @@ export default function AddEditServiceScreen() {
           setIsSaving(true);
           try {
             await deleteService(serviceId);
+            release();
             navigation.goBack();
           } catch (e) {
             showError(getErrorMessage(e, t('myServices.deleteFailed')));

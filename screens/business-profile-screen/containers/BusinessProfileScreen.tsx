@@ -40,6 +40,7 @@ import { addressWithDetails } from '../../../services/geocoding';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { useResponsive } from '../../../hooks/useResponsive';
 import { DEFAULT_LOCATION } from '../../../hooks/useLocation';
+import { useFormBaseline, useUnsavedChangesGuard } from '../../../hooks/useUnsavedChangesGuard';
 
 /**
  * A partner's business profile: the name customers see, how to reach them, their experience and
@@ -103,6 +104,22 @@ export default function BusinessProfileScreen() {
   } | null>(null);
   const [pickerVisible, setPickerVisible] = useState(false);
 
+  // Leaving asks while an edit isn't saved (review 2026-12-16, T23). Clean once loaded and after
+  // each save: the server normalises some values (the phone), so the stored record would differ.
+  const { dirty, markClean } = useFormBaseline({
+    name,
+    contactEmail,
+    phone,
+    years,
+    about,
+    oneJobAtATime,
+    offeredTypes,
+    address,
+    removeAddress,
+    newPhoto,
+  });
+  useUnsavedChangesGuard(dirty);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -122,6 +139,7 @@ export default function BusinessProfileScreen() {
         setYears(dto.yearsOfExperience != null ? String(dto.yearsOfExperience) : '');
         setAbout(dto.about ?? '');
         setOneJobAtATime(!!dto.oneJobAtATime);
+        markClean();
       } catch (e) {
         if (!cancelled) setLoadError(getErrorMessage(e, t('businessProfile.loadFailed')));
       } finally {
@@ -131,7 +149,7 @@ export default function BusinessProfileScreen() {
     return () => {
       cancelled = true;
     };
-  }, [providerId, t]);
+  }, [providerId, t, markClean]);
 
   useEffect(() => {
     let cancelled = false;
@@ -195,6 +213,7 @@ export default function BusinessProfileScreen() {
       setAddress(null);
       setRemoveAddress(false);
       setNewPhoto(null);
+      markClean();
       showSuccess(t('businessProfile.saved'));
     } catch (e) {
       // Names customers see are unique: say so where the name is, not in a toast.

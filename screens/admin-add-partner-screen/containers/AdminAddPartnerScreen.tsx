@@ -16,6 +16,7 @@ import { LANGUAGES } from '../../../i18n';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { useResponsive } from '../../../hooks/useResponsive';
 import StepProgress from '../../../components/shared/StepProgress';
+import { useFormBaseline, useUnsavedChangesGuard } from '../../../hooks/useUnsavedChangesGuard';
 
 export default function AdminAddPartnerScreen() {
   const gutter = usePageGutter();
@@ -65,6 +66,12 @@ export default function AdminAddPartnerScreen() {
   }, [formData.businessName, formData.fullName]);
 
   const totalSteps = 2;
+
+  // Back goes to the step before, and leaving asks while anything is filled in: Back used to
+  // leave from either step and drop everything (review 2026-12-16, T23).
+  const previousStep = step > 1 ? () => setStep(step - 1) : null;
+  const { dirty } = useFormBaseline({ formData, inviteLanguage });
+  const { release } = useUnsavedChangesGuard(dirty, { previousStep });
 
   const themeProps = {
     isDarkMode,
@@ -122,6 +129,7 @@ export default function AdminAddPartnerScreen() {
           : null,
         language: inviteLanguage,
       });
+      release();
       showAlert(t('admin.partnerInvitedTitle'), t('admin.partnerInvitedMsg', { name, email }), [
         { text: t('admin.ok'), onPress: () => leaveTo('AdminPartners') },
       ]);
@@ -173,6 +181,7 @@ export default function AdminAddPartnerScreen() {
       narrow
       headerVariant="standard"
       showBackButton
+      onBackPress={previousStep ?? undefined}
       headerTitle={t('admin.addPartnerTitle')}
       headerSubtitle={t('admin.addPartnerSubtitle')}
       contentBg={bgColor}

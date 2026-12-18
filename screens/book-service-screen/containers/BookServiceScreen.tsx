@@ -64,6 +64,7 @@ import {
 } from '../../../services/service-addons';
 import { addressWithDetails } from '../../../services/geocoding';
 import { getBookingQuote, type BookingQuote } from '../../../services/booking-quote';
+import { missingStep as whatIsMissing } from '../missingStep';
 import { sortPricingOptions } from '../../../services/service-pricing-options';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import { useResource } from '../../../hooks/useResource';
@@ -813,6 +814,8 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
   ]);
 
   const quoteKey = quoteRequest ? JSON.stringify(quoteRequest) : null;
+  // Asking for the same price again after it failed: the request itself hasn't changed.
+  const [quoteAttempt, setQuoteAttempt] = useState(0);
 
   useEffect(() => {
     if (!quoteKey || !quoteRequest) {
@@ -836,7 +839,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
     // quoteKey is the value-identity of quoteRequest; depending on the object would refire
     // whenever it's rebuilt with equal contents.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [quoteKey]);
+  }, [quoteKey, quoteAttempt]);
 
   const quote = quoteState.quote;
 
@@ -1071,21 +1074,17 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
     ? []
     : cart.sections.filter((s) => s.service.id !== selectedService.id);
 
-  // Why Continue is greyed out, in the order the form asks. A disabled button with no reason
-  // left people re-checking every section to find the one step they had not done.
-  const missingStep = canContinue
-    ? null
-    : tooMany
-      ? t('bookService.tooManyAppointments', { max: MAX_BATCH_APPOINTMENTS })
-      : !optionChosen
-        ? t('bookService.needDuration')
-        : !startDateTime
-          ? t('bookService.needTime')
-          : selectedPets.length === 0
-            ? t('bookService.needPet')
-            : !addressesProvided
-              ? t('bookService.needAddress')
-              : null;
+  // Why Continue is greyed out, in the order the form asks (missingStep.ts), the price included.
+  const missing = whatIsMissing({
+    canContinue,
+    tooMany,
+    optionChosen,
+    hasStart: !!startDateTime,
+    petCount: selectedPets.length,
+    addressesProvided,
+    quoteLoading: quoteState.loading,
+    quoteFailed: quoteState.failed,
+  });
   // Before the quote, the figure is the service alone: extras are priced by the server once the
   // time and pet are known. It used to read as the final total with an extra already picked.
   const extrasPending = !quote && selectedAddonDefs.length > 0;
@@ -2103,8 +2102,21 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
             </Text>
           </TouchableOpacity>
         ) : null}
-        {missingStep ? (
-          <Text className={`mt-2 text-center text-xs ${subtextColor}`}>{missingStep}</Text>
+        {missing ? (
+          <View className="mt-2 flex-row flex-wrap items-center justify-center">
+            <Text className={`text-center text-xs ${subtextColor}`}>
+              {t(missing.key, { max: MAX_BATCH_APPOINTMENTS })}
+            </Text>
+            {missing.retry ? (
+              <TouchableOpacity
+                accessibilityRole="button"
+                onPress={() => setQuoteAttempt((n) => n + 1)}
+                hitSlop={{ top: 12, bottom: 12, left: 8, right: 8 }}
+                className="ml-2">
+                <Text className={`text-xs font-semibold ${linkText}`}>{t('common.retry')}</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
         ) : null}
       </StickyFooter>
 

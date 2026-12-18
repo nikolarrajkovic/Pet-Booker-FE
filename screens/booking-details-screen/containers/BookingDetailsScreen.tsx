@@ -37,6 +37,7 @@ import AdminBookingActions from '../components/AdminBookingActions';
 import ChangeTimeModal from '../components/ChangeTimeModal';
 import { useToast } from '../../../context/ToastContext';
 import { getErrorMessage } from '../../../services/http';
+import { showAlert } from '../../../services/alert';
 import { formatMoney } from '../../../services/currency';
 import {
   ApprovalStatus,
@@ -503,11 +504,25 @@ export default function BookingDetailsScreen() {
                   <TouchableOpacity
                     accessibilityRole="button"
                     disabled={answering !== null}
+                    // Declining withdraws the whole request, so it asks first (review
+                    // 2026-12-16, T23); accepting confirms what the customer came for.
                     onPress={() =>
-                      answer(
-                        'declinePrice',
-                        () => declinePriceChange(dto.id ?? bookingId),
-                        t('bookingDetails.priceDeclined')
+                      showAlert(
+                        t('bookingDetails.declinePriceTitle'),
+                        t('bookingDetails.declinePriceMessage'),
+                        [
+                          { text: t('common.no'), style: 'cancel' },
+                          {
+                            text: t('bookingDetails.declinePrice'),
+                            style: 'destructive',
+                            onPress: () =>
+                              answer(
+                                'declinePrice',
+                                () => declinePriceChange(dto.id ?? bookingId),
+                                t('bookingDetails.priceDeclined')
+                              ),
+                          },
+                        ]
                       )
                     }
                     className={`flex-1 items-center rounded-xl border py-2.5 ${borderColor}`}>

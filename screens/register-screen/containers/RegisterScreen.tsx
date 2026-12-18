@@ -24,6 +24,7 @@ import { AddressDto } from '../../../services/service-providers';
 import { addressWithDetails } from '../../../services/geocoding';
 import { showAlert } from '../../../services/alert';
 import { DEFAULT_LOCATION } from '../../../hooks/useLocation';
+import { useFormBaseline, useUnsavedChangesGuard } from '../../../hooks/useUnsavedChangesGuard';
 import { savePendingProfile, type PendingPhoto } from '../../../services/pending-profile';
 
 type RootStackParamList = {
@@ -171,6 +172,22 @@ export default function RegisterScreen() {
   const [termsError, setTermsError] = useState('');
   const touch = (field: string) => setTouched((prev) => ({ ...prev, [field]: true }));
 
+  // Ten fields and an address: Back asks before they are lost (review 2026-12-16, T23).
+  const { dirty } = useFormBaseline({
+    username,
+    email,
+    firstName,
+    lastName,
+    phone,
+    dateOfBirth,
+    password,
+    confirmPassword,
+    address,
+    photo,
+    acceptedTerms,
+  });
+  const { release } = useUnsavedChangesGuard(dirty);
+
   // What still stops the sign-up, listed above the button once it has been pressed: the fields
   // mark themselves in red, but on this long form the one at fault was usually scrolled out of
   // view, so Create Account looked like it did nothing. Clears itself as each one is fixed.
@@ -234,6 +251,8 @@ export default function RegisterScreen() {
       });
       if (photo) await savePendingProfile(email, { photo });
       holdSignUpPassword(email, password);
+      // Verify Email ends by resetting to Sign in, which removes this form: it is sent now.
+      release();
       navigation.navigate('VerifyEmail', { email: email.trim() });
     } catch (error) {
       const message = error instanceof Error ? error.message : t('register.registrationFailed');
