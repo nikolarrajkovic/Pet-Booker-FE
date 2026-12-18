@@ -283,6 +283,7 @@ export default function DocumentsStep({
             {t('partnerApplication.issuedBy')}
           </Text>
           <TextInput
+            accessibilityLabel={t('partnerApplication.issuedBy')}
             value={cert.issuer}
             onChangeText={(v) => onUpdateCertificate(index, 'issuer', v)}
             placeholder={t('partnerApplication.issuerPlaceholder')}

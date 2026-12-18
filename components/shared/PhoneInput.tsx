@@ -11,6 +11,8 @@ import { useEscapeToClose } from '../../hooks/useEscapeToClose';
 import { usePageGutter } from '../../hooks/usePageGutter';
 import AnchoredPopover from './AnchoredPopover';
 interface PhoneInputProps {
+  /** The field's visible label, which a screen reader announces as the number field's name. */
+  label: string;
   /** Stored phone value (dial code + national number, e.g. "+38164 123 4567"). */
   value: string;
   /** Emits the combined phone string whenever the country or number changes. */
@@ -46,6 +48,7 @@ function buildPhone(country: Country, national: string): string {
  * when empty, auto-detects the user's country from their current location.
  */
 export default function PhoneInput({
+  label,
   value,
   onChangeText,
   onChangeCountry,
@@ -147,6 +150,7 @@ export default function PhoneInput({
           className={`flex-row items-center ${inputBg} rounded-xl border px-4 py-2.5 ${borderColor}`}>
           <Ionicons name="search" size={18} color={placeholderColor} style={{ marginRight: 8 }} />
           <TextInput
+            accessibilityLabel={t('shared.searchCountry')}
             className={`flex-1 ${inputText}`}
             placeholder={t('shared.searchCountry')}
             // The desktop dropdown opens ready to type a country into.
@@ -212,6 +216,7 @@ export default function PhoneInput({
 
         {/* National number */}
         <TextInput
+          accessibilityLabel={label}
           className={`flex-1 px-3 py-3 ${inputText}`}
           placeholder="64 123 4567"
           placeholderTextColor={placeholderColor}

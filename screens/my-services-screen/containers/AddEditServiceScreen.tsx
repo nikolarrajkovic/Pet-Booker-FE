@@ -152,6 +152,14 @@ const DEFAULT_WORKING_HOURS: WorkingHours = {
 
 // Whatever the service already offers, in its own order. A new service starts with no extras —
 // the provider adds them. (Previously this seeded three fixed rows from a catalog.)
+/**
+ * A required field's label without its trailing "*", for a field's accessible name: a screen reader
+ * reads the asterisk out as "star".
+ */
+function withoutAsterisk(label: string): string {
+  return label.replace(/\s*\*$/, '');
+}
+
 function getInitialAdditionalServices(existing?: ExistingService): AdditionalServiceEntry[] {
   return (existing?.additionalServices ?? []).map((s) => ({ ...s }));
 }
@@ -910,6 +918,7 @@ export default function AddEditServiceScreen() {
               placeholder={t('addEditService.serviceNamePlaceholder')}
               placeholderTextColor={placeholderColor}
               className={`${inputBg} rounded-xl px-4 py-3 ${inputText}`}
+              accessibilityLabel={withoutAsterisk(t('addEditService.serviceName'))}
               {...form.field('serviceName')}
               value={serviceName}
               onChangeText={setServiceName}
@@ -925,6 +934,7 @@ export default function AddEditServiceScreen() {
               placeholder={t('addEditService.descriptionPlaceholder')}
               placeholderTextColor={placeholderColor}
               className={`${inputBg} rounded-xl px-4 py-3 ${inputText}`}
+              accessibilityLabel={withoutAsterisk(t('addEditService.descriptionLabel'))}
               {...form.field('description')}
               value={description}
               onChangeText={setDescription}
@@ -1145,6 +1155,7 @@ export default function AddEditServiceScreen() {
 
                 {/* Price input — flex-1 fills remaining space before Remove */}
                 <CurrencyInput
+                  accessibilityLabel={t('addEditService.tierPrice', { n: index + 1 })}
                   currency={currencyCode}
                   containerClassName={`${inputBg} flex-1 rounded-xl px-3 py-3`}
                   inputClassName={`${inputText} text-sm`}
@@ -1246,6 +1257,7 @@ export default function AddEditServiceScreen() {
             <View className={`${inputBg} flex-row items-center rounded-xl px-4 py-3`}>
               <Ionicons name="paw-outline" size={18} color={BRAND_GREEN} />
               <TextInput
+                accessibilityLabel={withoutAsterisk(t('addEditService.maxCapacity'))}
                 placeholder="1"
                 placeholderTextColor={placeholderColor}
                 className={`${inputText} ml-2 flex-1`}
@@ -1648,6 +1660,7 @@ export default function AddEditServiceScreen() {
                         {t('addEditService.priceFreeHint')}
                       </Text>
                       <CurrencyInput
+                        accessibilityLabel={t('addEditService.priceFreeHint')}
                         currency={currencyCode}
                         containerClassName={`${isDarkMode ? 'bg-[#1a2332]' : 'bg-white'} rounded-xl px-4 py-3`}
                         inputClassName={inputText}
@@ -1674,6 +1687,7 @@ export default function AddEditServiceScreen() {
                         {t('addEditService.baseFeeHint')}
                       </Text>
                       <CurrencyInput
+                        accessibilityLabel={t('addEditService.baseFeeHint')}
                         currency={currencyCode}
                         containerClassName={`${isDarkMode ? 'bg-[#1a2332]' : 'bg-white'} mb-3 rounded-xl px-4 py-3`}
                         inputClassName={inputText}
@@ -1695,6 +1709,7 @@ export default function AddEditServiceScreen() {
                         {t('addEditService.perKmFee')}
                       </Text>
                       <CurrencyInput
+                        accessibilityLabel={t('addEditService.perKmFee')}
                         currency={currencyCode}
                         containerClassName={`${isDarkMode ? 'bg-[#1a2332]' : 'bg-white'} mb-3 rounded-xl px-4 py-3`}
                         inputClassName={inputText}
@@ -1717,6 +1732,7 @@ export default function AddEditServiceScreen() {
                           <View
                             className={`${isDarkMode ? 'bg-[#1a2332]' : 'bg-white'} flex-row items-center rounded-xl px-4 py-3`}>
                             <TextInput
+                              accessibilityLabel={t('addEditService.freeDistance')}
                               placeholder="0"
                               placeholderTextColor={placeholderColor}
                               className={`${inputText} flex-1`}
@@ -1741,6 +1757,7 @@ export default function AddEditServiceScreen() {
                           <View
                             className={`${isDarkMode ? 'bg-[#1a2332]' : 'bg-white'} flex-row items-center rounded-xl px-4 py-3`}>
                             <TextInput
+                              accessibilityLabel={t('addEditService.maxDistance')}
                               placeholder="∞"
                               placeholderTextColor={placeholderColor}
                               className={`${inputText} flex-1`}

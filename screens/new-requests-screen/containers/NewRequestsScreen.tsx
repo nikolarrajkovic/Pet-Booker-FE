@@ -531,6 +531,7 @@ export default function NewRequestsScreen() {
           </Text>
           <Text className={`text-sm ${subtextColor} mb-4`}>{t('requests.declineSubtitle')}</Text>
           <TextInput
+            accessibilityLabel={t('requests.declineReasonLabel')}
             value={declineReason}
             onChangeText={setDeclineReason}
             placeholder={t('requests.declinePlaceholder')}
