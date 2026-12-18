@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
-import { useThemeColors } from '../../../hooks/useThemeColors';
+import { ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useToast } from '../../../context/ToastContext';
 import { useLocale } from '../../../context/LocaleContext';
 import { useAuth } from '../../../context/AuthContext';
@@ -112,9 +112,9 @@ export default function ChangeEmailScreen() {
       className="mt-2 items-center rounded-2xl bg-brand-500 py-4"
       style={{ opacity: !enabled || busy ? 0.6 : 1 }}>
       {busy ? (
-        <ActivityIndicator color="white" />
+        <ActivityIndicator color={ON_BRAND_GREEN} />
       ) : (
-        <Text className="text-lg font-bold text-white">{label}</Text>
+        <Text className="text-lg font-bold text-brand-900">{label}</Text>
       )}
     </TouchableOpacity>
   );

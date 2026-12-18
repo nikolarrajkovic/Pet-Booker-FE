@@ -67,7 +67,7 @@ export default function ServiceDetailView({
           </View>
           {service.isNew && (
             <View className="rounded-full bg-brand-500 px-3 py-1">
-              <Text className="text-xs font-semibold text-white">{t('shared.newBadge')}</Text>
+              <Text className="text-xs font-semibold text-brand-900">{t('shared.newBadge')}</Text>
             </View>
           )}
         </View>
@@ -184,7 +184,7 @@ export default function ServiceDetailView({
                   }
                 : {}
             }>
-            <Text className="text-lg font-bold text-white">{t('shared.bookNow')}</Text>
+            <Text className="text-lg font-bold text-brand-900">{t('shared.bookNow')}</Text>
           </TouchableOpacity>
         </StickyFooter>
       )}

@@ -333,3 +333,110 @@ describe('green text in the source', () => {
     ).toEqual([]);
   });
 });
+
+/**
+ * Part 3 of the task: what is written on a hand-built green fill is dark green, like `Button`'s
+ * label, and what a screen writes into the green phone header follows the header (`onHeaderText`,
+ * `hex.onHeader`). About 150 fills and 15 headers had white on the green, so the rule is checked
+ * over the source: no `text-white` and no `color="white"` inside an element filled with the brand
+ * green, nor inside a header's `headerChildren` or `rightAction`.
+ */
+describe('white on the green, in the source', () => {
+  const ROOT = path.join(__dirname, '..');
+  const WHITE = /\btext-white\b(?!\/)|color="(white|#fff|#ffffff|#FFFFFF)"/g;
+
+  function walk(dir: string): string[] {
+    return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) return walk(full);
+      return entry.name.endsWith('.tsx') ? [full] : [];
+    });
+  }
+
+  /** Where the JSX tag opened at `open` ends: just past its `>` or `/>`. */
+  function tagEnd(src: string, open: number): { end: number; selfClosing: boolean } {
+    let depth = 0;
+    for (let i = open + 1; i < src.length; i++) {
+      const c = src[i];
+      if (c === '{') depth++;
+      else if (c === '}') depth--;
+      else if (depth === 0 && src.startsWith('/>', i)) return { end: i + 2, selfClosing: true };
+      else if (depth === 0 && c === '>') return { end: i + 1, selfClosing: false };
+    }
+    return { end: src.length, selfClosing: true };
+  }
+
+  /** The source of the JSX element whose opening tag holds `at`, children included. */
+  function elementAround(src: string, at: number): string | null {
+    const open = src.lastIndexOf('<', at);
+    const name = /^<([A-Z][\w.]*)/.exec(src.slice(open))?.[1];
+    if (!name) return null;
+    const { end, selfClosing } = tagEnd(src, open);
+    if (at > end) return null; // the fill sits in a child, a comment or a variable, not this tag
+    if (selfClosing) return src.slice(open, end);
+    let nest = 1;
+    const tags = new RegExp(`<(/?)${name.replace('.', '\\.')}\\b`, 'g');
+    tags.lastIndex = end;
+    for (let m = tags.exec(src); m; m = tags.exec(src)) {
+      if (m[1] === '/') nest--;
+      else if (!tagEnd(src, m.index).selfClosing) nest++;
+      if (nest === 0) return src.slice(open, m.index);
+    }
+    return src.slice(open);
+  }
+
+  /** The `{…}` value of each header prop. */
+  function headerBlocks(src: string): string[] {
+    const blocks: string[] = [];
+    for (const m of src.matchAll(/(headerChildren|rightAction|headerRight|leftAction)=\{/g)) {
+      let depth = 1;
+      let i = m.index! + m[0].length;
+      for (; i < src.length && depth > 0; i++) {
+        if (src[i] === '{') depth++;
+        else if (src[i] === '}') depth--;
+      }
+      blocks.push(src.slice(m.index, i));
+    }
+    return blocks;
+  }
+
+  const files = ['components', 'screens', 'navigation'].flatMap((dir) =>
+    walk(path.join(ROOT, dir)).map((full) => ({
+      file: path.relative(ROOT, full).replace(/\\/g, '/'),
+      src: fs.readFileSync(full, 'utf8').replace(/\r\n/g, '\n'),
+    }))
+  );
+
+  it('writes nothing in white on a brand-green fill', () => {
+    const found: Record<string, number> = {};
+    for (const { file, src } of files) {
+      const fills = src.matchAll(
+        /\bbg-brand-(500|600)\b(?![/\d])|backgroundColor:[^,}\n]*\bBRAND_GREEN\b/g
+      );
+      const seen = new Set<string>();
+      for (const fill of fills) {
+        const element = elementAround(src, fill.index!);
+        if (!element || seen.has(element)) continue;
+        seen.add(element);
+        const n = (element.match(WHITE) ?? []).length;
+        if (n) found[file] = (found[file] ?? 0) + n;
+      }
+    }
+    expect(found).toEqual({
+      // Its destructive button is red, and keeps white on red.
+      'components/shared/AlertHost.tsx': 1,
+    });
+  });
+
+  it("writes nothing in white into the phone header's own content", () => {
+    const found: Record<string, number> = {};
+    for (const { file, src } of files) {
+      const n = headerBlocks(src).reduce((sum, b) => sum + (b.match(WHITE) ?? []).length, 0);
+      if (n) found[file] = n;
+    }
+    expect(found).toEqual({
+      // The unread counts on Home's message and bell icons are red badges, white on red.
+      'screens/home-screen/containers/HomeScreen.tsx': 2,
+    });
+  });
+});

@@ -373,7 +373,8 @@ export default function NewRequestsScreen() {
               className={`flex-1 flex-row items-center justify-center rounded-xl py-2 ${
                 isActive ? 'bg-brand-500' : ''
               }`}>
-              <Text className={`text-xs font-semibold ${isActive ? 'text-white' : subtextColor}`}>
+              <Text
+                className={`text-xs font-semibold ${isActive ? 'text-brand-900' : subtextColor}`}>
                 {t(tab.labelKey as any)}
               </Text>
               {count > 0 && (
@@ -382,7 +383,7 @@ export default function NewRequestsScreen() {
                     isActive ? 'bg-white/30' : 'bg-brand-500'
                   }`}>
                   <Text
-                    className={`text-[10px] font-bold ${isActive ? 'text-white' : 'text-white'}`}>
+                    className={`text-[10px] font-bold ${isActive ? 'text-brand-900' : 'text-brand-900'}`}>
                     {count}
                   </Text>
                 </View>
@@ -509,7 +510,7 @@ export default function NewRequestsScreen() {
               onPress={confirmAdjustPrice}
               activeOpacity={0.7}
               className="flex-1 items-center rounded-xl bg-brand-500 py-3">
-              <Text className="font-semibold text-white">
+              <Text className="font-semibold text-brand-900">
                 {t(warnedLower ? 'requests.lowerPriceButton' : 'requests.savePrice')}
               </Text>
             </TouchableOpacity>

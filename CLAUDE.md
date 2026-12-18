@@ -1065,7 +1065,13 @@ keeps white text. `__tests__/brandContrast.test.tsx` renders `Button`, `AppHeade
 in both themes, looks up the colours they really paint and computes the ratios. It also reads the
 source: no `text-brand-500`/`text-brand-600` class anywhere, and no `Text` styled in the brand green
 or `#00A85A` (`hex.link` instead). A pill that is always white takes `text-brand-700` whatever the
-theme, since `linkText` is the brand green in dark mode.
+theme, since `linkText` is the brand green in dark mode. And nothing white is written inside an
+element filled with the brand green (`text-brand-900`, `ON_BRAND_GREEN`), nor into the phone
+header's `headerChildren`/`rightAction`, which take the theme's **`onHeaderText`** /
+`hex.onHeader` (dark green on the green header, white on the dark one). A button inside the green
+header is `brand-400`, lighter than the header, with dark green on it (7.6:1); a fill in
+`brand-600` can't carry dark green (4.3:1) and takes the brand green. A red button or badge keeps
+white (those colours are outside T22).
 
 **Dark mode — `hooks/useThemeColors.ts` is the single source of truth.**
 

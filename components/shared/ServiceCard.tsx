@@ -107,7 +107,7 @@ function ServiceCard({
         {/* Price Badge */}
         {price > 0 && (
           <View className="absolute right-2 top-2 rounded-full bg-brand-500 px-3 py-1">
-            <Text className="text-xs font-bold text-white">
+            <Text className="text-xs font-bold text-brand-900">
               {formatMoney(price, currency)}
               {suffix || '+'}
             </Text>

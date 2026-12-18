@@ -159,7 +159,7 @@ export default function FilterModal({
               accessibilityRole="button"
               onPress={handleApply}
               className="flex-1 items-center rounded-xl bg-brand-500 py-3">
-              <Text className="font-semibold text-white">{t('shared.applyFilters')}</Text>
+              <Text className="font-semibold text-brand-900">{t('shared.applyFilters')}</Text>
             </TouchableOpacity>
           </View>
 

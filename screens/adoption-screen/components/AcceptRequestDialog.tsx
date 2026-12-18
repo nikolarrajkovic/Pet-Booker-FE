@@ -3,7 +3,7 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import ResponsiveModal from '../../../components/shared/ResponsiveModal';
 import FormIssues from '../../../components/shared/FormIssues';
 import { useLocale } from '../../../context/LocaleContext';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import type { TranslationKey } from '../../../i18n';
 import type { AdoptionRequestDto } from '../../../services/adoption-requests';
 import {
@@ -137,9 +137,11 @@ export default function AcceptRequestDialog({
               opacity: submitting ? 0.6 : 1,
             }}>
             {submitting ? (
-              <ActivityIndicator color="white" />
+              <ActivityIndicator color={ON_BRAND_GREEN} />
             ) : (
-              <Text style={{ color: 'white', fontWeight: '600' }}>{t('adoption.accept')}</Text>
+              <Text style={{ color: ON_BRAND_GREEN, fontWeight: '600' }}>
+                {t('adoption.accept')}
+              </Text>
             )}
           </TouchableOpacity>
         </View>

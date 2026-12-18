@@ -12,7 +12,7 @@ import {
 // that one relies on the window resizing for the IME, which stopped happening under edge-to-edge.
 import { KeyboardAvoidingView } from 'react-native-keyboard-controller';
 import { Ionicons } from '@expo/vector-icons';
-import { BRAND_GREEN, useThemeColors } from '../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../hooks/useThemeColors';
 import { useLocale } from '../../context/LocaleContext';
 import type { TranslationKey } from '../../i18n';
 import { useEscapeToClose } from '../../hooks/useEscapeToClose';
@@ -207,9 +207,9 @@ export default function ReviewModal({
               className="mt-5 flex-row items-center justify-center rounded-2xl bg-brand-500 py-4"
               style={{ opacity: canSubmit ? 1 : 0.5 }}>
               {submitting ? (
-                <ActivityIndicator color="white" />
+                <ActivityIndicator color={ON_BRAND_GREEN} />
               ) : (
-                <Text className="text-base font-bold text-white">
+                <Text className="text-base font-bold text-brand-900">
                   {t('reviewModal.submitReview')}
                 </Text>
               )}

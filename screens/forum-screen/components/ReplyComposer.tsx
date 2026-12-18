@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useLocale } from '../../../context/LocaleContext';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { FORUM_REPLY_MAX, FORUM_REPLY_MIN } from '../../../services/forum';
 import { counterFrom } from '../forumTopicForm';
 
@@ -73,9 +73,9 @@ export default function ReplyComposer({ onSend, error, onChangeText }: Props) {
             opacity: hovered && canSend ? 0.85 : 1,
           })}>
           {sending ? (
-            <ActivityIndicator color="white" />
+            <ActivityIndicator color={ON_BRAND_GREEN} />
           ) : (
-            <Ionicons name="send" size={18} color={canSend ? 'white' : hex.subtext} />
+            <Ionicons name="send" size={18} color={canSend ? ON_BRAND_GREEN : hex.subtext} />
           )}
         </Pressable>
       </View>

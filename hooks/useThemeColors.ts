@@ -107,6 +107,10 @@ export function themeColors(isDarkMode: boolean) {
     linkText: isDarkMode ? 'text-brand-500' : 'text-brand-700',
     linkBorder: isDarkMode ? 'border-brand-500' : 'border-brand-700',
 
+    // Text a screen puts in the phone header: dark green on the brand-green header, white on the
+    // dark one (review 2026-12-16, T22). `hex.onHeader` is the same colour, for an icon.
+    onHeaderText: isDarkMode ? 'text-white' : 'text-brand-900',
+
     // raw hex for placeholderTextColor=
     placeholderColor: isDarkMode ? '#9CA3AF' : '#6B7280',
 
@@ -118,6 +122,8 @@ export function themeColors(isDarkMode: boolean) {
       subtext: isDarkMode ? '#9CA3AF' : '#6B7280',
       /** `linkText` as a raw colour, for an icon or a `style` beside a link. */
       link: isDarkMode ? BRAND[500] : BRAND[700],
+      /** `onHeaderText` as a raw colour. */
+      onHeader: isDarkMode ? '#FFFFFF' : BRAND[900],
       border: isDarkMode ? '#2d3748' : '#E5E7EB',
       inputBg: isDarkMode ? '#243447' : '#F9FAFB',
       /** Large decorative glyphs — the icon on an empty/error state. Dimmer than `subtext`. */

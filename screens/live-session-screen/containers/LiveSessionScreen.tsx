@@ -12,7 +12,7 @@ import {
 import { useRoute, RouteProp, useFocusEffect, useNavigation } from '@react-navigation/native';
 import { useAppNavigation } from '../../../hooks/useAppNavigation';
 import { Ionicons } from '@expo/vector-icons';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
 import { useLocale } from '../../../context/LocaleContext';
@@ -884,7 +884,7 @@ export default function LiveSessionScreen() {
             onPress={() => goUp(isPartner ? 'PartnerHub' : 'Home')}
             activeOpacity={0.85}
             className="w-full items-center rounded-2xl bg-brand-500 px-8 py-3.5">
-            <Text className="text-base font-bold text-white">{t('liveSession.done')}</Text>
+            <Text className="text-base font-bold text-brand-900">{t('liveSession.done')}</Text>
           </TouchableOpacity>
         </View>
       ) : !dto ? (
@@ -1343,13 +1343,13 @@ export default function LiveSessionScreen() {
                   opacity: busy ? 0.7 : 1,
                 }}>
                 {busy === 'start' ? (
-                  <ActivityIndicator color="white" />
+                  <ActivityIndicator color={ON_BRAND_GREEN} />
                 ) : (
                   <>
-                    <Ionicons name="play" size={20} color={canStart ? 'white' : '#9CA3AF'} />
+                    <Ionicons name="play" size={20} color={canStart ? ON_BRAND_GREEN : '#9CA3AF'} />
                     <Text
                       className="ml-2 text-base font-bold"
-                      style={{ color: canStart ? 'white' : '#9CA3AF' }}>
+                      style={{ color: canStart ? ON_BRAND_GREEN : '#9CA3AF' }}>
                       {t('liveSession.startService')}
                     </Text>
                   </>

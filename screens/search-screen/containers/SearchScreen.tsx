@@ -739,8 +739,8 @@ export default function SearchScreen() {
         <Ionicons name="options-outline" size={15} color={BRAND_GREEN} />
         <Text className={`ml-1.5 text-xs font-medium ${textColor}`}>{t('shared.filters')}</Text>
         {appliedCount > 0 && (
-          <View className="ml-1.5 h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1">
-            <Text className="text-[10px] font-bold text-white">{appliedCount}</Text>
+          <View className="ml-1.5 h-4 min-w-4 items-center justify-center rounded-full bg-brand-500 px-1">
+            <Text className="text-[10px] font-bold text-brand-900">{appliedCount}</Text>
           </View>
         )}
       </TouchableOpacity>
@@ -885,8 +885,9 @@ export default function SearchScreen() {
           accessibilityLabel={t('shared.filters')}
           accessibilityRole="button"
           onPress={() => setFilterModalVisible(true)}
-          className="h-10 w-10 items-center justify-center rounded-full bg-brand-600">
-          <Ionicons name="options-outline" size={20} color="white" />
+          // Like the header's own round buttons: lighter than the green header, darker on the dark one.
+          className={`h-10 w-10 items-center justify-center rounded-full ${isDarkMode ? 'bg-brand-600' : 'bg-brand-400'}`}>
+          <Ionicons name="options-outline" size={20} color={hex.onHeader} />
         </TouchableOpacity>
       }
       webHeaderRight={

@@ -3,7 +3,7 @@ import { Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import ResponsiveModal from './ResponsiveModal';
 import MapAddressPicker from './MapAddressPicker';
-import { BRAND_GREEN, useThemeColors } from '../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../hooks/useThemeColors';
 import { useLocale } from '../../context/LocaleContext';
 import { usePlace } from '../../context/PlaceContext';
 
@@ -50,7 +50,7 @@ export default function PlacePicker({ visible, onClose }: Props) {
       <View
         className="mr-3 h-9 w-9 items-center justify-center rounded-full"
         style={{ backgroundColor: selected ? BRAND_GREEN : 'rgba(0,168,90,0.12)' }}>
-        <Ionicons name={icon} size={18} color={selected ? '#ffffff' : BRAND_GREEN} />
+        <Ionicons name={icon} size={18} color={selected ? ON_BRAND_GREEN : BRAND_GREEN} />
       </View>
       <View className="flex-1">
         <Text className={`text-base font-semibold ${textColor}`}>{title}</Text>

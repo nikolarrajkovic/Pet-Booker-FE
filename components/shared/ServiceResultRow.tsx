@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, type GestureResponderEvent } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useThemeColors } from '../../hooks/useThemeColors';
+import { ON_BRAND_GREEN, useThemeColors } from '../../hooks/useThemeColors';
 import ServicePhoto from './ServicePhoto';
 import { useLocale } from '../../context/LocaleContext';
 import { formatMoney } from '../../services/currency';
@@ -348,8 +348,8 @@ function ServiceResultRow({
                   })}
                 </Text>
               </View>
-              <View className="h-9 w-10 items-center justify-center rounded-xl bg-brand-600">
-                <Text className="text-sm font-bold text-white">{rating.toFixed(1)}</Text>
+              <View className="h-9 w-10 items-center justify-center rounded-xl bg-brand-500">
+                <Text className="text-sm font-bold text-brand-900">{rating.toFixed(1)}</Text>
               </View>
             </View>
           ) : (
@@ -386,11 +386,18 @@ function ServiceResultRow({
             {/* The row itself is the control; this reads as the affordance rather than adding a
                 second tap target inside it, so it is presentation-only. */}
             <View
-              className="mt-2.5 flex-row items-center rounded-xl bg-brand-600 px-3.5 py-2.5"
+              className="mt-2.5 flex-row items-center rounded-xl bg-brand-500 px-3.5 py-2.5"
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants">
-              <Text className="text-xs font-semibold text-white">{t('card.seeAvailability')}</Text>
-              <Ionicons name="chevron-forward" size={13} color="white" style={{ marginLeft: 2 }} />
+              <Text className="text-xs font-semibold text-brand-900">
+                {t('card.seeAvailability')}
+              </Text>
+              <Ionicons
+                name="chevron-forward"
+                size={13}
+                color={ON_BRAND_GREEN}
+                style={{ marginLeft: 2 }}
+              />
             </View>
           </View>
         </View>

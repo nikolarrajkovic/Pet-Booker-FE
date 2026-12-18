@@ -369,7 +369,7 @@ export default function PromotionsScreen({ route }: PromotionsScreenProps) {
                 onPress={() => (navigation as any).navigate('CreatePromotion')}
                 activeOpacity={0.8}
                 className="mt-3 self-start rounded-xl bg-brand-500 px-4 py-2.5">
-                <Text className="text-sm font-semibold text-white">
+                <Text className="text-sm font-semibold text-brand-900">
                   {t('promotions.startPromoting')}
                 </Text>
               </TouchableOpacity>

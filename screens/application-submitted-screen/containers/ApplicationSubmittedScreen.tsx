@@ -13,7 +13,8 @@ export default function ApplicationSubmittedScreen() {
   const gutter = usePageGutter();
   // Terminal screen — reset so back can't re-enter the application form.
   const { resetToTab } = useAppNavigation();
-  const { isDarkMode, bgColor, cardBg, textColor, subtextColor, borderColor } = useThemeColors();
+  const { isDarkMode, bgColor, cardBg, textColor, subtextColor, borderColor, onHeaderText, hex } =
+    useThemeColors();
   const { t } = useLocale();
   const { isWebLayout } = useResponsive();
 
@@ -23,7 +24,9 @@ export default function ApplicationSubmittedScreen() {
         accessibilityRole="button"
         onPress={() => resetToTab('Home')}
         className="mb-3 items-center rounded-2xl bg-brand-500 py-4">
-        <Text className="text-lg font-bold text-white">{t('applicationSubmitted.backToHome')}</Text>
+        <Text className="text-lg font-bold text-brand-900">
+          {t('applicationSubmitted.backToHome')}
+        </Text>
       </TouchableOpacity>
       <TouchableOpacity
         accessibilityRole="button"
@@ -48,12 +51,12 @@ export default function ApplicationSubmittedScreen() {
           // pb-8 rather than py-4's 16: the rounded content sheet is pulled 32px up over this.
           <View className="items-center pb-8 pt-4">
             <View className="mb-6">
-              <AnimatedCheckmark size={96} color="white" ringColor="rgba(255,255,255,0.2)" />
+              <AnimatedCheckmark size={96} color={hex.onHeader} ringColor="rgba(255,255,255,0.2)" />
             </View>
-            <Text className="mb-2 text-2xl font-bold text-white">
+            <Text className={`mb-2 text-2xl font-bold ${onHeaderText}`}>
               {t('applicationSubmitted.title')}
             </Text>
-            <Text className="text-center text-base text-white/90">
+            <Text className={`text-center text-base ${onHeaderText}`}>
               {t('applicationSubmitted.subtitle')}
             </Text>
           </View>

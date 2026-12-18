@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { useNavigation, useRoute, RouteProp, useFocusEffect } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useCurrency } from '../../../hooks/useCurrency';
 import { useLocation } from '../../../hooks/useLocation';
 import { useAuth } from '../../../context/AuthContext';
@@ -203,6 +203,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
     subtextColor,
     borderColor,
     linkText,
+    onHeaderText,
   } = useThemeColors();
   const location = useLocation();
   const { t, tEnum, tPlural } = useLocale();
@@ -1018,9 +1019,9 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
     <View
       className={`h-6 w-6 items-center justify-center rounded-full ${done ? 'bg-brand-500' : 'bg-gray-300'}`}>
       {done ? (
-        <Ionicons name="checkmark" size={16} color="white" />
+        <Ionicons name="checkmark" size={16} color={ON_BRAND_GREEN} />
       ) : (
-        <Text className="text-xs font-bold text-white">{n}</Text>
+        <Text className="text-xs font-bold text-brand-900">{n}</Text>
       )}
     </View>
   );
@@ -1496,7 +1497,8 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
                   className={`rounded-full border px-3 py-1.5 ${
                     active ? 'border-brand-500 bg-brand-500' : `${borderColor} ${cardBg}`
                   }`}>
-                  <Text className={`text-xs font-medium ${active ? 'text-white' : subtextColor}`}>
+                  <Text
+                    className={`text-xs font-medium ${active ? 'text-brand-900' : subtextColor}`}>
                     {mode === 'days'
                       ? t('bookService.repeatModeDays')
                       : t('bookService.repeatModeWeekly')}
@@ -1522,7 +1524,8 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
                       className={`items-center rounded-xl border px-2 py-2 ${
                         on ? 'border-brand-500 bg-brand-500' : `${borderColor} ${cardBg}`
                       }`}>
-                      <Text className={`text-xs font-semibold ${on ? 'text-white' : textColor}`}>
+                      <Text
+                        className={`text-xs font-semibold ${on ? 'text-brand-900' : textColor}`}>
                         {t(DAY_SHORT_KEYS[d])}
                       </Text>
                     </TouchableOpacity>
@@ -1592,10 +1595,10 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
                           ? `${borderColor} ${cardBg}`
                           : `${borderColor} opacity-40`
                     }`}>
-                    <Text className={`text-[11px] ${on ? 'text-white' : subtextColor}`}>
+                    <Text className={`text-[11px] ${on ? 'text-brand-900' : subtextColor}`}>
                       {t(DAY_SHORT_KEYS[d.date.getDay()])}
                     </Text>
-                    <Text className={`text-sm font-semibold ${on ? 'text-white' : textColor}`}>
+                    <Text className={`text-sm font-semibold ${on ? 'text-brand-900' : textColor}`}>
                       {d.date.getDate()} {t(MONTH_SHORT_KEYS[d.date.getMonth()])}
                     </Text>
                   </TouchableOpacity>
@@ -1670,8 +1673,8 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
         accessibilityRole="button"
         onPress={() => (navigation as any).navigate('AddPet', { goBackOnSave: true })}
         className="flex-row items-center justify-center rounded-2xl bg-brand-500 py-3">
-        <Ionicons name="add" size={20} color="white" />
-        <Text className="ml-2 font-bold text-white">{t('bookService.addAPet')}</Text>
+        <Ionicons name="add" size={20} color={ON_BRAND_GREEN} />
+        <Text className="ml-2 font-bold text-brand-900">{t('bookService.addAPet')}</Text>
       </TouchableOpacity>
     </>
   );
@@ -1808,8 +1811,8 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
             accessibilityRole="button"
             onPress={addAppointment}
             className="flex-row items-center justify-center rounded-2xl bg-brand-500 py-4">
-            <Ionicons name="add" size={20} color="white" />
-            <Text className="ml-2 text-base font-bold text-white">
+            <Ionicons name="add" size={20} color={ON_BRAND_GREEN} />
+            <Text className="ml-2 text-base font-bold text-brand-900">
               {selectionCount > 1
                 ? t('bookService.addNAppointments', { count: selectionCount })
                 : appointments.length === 0
@@ -2050,8 +2053,8 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
         isWebLayout ? undefined : (
           // mb-6 clears the rounded content sheet pulled 32px up over the header.
           <View className="mb-6 flex-1">
-            <Text className="text-xl font-bold text-white">{t('bookService.title')}</Text>
-            <Text className={`${isDarkMode ? 'text-gray-300' : 'text-brand-100'} text-sm`}>
+            <Text className={`text-xl font-bold ${onHeaderText}`}>{t('bookService.title')}</Text>
+            <Text className={`${isDarkMode ? 'text-gray-300' : 'text-brand-900'} text-sm`}>
               {[selectedService.name, selectedService.basicServiceName].filter(Boolean).join(' • ')}
             </Text>
           </View>
@@ -2078,7 +2081,7 @@ function BookServiceForm({ service, initialDate }: { service: ServiceDto; initia
           disabled={!canContinue}
           onPress={onContinue}
           className={`items-center rounded-2xl py-4 ${canContinue ? 'bg-brand-500' : 'bg-gray-300'}`}>
-          <Text className="text-lg font-bold text-white">
+          <Text className="text-lg font-bold text-brand-900">
             {directCheckout
               ? selectionComplete && selectionCount > 1
                 ? t('bookService.continueWithCart', { count: selectionCount })

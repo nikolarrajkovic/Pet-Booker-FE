@@ -34,7 +34,7 @@ import {
   activeFilterCount,
   type FilterState,
 } from '../../../components/shared/SearchFilters';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useResponsive } from '../../../hooks/useResponsive';
 import { usePageGutter } from '../../../hooks/usePageGutter';
 import StepProgress from '../../../components/shared/StepProgress';
@@ -465,9 +465,9 @@ export default function CreateGroupRequestScreen() {
       <View
         className={`h-6 w-6 items-center justify-center rounded-full ${done ? 'bg-brand-500' : 'bg-gray-300'}`}>
         {done ? (
-          <Ionicons name="checkmark" size={16} color="white" />
+          <Ionicons name="checkmark" size={16} color={ON_BRAND_GREEN} />
         ) : (
-          <Text className="text-xs font-bold text-white">{n}</Text>
+          <Text className="text-xs font-bold text-brand-900">{n}</Text>
         )}
       </View>
       <Text className={`ml-3 text-base font-semibold ${textColor}`}>{title}</Text>
@@ -573,8 +573,10 @@ export default function CreateGroupRequestScreen() {
             accessibilityRole="button"
             onPress={addPet}
             className="mt-3 flex-row items-center justify-center rounded-xl bg-brand-500 py-3">
-            <Ionicons name="add" size={18} color="white" />
-            <Text className="ml-1.5 text-sm font-bold text-white">{t('bookService.addAPet')}</Text>
+            <Ionicons name="add" size={18} color={ON_BRAND_GREEN} />
+            <Text className="ml-1.5 text-sm font-bold text-brand-900">
+              {t('bookService.addAPet')}
+            </Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -681,8 +683,8 @@ export default function CreateGroupRequestScreen() {
         <Ionicons name="options-outline" size={15} color={BRAND_GREEN} />
         <Text className={`ml-1.5 text-xs font-medium ${textColor}`}>{t('shared.filters')}</Text>
         {appliedFilters > 0 && (
-          <View className="ml-1.5 h-4 min-w-4 items-center justify-center rounded-full bg-brand-600 px-1">
-            <Text className="text-[10px] font-bold text-white">{appliedFilters}</Text>
+          <View className="ml-1.5 h-4 min-w-4 items-center justify-center rounded-full bg-brand-500 px-1">
+            <Text className="text-[10px] font-bold text-brand-900">{appliedFilters}</Text>
           </View>
         )}
       </TouchableOpacity>
@@ -695,9 +697,13 @@ export default function CreateGroupRequestScreen() {
           className={`flex-row items-center rounded-full border px-3 py-2 ${
             viewMode === mode ? 'border-brand-500 bg-brand-500' : `${borderColor} ${cardBg}`
           }`}>
-          <Ionicons name={mode} size={15} color={viewMode === mode ? 'white' : BRAND_GREEN} />
+          <Ionicons
+            name={mode}
+            size={15}
+            color={viewMode === mode ? ON_BRAND_GREEN : BRAND_GREEN}
+          />
           <Text
-            className={`ml-1.5 text-xs font-medium ${viewMode === mode ? 'text-white' : textColor}`}>
+            className={`ml-1.5 text-xs font-medium ${viewMode === mode ? 'text-brand-900' : textColor}`}>
             {mode === 'list' ? t('search.listView') : t('search.mapView')}
           </Text>
         </TouchableOpacity>
@@ -945,9 +951,9 @@ export default function CreateGroupRequestScreen() {
         onPress={submit}
         className={`items-center rounded-2xl py-4 ${firstError ? 'bg-gray-300' : 'bg-brand-500'}`}>
         {submitting ? (
-          <ActivityIndicator color="white" />
+          <ActivityIndicator color={ON_BRAND_GREEN} />
         ) : (
-          <Text className="text-base font-bold text-white">{t('groupRequest.send')}</Text>
+          <Text className="text-base font-bold text-brand-900">{t('groupRequest.send')}</Text>
         )}
       </TouchableOpacity>
     </View>
@@ -1128,7 +1134,7 @@ export default function CreateGroupRequestScreen() {
             accessibilityRole="button"
             onPress={next}
             className={`flex-1 items-center rounded-2xl py-4 ${stepError ? 'bg-gray-300' : 'bg-brand-500'}`}>
-            <Text className="text-lg font-bold text-white">{t('common.continue')}</Text>
+            <Text className="text-lg font-bold text-brand-900">{t('common.continue')}</Text>
           </TouchableOpacity>
         </View>
       )}

@@ -118,6 +118,7 @@ export default function ServiceDetailScreen() {
     subtextColor,
     borderColor,
     linkText,
+    onHeaderText,
   } = useThemeColors();
   const { t, tPlural, tEnum } = useLocale();
 
@@ -813,7 +814,7 @@ export default function ServiceDetailScreen() {
         onPress={onBook}
         disabled={isLoading || unavailable}
         className={`mt-5 items-center rounded-2xl py-4 ${isLoading || unavailable ? 'bg-gray-300' : 'bg-brand-500'}`}>
-        <Text className="text-lg font-bold text-white">
+        <Text className="text-lg font-bold text-brand-900">
           {unavailable ? t('serviceDetail.unavailableCta') : t('serviceDetail.bookNow')}
         </Text>
       </TouchableOpacity>
@@ -841,8 +842,8 @@ export default function ServiceDetailScreen() {
         isWebLayout ? undefined : (
           // mb-6 clears the rounded content sheet pulled 32px up over the header.
           <View className="mb-6 flex-1">
-            <Text className="text-xl font-bold text-white">{t('serviceDetail.title')}</Text>
-            <Text className={`${isDarkMode ? 'text-gray-300' : 'text-brand-100'} text-sm`}>
+            <Text className={`text-xl font-bold ${onHeaderText}`}>{t('serviceDetail.title')}</Text>
+            <Text className={`${isDarkMode ? 'text-gray-300' : 'text-brand-900'} text-sm`}>
               {t('serviceDetail.subtitle')}
             </Text>
           </View>
@@ -920,7 +921,7 @@ export default function ServiceDetailScreen() {
                     elevation: 8,
                   }
             }>
-            <Text className="text-lg font-bold text-white">
+            <Text className="text-lg font-bold text-brand-900">
               {unavailable ? t('serviceDetail.unavailableCta') : t('serviceDetail.bookNow')}
             </Text>
           </TouchableOpacity>

@@ -2,7 +2,7 @@ import { wallClockNowMs } from '../../../services/wall-clock';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useLocale } from '../../../context/LocaleContext';
 import { useToast } from '../../../context/ToastContext';
 import { useResource } from '../../../hooks/useResource';
@@ -277,8 +277,8 @@ export default function BookingPaymentPanel({
               onPress={() => setPayPhase(PaymentPhase.Deposit)}
               activeOpacity={0.85}
               className="flex-row items-center justify-center rounded-2xl bg-brand-500 py-4">
-              <Ionicons name="card-outline" size={18} color="white" />
-              <Text className="ml-2 text-base font-bold text-white">
+              <Ionicons name="card-outline" size={18} color={ON_BRAND_GREEN} />
+              <Text className="ml-2 text-base font-bold text-brand-900">
                 {t('payments.payDeposit', { amount: formatMoney(depositOutstanding, currency) })}
               </Text>
             </TouchableOpacity>
@@ -296,10 +296,10 @@ export default function BookingPaymentPanel({
               <Ionicons
                 name="card-outline"
                 size={18}
-                color={canPayDeposit ? BRAND_GREEN : 'white'}
+                color={canPayDeposit ? BRAND_GREEN : ON_BRAND_GREEN}
               />
               <Text
-                className={`ml-2 text-base font-bold ${canPayDeposit ? `${linkText}` : 'text-white'}`}>
+                className={`ml-2 text-base font-bold ${canPayDeposit ? `${linkText}` : 'text-brand-900'}`}>
                 {t(summary.amountPaid > 0 ? 'payments.payRest' : 'payments.payInFull', {
                   amount: formatMoney(summary.balanceDue, currency),
                 })}
@@ -319,11 +319,11 @@ export default function BookingPaymentPanel({
             recordingCash ? 'opacity-60' : ''
           }`}>
           {recordingCash ? (
-            <ActivityIndicator color="white" />
+            <ActivityIndicator color={ON_BRAND_GREEN} />
           ) : (
             <>
-              <Ionicons name="cash-outline" size={18} color="white" />
-              <Text className="ml-2 text-base font-bold text-white">
+              <Ionicons name="cash-outline" size={18} color={ON_BRAND_GREEN} />
+              <Text className="ml-2 text-base font-bold text-brand-900">
                 {t('payments.markCashPaid', {
                   amount: formatMoney(summary.balanceDue, currency),
                 })}
@@ -518,9 +518,9 @@ function PaySheet({
                   opacity: paying || selected == null ? 0.6 : 1,
                 }}>
                 {paying ? (
-                  <ActivityIndicator color="white" />
+                  <ActivityIndicator color={ON_BRAND_GREEN} />
                 ) : (
-                  <Text className="font-semibold text-white">
+                  <Text className="font-semibold text-brand-900">
                     {t('payments.payNow', { amount: amountLabel })}
                   </Text>
                 )}

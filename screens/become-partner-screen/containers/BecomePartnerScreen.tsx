@@ -281,7 +281,7 @@ export default function BecomePartnerScreen() {
           accessibilityRole="button"
           onPress={() => (navigation as any).navigate('PartnerApplication')}
           className="items-center rounded-2xl bg-brand-500 py-4">
-          <Text className="text-lg font-bold text-white">{t('becomePartner.getStarted')}</Text>
+          <Text className="text-lg font-bold text-brand-900">{t('becomePartner.getStarted')}</Text>
         </TouchableOpacity>
       </View>
     </ScreenLayout>

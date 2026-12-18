@@ -956,7 +956,7 @@ export default function PartnerDetailsScreen() {
               alignItems: 'center',
               justifyContent: 'center',
             }}>
-            <Ionicons name="close" size={26} color="white" />
+            <Ionicons name="close" size={26} color={ON_BRAND_GREEN} />
           </TouchableOpacity>
           <Text
             style={{

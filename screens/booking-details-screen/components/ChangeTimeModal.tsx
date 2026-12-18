@@ -2,7 +2,7 @@ import { addWallMinutes, wallClockNowMs, wallClockToday } from '../../../service
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import ResponsiveModal from '../../../components/shared/ResponsiveModal';
-import { BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
+import { BRAND_GREEN, ON_BRAND_GREEN, useThemeColors } from '../../../hooks/useThemeColors';
 import { useLocale } from '../../../context/LocaleContext';
 import { useResource } from '../../../hooks/useResource';
 import { getServiceAvailability } from '../../../services/services';
@@ -163,7 +163,7 @@ export default function ChangeTimeModal({
                   }}
                   className={chip(date === key)}>
                   <Text
-                    className={`text-sm ${date === key ? 'font-semibold text-white' : textColor}`}>
+                    className={`text-sm ${date === key ? 'font-semibold text-brand-900' : textColor}`}>
                     {formatShortDate(new Date(`${key}T00:00:00`))}
                   </Text>
                 </TouchableOpacity>
@@ -186,7 +186,7 @@ export default function ChangeTimeModal({
                         onPress={() => setStartMin(m)}
                         className={chip(startMin === m)}>
                         <Text
-                          className={`text-sm ${startMin === m ? 'font-semibold text-white' : textColor}`}>
+                          className={`text-sm ${startMin === m ? 'font-semibold text-brand-900' : textColor}`}>
                           {clock(m)}
                         </Text>
                       </TouchableOpacity>
@@ -212,9 +212,9 @@ export default function ChangeTimeModal({
             disabled={startMin == null || submitting}
             className={`flex-1 items-center rounded-xl bg-brand-500 py-3 ${startMin == null ? 'opacity-50' : ''}`}>
             {submitting ? (
-              <ActivityIndicator color="white" />
+              <ActivityIndicator color={ON_BRAND_GREEN} />
             ) : (
-              <Text className="font-semibold text-white">
+              <Text className="font-semibold text-brand-900">
                 {appliesAtOnce ? t('changeTime.moveNow') : t('changeTime.ask')}
               </Text>
             )}
