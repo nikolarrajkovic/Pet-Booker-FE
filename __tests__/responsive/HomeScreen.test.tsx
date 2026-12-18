@@ -99,9 +99,12 @@ jest.mock('@react-navigation/native', () => ({
 }));
 
 import HomeScreen from '../../screens/home-screen/containers/HomeScreen';
+import { clearCache } from '../../services/cache';
 
 afterEach(() => {
   jest.clearAllMocks();
+  // The rails read through the shared cache: each test starts with none of the last one's rows.
+  clearCache();
   setPlatform('web');
   mockLoggedIn = true;
 });

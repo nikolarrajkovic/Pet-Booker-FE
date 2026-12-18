@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useEffect, useMemo } from 'react';
 import { ScrollView, Text, View, TouchableOpacity, ActivityIndicator, Image } from 'react-native';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import ServiceCard from '../../../components/shared/ServiceCard';
@@ -17,7 +17,6 @@ import { useResponsive } from '../../../hooks/useResponsive';
 import { useTabBarSpacing } from '../../../hooks/useSafeAreaSpacing';
 import { useLocale } from '../../../context/LocaleContext';
 import { resolveImageUrl } from '../../../services/service-providers';
-import { getErrorMessage } from '../../../services/http';
 import {
   ServiceDto,
   priceSuffix,
@@ -159,26 +158,6 @@ export default function HomeScreen() {
   const { t, tEnum } = useLocale();
   const { isLoggedIn, isAdmin, isPartner, currentUser } = useAuth();
 
-  const [nearYou, setNearYou] = useState<ServiceItem[]>([]);
-  const [mostPopular, setMostPopular] = useState<ServiceItem[]>([]);
-  const [recentlyBooked, setRecentlyBooked] = useState<ServiceItem[]>([]);
-  const [specialDeals, setSpecialDeals] = useState<ServiceItem[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  // Near You answers on its own clock, so its rail settles separately — sharing the page's flag
-  // would swap its skeletons for "nothing near you" seconds before the location fix lands.
-  const [nearYouLoading, setNearYouLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  // Which rows came back broken. A failed row and an empty one both end up with no cards, but
-  // only a failure is worth a Retry — one page-level flag would either put a Retry button under
-  // "no deals right now" or leave a dead row with no way back.
-  const [failed, setFailed] = useState({ popular: false, deals: false, recent: false });
-  const [nearYouFailed, setNearYouFailed] = useState(false);
-  const [reloads, setReloads] = useState(0);
-  // Whether each clock has drawn its rows once. Coming back to Home refreshes them in place: a
-  // return used to swap every card for a spinner until the same rows came back (review 2026-11-13).
-  const railsLoaded = useRef(false);
-  const nearYouLoaded = useRef(false);
-
   // ── "Add your pet" welcome card ─────────────────────────────────────────────
   // A customer with no pet yet is greeted on Home by a card that leads to Add Pet. It stays until
   // they add one (the server fact that retires it everywhere) or press "Not now". Partners and
@@ -220,97 +199,71 @@ export default function HomeScreen() {
   const hasPosition = place.known;
   const ownProviderId = currentUser?.serviceProviderId ?? null;
 
-  // The three rails that are the same wherever the phone is. Deliberately NOT keyed on the
-  // device position: they used to share an effect with Near You, so the moment the GPS fix
-  // replaced useLocation's placeholder every rail on the page refetched — eight requests to
-  // render four rows, three of them for identical results.
-  useFocusEffect(
-    useCallback(() => {
-      let cancelled = false;
-
-      const load = async () => {
-        if (!railsLoaded.current) setIsLoading(true);
-        setLoadError(null);
-        // Each Home row is its own backend endpoint. Settle each independently so one failing
-        // section doesn't blank the whole page — a row that answers with nothing keeps its
-        // heading and explains itself in place. Each rail row already carries its own applied
-        // discount, rating, image and post-discount price, so there is nothing else to fetch.
-        const val = <T,>(r: PromiseSettledResult<T[]>): T[] =>
-          r.status === 'fulfilled' ? r.value : [];
-        // A guest has booked nothing, and the rail needs a session (app review G7).
-        const results = await Promise.allSettled([
-          getMostPopular(),
-          getOnSale(),
-          isLoggedIn ? getRecentlyBooked() : Promise.resolve([]),
-        ]);
-        if (cancelled) return;
-        const [popularR, saleR, recentR] = results;
-        const deals = toItems(val(saleR), ownProviderId).map((item) => {
-          const amount = dealLabel(item.dto, t);
-          return amount ? { ...item, dealAmount: amount } : item;
-        });
-        setMostPopular(toItems(val(popularR), ownProviderId));
-        setSpecialDeals(deals);
-        setRecentlyBooked(toItems(val(recentR)));
-        setFailed({
-          popular: popularR.status === 'rejected',
-          deals: saleR.status === 'rejected',
-          recent: recentR.status === 'rejected',
-        });
-
-        // One message, shared by whichever rows failed: they answer from the same host, so they
-        // fail together far more often than separately, and each rail decides on its own whether
-        // it has anything to show it in.
-        const firstError = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
-        setLoadError(firstError ? getErrorMessage(firstError.reason, t('home.loadError')) : null);
-        railsLoaded.current = true;
-        setIsLoading(false);
-      };
-
-      load();
-      return () => {
-        cancelled = true;
-      };
-      // `t` is stable for a given language and re-running on a language change would refetch
-      // rows the server returns identically — the labels around them re-render on their own.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [reloads, ownProviderId])
+  // The rails read through the shared cache (useResource), each on its own key under `home`, which
+  // a write to services, promotions or bookings invalidates. Coming back to Home used to refetch
+  // all four every time; now a rail refreshes when its data is stale or was changed, in place,
+  // without a spinner (review 2026-12-16, T21). Each row settles on its own, so one failing
+  // endpoint doesn't blank the page, and a row that answers with nothing explains itself.
+  // The three that are the same wherever the phone is are not keyed on the position: when they
+  // shared Near You's clock, the GPS fix replacing the placeholder refetched every rail.
+  const railError = t('home.loadError');
+  const popular = useResource(['home', 'most-popular'], getMostPopular, {
+    errorFallback: railError,
+  });
+  const deals = useResource(['home', 'on-sale'], getOnSale, { errorFallback: railError });
+  // A guest has booked nothing, and the rail needs a session (app review G7).
+  const recent = useResource(['home', 'recently-booked', userId], getRecentlyBooked, {
+    enabled: isLoggedIn,
+    errorFallback: railError,
+  });
+  // Near You waits for a real fix rather than asking for the Belgrade placeholder, whose answer
+  // is for the wrong city and thrown away seconds later. `locating` settles on denial and failure
+  // too, so a user who refuses location still gets the rail, ranked from their saved address.
+  const nearMe = useResource(
+    ['home', 'near-me', hasPosition ? latitude : null, hasPosition ? longitude : null],
+    () => getNearMe(hasPosition ? { lat: latitude, lng: longitude } : {}),
+    { enabled: !locating }
   );
 
-  // Near You, on its own clock. Waits for a real fix rather than firing against the Belgrade
-  // placeholder: that answer is for the wrong city and is thrown away seconds later anyway.
-  // `locating` settles on denial and failure too, so a user who refuses location still gets
-  // the rail, ranked from the default position.
-  useFocusEffect(
-    useCallback(() => {
-      if (locating) return;
-      let cancelled = false;
-      setNearYouFailed(false);
-      if (!nearYouLoaded.current) setNearYouLoading(true);
-      getNearMe(hasPosition ? { lat: latitude, lng: longitude } : {})
-        .then((rows) => {
-          if (cancelled) return;
-          setNearYou(toItems(rows, ownProviderId));
-          nearYouLoaded.current = true;
-          setNearYouLoading(false);
-        })
-        .catch(() => {
-          // A dead request and an empty neighbourhood both leave the rail without cards; this
-          // flag decides whether it offers a Retry or explains an empty catalogue.
-          if (cancelled) return;
-          setNearYou([]);
-          setNearYouFailed(true);
-          setNearYouLoading(false);
-        });
-      return () => {
-        cancelled = true;
-      };
-      // `reloads` is not read in the body above; it is a counter the retry control bumps *so
-      // that* this effect runs again. Dropping it, which is what the rule asks for, would leave
-      // retry doing nothing at all.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [locating, latitude, longitude, hasPosition, reloads, ownProviderId])
+  const mostPopular = useMemo(
+    () => toItems(popular.data ?? [], ownProviderId),
+    [popular.data, ownProviderId]
   );
+  const specialDeals = useMemo(
+    () =>
+      toItems(deals.data ?? [], ownProviderId).map((item) => {
+        const amount = dealLabel(item.dto, t);
+        return amount ? { ...item, dealAmount: amount } : item;
+      }),
+    [deals.data, ownProviderId, t]
+  );
+  const recentlyBooked = useMemo(() => toItems(recent.data ?? []), [recent.data]);
+  const nearYou = useMemo(
+    () => toItems(nearMe.data ?? [], ownProviderId),
+    [nearMe.data, ownProviderId]
+  );
+  // Skeletons only while a row has nothing to draw; a refresh happens under the cards.
+  const isLoading = popular.isLoading || deals.isLoading || recent.isLoading;
+  // Near You answers on its own clock, so its rail settles separately: sharing the page's flag
+  // would swap its skeletons for "nothing near you" seconds before the location fix lands.
+  const nearYouLoading = locating || nearMe.isLoading;
+  // Which rows came back broken. A failed row and an empty one both end up with no cards, but
+  // only a failure is worth a Retry.
+  const failed = {
+    popular: popular.error != null,
+    deals: deals.error != null,
+    recent: recent.error != null,
+  };
+  const nearYouFailed = nearMe.error != null;
+  // One message, shared by whichever rows failed: they answer from the same host, so they fail
+  // together far more often than separately.
+  const loadError = popular.error ?? deals.error ?? recent.error ?? null;
+  const retryRails = () => {
+    if (popular.error) popular.refresh();
+    if (deals.error) deals.refresh();
+    if (recent.error) recent.refresh();
+    if (nearMe.error) nearMe.refresh();
+  };
 
   // Unread badges on the bell and the chat icon — pushed live over SignalR; the focus
   // refresh re-seeds both from REST (covers rows read while this screen was blurred).
@@ -468,7 +421,7 @@ export default function HomeScreen() {
           sub: loadError ?? t('home.loadError'),
           // The rows answer from one host, so whatever killed this one most likely killed the
           // others: Retry reloads the page rather than the row.
-          onRetry: () => setReloads((n) => n + 1),
+          onRetry: retryRails,
           retryLabel: `${t('common.retry')}: ${rowTitle}`,
         })
       : emptyRow({ icon, title, sub });
