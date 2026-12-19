@@ -433,10 +433,11 @@ export async function apiFetch(url: string, init?: RequestInit): Promise<Respons
 }
 
 /**
- * A token older than this that gets a 401 is renewed once and the request retried: its permissions
- * may be behind the server's (an application approved, or a new command granted, since it was
- * issued). A younger one is not — the backend also answers a plain "not allowed" with 401, and a
- * renewal per refusal would spend refresh tokens for nothing.
+ * A token older than this that gets a 401 or a 403 is renewed once and the request retried: the
+ * groups it carries may be behind the server's (an application approved since it was issued). A
+ * younger one is not: the answer is a plain "not allowed", and a renewal per refusal would spend
+ * refresh tokens for nothing. The backend answers a signed-in caller who isn't allowed with 403
+ * since review 2026-12-16's T24, and did with 401 before, so both renew.
  */
 const STALE_TOKEN_AGE_MS = 60 * 1000;
 
@@ -487,7 +488,8 @@ export async function apiAuthFetch(url: string, init?: RequestInit): Promise<Res
   const token = await session.getValidAccessToken();
 
   const response = await send(token);
-  if (response.status !== 401 || session.tokenAgeMs(token) < STALE_TOKEN_AGE_MS) {
+  const refused = response.status === 401 || response.status === 403;
+  if (!refused || session.tokenAgeMs(token) < STALE_TOKEN_AGE_MS) {
     return response;
   }
 
