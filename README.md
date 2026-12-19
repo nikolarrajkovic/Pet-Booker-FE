@@ -13,7 +13,8 @@ Checks CI runs: `npx tsc --noEmit`, `npm run lint`, `npx prettier -c "**/*.{js,j
 `npm test`, and the Playwright visual suite in `visual/`.
 
 Where to read next:
-- [`CLAUDE.md`](CLAUDE.md) — architecture, conventions, every service and screen.
+- [`CLAUDE.md`](CLAUDE.md) — the rules the code relies on, each pointing to its page in
+  [`docs/reference/`](docs/reference/) (every service, screen and component is described there).
 - [`WEB_LAYOUT.md`](WEB_LAYOUT.md) — the two designs and the rules between them.
 - [`WEB_DEPLOYMENT.md`](WEB_DEPLOYMENT.md) / [`ANDROID_BUILD.md`](ANDROID_BUILD.md) — shipping it.
 - [`BACKEND_GAPS.md`](BACKEND_GAPS.md) — features the API does not back yet.
