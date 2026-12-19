@@ -200,7 +200,7 @@ const sr: TranslationDict = {
     errEmailRequired: 'Email je obavezan',
     errEmailInvalid: 'Unesite ispravnu email adresu',
     errNameRequired: 'Ovo polje je obavezno',
-    errNameInvalid: 'Ime može sadržati samo slova',
+    errNameInvalid: 'Koristite slova, sa razmakom, crticom ili apostrofom između njih',
     errPhoneRequired: 'Broj telefona je obavezan',
     errPhoneInvalid: 'Unesite ispravan broj telefona',
     errPasswordRequired: 'Lozinka je obavezna',
