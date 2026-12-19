@@ -125,6 +125,37 @@ describe('apiAuthFetch', () => {
     expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe(`Bearer ${renewed}`);
   });
 
+  // Backend review 2026-12-16, T24: a signed-in caller who isn't allowed gets 403, and what they
+  // are allowed comes from the groups in their token. A token from before an approval is still
+  // behind, so a 403 renews it the way a 401 did.
+  it('renews an old token once and retries when the server says 403', async () => {
+    mockStore.set('access', jwt(600, 'old'));
+    mockStore.set('refresh', 'r1');
+    const renewed = jwt(0, 'new');
+    mockRefreshAccessToken.mockResolvedValue({ accessToken: renewed, refreshToken: 'r2' });
+    fetchMock
+      .mockResolvedValueOnce(new Response('', { status: 403 }))
+      .mockResolvedValueOnce(new Response('{}', { status: 200 }));
+
+    const response = await apiAuthFetch('http://api.test/api/stats/provider/overview');
+
+    expect(response.status).toBe(200);
+    expect(mockRefreshAccessToken).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[1][1].headers.Authorization).toBe(`Bearer ${renewed}`);
+  });
+
+  it('does not renew a token issued moments ago on a 403 — it is a plain refusal', async () => {
+    mockStore.set('access', jwt(5));
+    mockStore.set('refresh', 'r1');
+    fetchMock.mockResolvedValue(new Response('', { status: 403 }));
+
+    const response = await apiAuthFetch('http://api.test/api/pets/1');
+
+    expect(response.status).toBe(403);
+    expect(mockRefreshAccessToken).not.toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it('does not renew a token issued moments ago — a 401 then is a plain refusal', async () => {
     mockStore.set('access', jwt(5));
     mockStore.set('refresh', 'r1');
