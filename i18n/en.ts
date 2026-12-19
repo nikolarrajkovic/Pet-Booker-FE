@@ -205,7 +205,7 @@ const en = {
     errEmailRequired: 'Email is required',
     errEmailInvalid: 'Enter a valid email address',
     errNameRequired: 'This field is required',
-    errNameInvalid: 'Name can only contain letters',
+    errNameInvalid: 'Use letters, with spaces, hyphens or apostrophes between them',
     errPhoneRequired: 'Phone number is required',
     errPhoneInvalid: 'Enter a valid phone number',
     errPasswordRequired: 'Password is required',

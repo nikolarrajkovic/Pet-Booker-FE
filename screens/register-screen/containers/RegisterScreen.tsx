@@ -26,6 +26,7 @@ import { showAlert } from '../../../services/alert';
 import { DEFAULT_LOCATION } from '../../../hooks/useLocation';
 import { useFormBaseline, useUnsavedChangesGuard } from '../../../hooks/useUnsavedChangesGuard';
 import { savePendingProfile, type PendingPhoto } from '../../../services/pending-profile';
+import { validateName, validatePhone } from '../signUpRules';
 
 type RootStackParamList = {
   Login: { email?: string } | undefined;
@@ -51,22 +52,6 @@ function validateUsername(v: string) {
 function validateEmail(v: string) {
   if (!v.trim()) return 'register.errEmailRequired';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())) return 'register.errEmailInvalid';
-  return '';
-}
-
-function validateName(v: string) {
-  if (!v.trim()) return 'register.errNameRequired';
-  if (!/^[A-Za-zČĆŽŠĐčćžšđ-]{2,50}$/.test(v.trim())) return 'register.errNameInvalid';
-  return '';
-}
-
-function validatePhone(v: string) {
-  if (!v.trim()) return 'register.errPhoneRequired';
-  // Country-agnostic: a "+" dial code followed by 6–14 national digits
-  // (spaces allowed). The dial code + flag come from the PhoneInput picker.
-  const digits = v.replace(/[^\d]/g, '');
-  if (!v.trim().startsWith('+') || digits.length < 8 || digits.length > 15)
-    return 'register.errPhoneInvalid';
   return '';
 }
 

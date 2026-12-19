@@ -200,7 +200,7 @@ const ru: TranslationDict = {
     errEmailRequired: 'Email обязателен',
     errEmailInvalid: 'Введите корректный email-адрес',
     errNameRequired: 'Это поле обязательно',
-    errNameInvalid: 'Имя может содержать только буквы',
+    errNameInvalid: 'Используйте буквы; между ними можно ставить пробел, дефис или апостроф',
     errPhoneRequired: 'Номер телефона обязателен',
     errPhoneInvalid: 'Введите корректный номер телефона',
     errPasswordRequired: 'Пароль обязателен',
