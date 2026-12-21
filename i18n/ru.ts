@@ -727,6 +727,8 @@ const ru: TranslationDict = {
   reviewBooking: {
     cardOnly: 'Дебетовая или кредитная карта',
     cashOnly: 'Эта бронь оплачивается наличными.',
+    paidByCardFor: '{service}: оплата картой в приложении',
+    paidInCashFor: '{service}: оплата наличными на месте',
     depositDue: 'Депозит, после подтверждения исполнителем',
     restAfter: 'Остаток, после услуги',
     nServices: 'услуг: {count}',
