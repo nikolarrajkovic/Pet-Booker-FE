@@ -215,6 +215,13 @@ export const NotificationType = {
    * report, by push and e-mail. Its data carries the count. Opens the reports queue.
    */
   ContentReportOverdue: 74,
+  /**
+   * A booking was called off because the one it was linked to in the same checkout was declined or
+   * not answered (2026-12-21). To the customer (naming that booking) and to the partner (ForProvider,
+   * never naming it). In-app and push.
+   */
+  LinkedBookingCalledOff: 75,
+  LinkedBookingCalledOffForProvider: 76,
 } as const;
 
 /**

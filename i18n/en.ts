@@ -746,6 +746,9 @@ const en = {
     cashOnly: 'This booking is paid in cash.',
     paidByCardFor: '{service}: paid by card in the app',
     paidInCashFor: '{service}: paid in cash at the service',
+    linkTitle: 'Go ahead only with',
+    linkHelp:
+      'If a ticked booking is declined or not answered, this one is called off and refunded. Tick nothing to book it on its own.',
     depositDue: 'Deposit, once the provider confirms',
     restAfter: 'The rest, after the service',
     nServices: '{count} services',
@@ -868,6 +871,16 @@ const en = {
     reviewDeclined: 'Not published.',
     reviewDeclinedReason: 'Not published: {reason}',
     historyProviderNoShow: "Reported: the provider didn't come",
+    historyCalledOffLinked: 'Called off: a linked booking was declined or not answered',
+    calledOffLinkedNotice:
+      'Called off because a booking it went with was declined or not answered. Anything you paid is refunded.',
+    calledOffLinkedNoticeProvider:
+      "Called off: it depended on another of the customer's bookings, which was declined or not answered.",
+    conditionalNote:
+      'Goes ahead only with {bookings}. If one of those is declined or not answered, this booking is called off and refunded.',
+    conditionalNoteProvider:
+      "This request goes with another of the customer's bookings. If that one is declined or not answered, it is called off.",
+    anotherBooking: 'another booking',
     providerNoShowBadge: "Provider didn't come",
     providerNoShowNotice:
       "You reported that the provider didn't come. Anything you paid goes back to you.",
@@ -3727,6 +3740,8 @@ const en = {
       6: 'Declined',
       7: 'Cancelled',
       8: 'No-show',
+      9: 'Provider no-show',
+      10: 'Called off (linked booking)',
     },
     paymentType: {
       0: 'Cash',

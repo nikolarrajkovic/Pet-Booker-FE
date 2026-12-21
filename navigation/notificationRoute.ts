@@ -117,6 +117,7 @@ export function routeForPayload(
     // Both are things they act on from the hub, so it sits behind the booking.
     case NotificationType.BookingUpdated:
     case NotificationType.BookingCancelled:
+    case NotificationType.LinkedBookingCalledOffForProvider:
       return [PARTNER_TAB, ...bookingRoute(p.bookingId)];
 
     // A review landed on their profile — the service page is where it is now visible.

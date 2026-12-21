@@ -157,6 +157,12 @@ Detail: [`docs/reference/design.md`](docs/reference/design.md).
   currency and treats an undeclared write as RSD, so saving a form prefilled in euros rescaled it.
 - Typed amounts are read only by `parseAmount` (`services/amount.ts`), never `parseFloat`.
 - Payments are mocked; the customer pays on Booking Details once the partner confirms.
+- **A checkout can combine services from different partners** (owner's decisions, 2026-12-21):
+  each booking pays its own service's way (`screens/review-booking-screen/paymentPlan.ts`), and a
+  later service can go ahead only with earlier appointments (`checkoutLinks.ts`, the "Go ahead only
+  with" ticks at Review): if a ticked one is declined or not answered, the server calls this one off
+  with a full refund. Only a checkout with links goes to `POST /api/bookings/checkout`; the rest
+  stays on `/bookings/batch`.
 
 Detail: [`docs/reference/conventions.md`](docs/reference/conventions.md) ("Money & Currency").
 
