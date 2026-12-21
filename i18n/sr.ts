@@ -727,6 +727,9 @@ const sr: TranslationDict = {
     cashOnly: 'Ova rezervacija se plaća gotovinom.',
     paidByCardFor: '{service}: plaćanje karticom u aplikaciji',
     paidInCashFor: '{service}: plaćanje gotovinom na usluzi',
+    linkTitle: 'Samo zajedno sa',
+    linkHelp:
+      'Ako označena rezervacija ne bude prihvaćena ili ne dobije odgovor, ova se otkazuje i novac se vraća. Ne označite ništa da biste je rezervisali samostalno.',
     depositDue: 'Depozit, kada pružalac potvrdi',
     restAfter: 'Ostatak, nakon usluge',
     nServices: 'usluge: {count}',
@@ -845,6 +848,17 @@ const sr: TranslationDict = {
     reviewDeclined: 'Nije objavljena.',
     reviewDeclinedReason: 'Nije objavljena: {reason}',
     historyProviderNoShow: 'Prijavljeno: pružalac nije došao',
+    historyCalledOffLinked:
+      'Otkazano: povezana rezervacija nije prihvaćena ili nije dobila odgovor',
+    calledOffLinkedNotice:
+      'Otkazano jer rezervacija s kojom je povezana nije prihvaćena ili nije dobila odgovor. Sve što ste platili biće vraćeno.',
+    calledOffLinkedNoticeProvider:
+      'Otkazano: zavisila je od druge rezervacije klijenta, koja nije prihvaćena ili nije dobila odgovor.',
+    conditionalNote:
+      'Ide samo zajedno sa: {bookings}. Ako neka od njih ne bude prihvaćena ili ne dobije odgovor, ova rezervacija se otkazuje i novac se vraća.',
+    conditionalNoteProvider:
+      'Ovaj zahtev ide zajedno sa drugom rezervacijom klijenta. Ako ona ne bude prihvaćena ili ne dobije odgovor, ovaj se otkazuje.',
+    anotherBooking: 'druga rezervacija',
     providerNoShowBadge: 'Pružalac nije došao',
     providerNoShowNotice: 'Prijavili ste da pružalac nije došao. Sve što ste platili vraća vam se.',
     providerNoShowNoticeProvider:
@@ -3712,6 +3726,8 @@ const sr: TranslationDict = {
       6: 'Odbijeno',
       7: 'Otkazano',
       8: 'Nedolazak',
+      9: 'Pružalac nije došao',
+      10: 'Otkazano (povezana rezervacija)',
     },
     paymentType: {
       0: 'Gotovina',

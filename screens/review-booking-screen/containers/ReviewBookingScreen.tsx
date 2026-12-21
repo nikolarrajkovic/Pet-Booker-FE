@@ -1,6 +1,8 @@
 import { quoteTotal } from '../../../services/booking-quote';
 import { requoteStep } from '../requote';
 import { paymentChoice, wayFor, type PayWay } from '../paymentPlan';
+import { checkoutLinks, earlierAppointments } from '../checkoutLinks';
+import LinkChoice from '../components/LinkChoice';
 import React, { useState } from 'react';
 import {
   ScrollView,
@@ -175,6 +177,25 @@ export default function ReviewBookingScreen() {
     (sec) => wayOf(sec) === 'online' && serviceAsksDeposit(sec.service)
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Services that go ahead only with earlier appointments, by section (checkoutLinks.ts, 2026-12-21).
+  const [tiedTo, setTiedTo] = useState<Record<number, string[]>>({});
+  const toggleTie = (section: number, key: string) =>
+    setTiedTo((cur) => {
+      const now = cur[section] ?? [];
+      return {
+        ...cur,
+        [section]: now.includes(key) ? now.filter((k) => k !== key) : [...now, key],
+      };
+    });
+  // "Pet taxi · Mon, Dec 28 · 09:00": an earlier appointment as the choice names it.
+  const appointmentLabel = (key: string) => {
+    const [s, a] = key.split(':').map(Number);
+    const apt = sections[s]?.appointments[a];
+    if (!apt) return key;
+    const start = parseBookingDate(apt.bookingFrom);
+    const time = `${String(start.getHours()).padStart(2, '0')}:${String(start.getMinutes()).padStart(2, '0')}`;
+    return `${sections[s].service.name ?? t('reviewBooking.yourService')} · ${formatFullDate(start)} · ${time}`;
+  };
   // The total the server quoted at Confirm when it differed from the one shown; the next Confirm
   // books at it (requote.ts).
   const [repricedTotal, setRepricedTotal] = useState<number | null>(null);
@@ -253,7 +274,7 @@ export default function ReviewBookingScreen() {
       // lead time missed) none is kept. They used to be created one by one, so a failure on the
       // second left the first booked while this screen said "booking failed", and retrying
       // booked the first one again.
-      await createBookings(inputs);
+      await createBookings(inputs, checkoutLinks(sections, tiedTo));
 
       // Booked: what was waiting in the cart is done with.
       cart.clear();
@@ -499,6 +520,16 @@ export default function ReviewBookingScreen() {
                   </View>
                 );
               })}
+              {sectionIndex > 0 ? (
+                <LinkChoice
+                  options={earlierAppointments(sections, sectionIndex).map((key) => ({
+                    key,
+                    label: appointmentLabel(key),
+                  }))}
+                  selected={tiedTo[sectionIndex] ?? []}
+                  onToggle={(key) => toggleTie(sectionIndex, key)}
+                />
+              ) : null}
             </View>
           </View>
         );

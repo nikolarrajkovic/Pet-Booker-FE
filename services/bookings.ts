@@ -50,6 +50,11 @@ export const BookingStatusType = {
   CustomerNoShow: 8,
   /** The customer reported that the provider never came; everything paid went back. */
   ProviderNoShow: 9,
+  /**
+   * Called off by the system because the booking it was linked to in the same checkout was
+   * declined or not answered; everything paid went back (2026-12-21).
+   */
+  CalledOffLinkedBooking: 10,
 } as const;
 
 /** BookingActor: who asked for a new time (TimeProposal.proposedBy). */
@@ -240,6 +245,13 @@ export type BookingDto = {
    * (which confirms the booking) or decline (which withdraws the request). Null when none waits.
    */
   priceProposal?: BookingPriceProposal | null;
+  /**
+   * Goes ahead only with another of the customer's bookings from the same checkout: if that one is
+   * declined or not answered, this one is called off with a full refund. Everyone sees this.
+   */
+  isConditional?: boolean;
+  /** Which bookings it goes with: the customer's and admins' only (a partner never learns which). */
+  dependsOn?: BookingLinkDto[] | null;
   /** A new start one side asked for, waiting for the other; the booking keeps its length. */
   timeProposal?: BookingTimeProposal | null;
   createdAt?: string;
@@ -799,18 +811,39 @@ export async function createBooking(input: CreateBookingInput): Promise<BookingD
 /** The most appointments one checkout may hold — the server's CreateBookingsBatchCommandValidator. */
 export const MAX_BATCH_APPOINTMENTS = 60;
 
+/** One of the customer's bookings a booking goes ahead only with. */
+export type BookingLinkDto = {
+  bookingId: number;
+  serviceName?: string | null;
+  bookingFrom: string;
+};
+
+/** Appointment `booking` goes ahead only with appointment `dependsOn`, by position in the checkout. */
+export type CheckoutLink = { booking: number; dependsOn: number };
+
 /**
- * Several appointments in one checkout, created all or nothing (`POST /api/bookings/batch`). If any
- * one is refused — a slot just taken, a lead time missed — none is kept, so a retry cannot
- * double-book the ones that had succeeded. A 422 names the failing appointment as `Bookings[i]`.
+ * Several appointments in one checkout, created all or nothing. If any one is refused — a slot just
+ * taken, a lead time missed — none is kept, so a retry cannot double-book the ones that had
+ * succeeded. A 422 names the failing appointment as `Bookings[i]`.
+ *
+ * With links (an appointment that goes ahead only with an earlier one, 2026-12-21) it goes to
+ * `POST /api/bookings/checkout`; without, to `POST /api/bookings/batch` as before, so a checkout
+ * with nothing linked keeps working against a server that doesn't know the new route yet.
  */
-export async function createBookings(inputs: CreateBookingInput[]): Promise<BookingDto[]> {
-  const created = await apiJson<BookingDto[]>('/api/bookings/batch', {
-    method: 'POST',
-    body: inputs.map(bookingCreateBody),
-    fallback: 'Failed to create booking.',
-    context: 'createBookings',
-  });
+export async function createBookings(
+  inputs: CreateBookingInput[],
+  links: CheckoutLink[] = []
+): Promise<BookingDto[]> {
+  const bookings = inputs.map(bookingCreateBody);
+  const created = await apiJson<BookingDto[]>(
+    links.length > 0 ? '/api/bookings/checkout' : '/api/bookings/batch',
+    {
+      method: 'POST',
+      body: links.length > 0 ? { bookings, links } : bookings,
+      fallback: 'Failed to create booking.',
+      context: 'createBookings',
+    }
+  );
   return created.map(withResolvedAddresses);
 }
 

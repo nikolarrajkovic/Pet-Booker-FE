@@ -70,6 +70,7 @@ const HISTORY_KEY: Record<number, string> = {
   [BookingStatusType.CancelledByUser]: 'bookingDetails.historyCancelled',
   [BookingStatusType.CustomerNoShow]: 'bookingDetails.historyNoShow',
   [BookingStatusType.ProviderNoShow]: 'bookingDetails.historyProviderNoShow',
+  [BookingStatusType.CalledOffLinkedBooking]: 'bookingDetails.historyCalledOffLinked',
 };
 
 /** A real instant (a status change), in the reader's own time: "18 Nov 2026, 14:05". */
@@ -142,6 +143,14 @@ export default function BookingDetailsScreen() {
   const reviewStatus = dto?.review?.approvalStatus ?? null;
   const isNoShow = dto?.currentStatus === BookingStatusType.CustomerNoShow;
   const isProviderNoShow = dto?.currentStatus === BookingStatusType.ProviderNoShow;
+  // Linked in its checkout to another of the customer's bookings (2026-12-21): called off when
+  // that one was declined or not answered, or still waiting on it.
+  const isCalledOffLinked = dto?.currentStatus === BookingStatusType.CalledOffLinkedBooking;
+  const showsConditional =
+    !!dto?.isConditional &&
+    (dto.currentStatus === BookingStatusType.ServiceRequestedByUser ||
+      dto.currentStatus === BookingStatusType.ServiceConfirmedByProvider ||
+      dto.currentStatus === BookingStatusType.PrePayment);
   const isCompleted = vm?.statusLabel === 'completed';
   // The partner opens this screen too (accepting a group request lands here), and every action
   // on it is the customer's: a partner was offered "Cancel booking", which the API refuses them,
@@ -455,6 +464,39 @@ export default function BookingDetailsScreen() {
                 {isCustomer
                   ? t('bookingDetails.providerNoShowNotice')
                   : t('bookingDetails.providerNoShowNoticeProvider')}
+              </Text>
+            </View>
+          </View>
+        ) : null}
+
+        {isCalledOffLinked || showsConditional ? (
+          <View className={`mt-4 ${gutter.px}`}>
+            <View
+              className={`flex-row items-start rounded-xl px-4 py-3 ${isDarkMode ? 'bg-[#243447]' : 'bg-gray-100'}`}>
+              <Ionicons
+                name="link-outline"
+                size={18}
+                color={isDarkMode ? '#9CA3AF' : '#6B7280'}
+                style={{ marginTop: 1 }}
+              />
+              <Text
+                className={`ml-2 flex-1 text-sm ${isDarkMode ? 'text-gray-300' : 'text-gray-700'}`}>
+                {isCalledOffLinked
+                  ? t(
+                      isCustomer
+                        ? 'bookingDetails.calledOffLinkedNotice'
+                        : 'bookingDetails.calledOffLinkedNoticeProvider'
+                    )
+                  : isCustomer && dto?.dependsOn?.length
+                    ? t('bookingDetails.conditionalNote', {
+                        bookings: dto.dependsOn
+                          .map(
+                            (d) =>
+                              `${d.serviceName ?? t('bookingDetails.anotherBooking')} (${formatShortDate(parseBookingDate(d.bookingFrom))})`
+                          )
+                          .join(', '),
+                      })
+                    : t('bookingDetails.conditionalNoteProvider')}
               </Text>
             </View>
           </View>

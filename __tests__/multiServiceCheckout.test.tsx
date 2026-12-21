@@ -9,10 +9,12 @@ import { withProviders } from './test-utils';
  * all-or-nothing batch, each with its own provider and the customer's note.
  */
 
-const mockCreateBookings = jest.fn(async (_inputs: unknown[]) => [] as unknown[]);
+const mockCreateBookings = jest.fn(
+  async (_inputs: unknown[], _links?: unknown[]) => [] as unknown[]
+);
 jest.mock('../services/bookings', () => ({
   ...jest.requireActual('../services/bookings'),
-  createBookings: (inputs: unknown[]) => mockCreateBookings(inputs),
+  createBookings: (inputs: unknown[], links?: unknown[]) => mockCreateBookings(inputs, links),
 }));
 
 // Confirm prices the bookings again first (requote.ts): by default at the totals shown.
@@ -240,5 +242,39 @@ describe('Review with services that take different ways of paying', () => {
       [7, PaymentType.Cash],
       [8, PaymentType.Card],
     ]);
+  });
+});
+
+// Linked bookings (the owner's decision, 2026-12-21): a later service can go ahead only with an
+// earlier appointment. Nothing ticked sends no links, so every booking stands on its own.
+describe('Review with a service that goes ahead only with another', () => {
+  beforeEach(() => {
+    mockCreateBookings.mockClear();
+    mockParams = {
+      sections: [
+        { service: walk, appointments: [appointment(1, walk, 900)] },
+        { service: groom, appointments: [appointment(2, groom, 3000)] },
+      ],
+    };
+  });
+
+  it('sends no links when nothing is ticked', async () => {
+    render(withProviders(<ReviewBookingScreen />));
+    fireEvent.press(await screen.findByText('Confirm Booking'));
+    await waitFor(() => expect(mockCreateBookings).toHaveBeenCalledTimes(1));
+    expect(mockCreateBookings.mock.calls[0][1]).toEqual([]);
+  });
+
+  it('ties the second service to the first when its box is ticked', async () => {
+    render(withProviders(<ReviewBookingScreen />));
+    // Offered under the second service only: the first has nothing above it.
+    expect(await screen.findByText('Go ahead only with')).toBeTruthy();
+    const boxes = screen.getAllByRole('checkbox');
+    expect(boxes).toHaveLength(1);
+
+    fireEvent.press(boxes[0]);
+    fireEvent.press(screen.getByText('Confirm Booking'));
+    await waitFor(() => expect(mockCreateBookings).toHaveBeenCalledTimes(1));
+    expect(mockCreateBookings.mock.calls[0][1]).toEqual([{ booking: 1, dependsOn: 0 }]);
   });
 });
