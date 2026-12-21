@@ -1,5 +1,6 @@
 import { quoteTotal } from '../../../services/booking-quote';
 import { requoteStep } from '../requote';
+import { paymentChoice, wayFor, type PayWay } from '../paymentPlan';
 import React, { useState } from 'react';
 import {
   ScrollView,
@@ -159,19 +160,20 @@ export default function ReviewBookingScreen() {
     borderColor,
     linkText,
   } = useThemeColors();
-  // The ways every service in the checkout takes (AcceptedPayments flags: 1 card, 2 cash); a
-  // service that declares none takes both (app review 2026-11-13, finding 22).
-  const takes = (flag: number) =>
-    sections.every((sec) => ((sec.service.details?.acceptedPayments || 3) & flag) !== 0);
-  const allowCard = takes(1);
-  const allowCash = takes(2);
-  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState(
-    allowCard || !allowCash ? 'online' : 'cash'
+  // Each booking pays its own service's way; the choice applies to the services that take both
+  // (paymentPlan.ts; the owner's decision, 2026-12-21).
+  const choice = paymentChoice(sections.map((sec) => sec.service));
+  const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<PayWay>(
+    choice.card || !choice.cash ? 'online' : 'cash'
   );
+  const wayOf = (sec: CheckoutSection) => wayFor(sec.service, selectedPaymentMethod);
   // What the customer is signing up to: a cash booking is settled in person; a card booking with
   // a deposit can't start until it is paid, and cancelling after paying it keeps it (G3, G5).
-  const payingCash = selectedPaymentMethod === 'cash';
-  const asksDeposit = !payingCash && sections.some((sec) => serviceAsksDeposit(sec.service));
+  const anyCard = sections.some((sec) => wayOf(sec) === 'online');
+  const anyCash = sections.some((sec) => wayOf(sec) === 'cash');
+  const asksDeposit = sections.some(
+    (sec) => wayOf(sec) === 'online' && serviceAsksDeposit(sec.service)
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   // The total the server quoted at Confirm when it differed from the one shown; the next Confirm
   // books at it (requote.ts).
@@ -182,13 +184,13 @@ export default function ReviewBookingScreen() {
   const appointmentCount = sections.reduce((n, sec) => n + sec.appointments.length, 0);
   // What the deposits come to: each appointment is its own booking with its own deposit. The
   // screen said a deposit would be needed and never how much.
-  const depositTotal = payingCash
-    ? 0
-    : sections.reduce(
-        (sum, sec) =>
-          sum + sec.appointments.reduce((s, a) => s + serviceDeposit(sec.service, a.total), 0),
-        0
-      );
+  const depositTotal = sections.reduce(
+    (sum, sec) =>
+      wayOf(sec) === 'cash'
+        ? sum
+        : sum + sec.appointments.reduce((s, a) => s + serviceDeposit(sec.service, a.total), 0),
+    0
+  );
 
   const handleConfirm = async () => {
     if (!currentUser?.id) {
@@ -197,14 +199,17 @@ export default function ReviewBookingScreen() {
     }
     setIsSubmitting(true);
     try {
-      const isCash = selectedPaymentMethod === 'cash';
-      const paymentMethodId = await ensurePaymentMethodId(
-        currentUser.id,
-        isCash ? PaymentType.Cash : PaymentType.Card
-      );
+      // One payment method row per way the checkout uses.
+      const methodFor: Record<PayWay, number> = {
+        online: anyCard ? await ensurePaymentMethodId(currentUser.id, PaymentType.Card) : 0,
+        cash: anyCash ? await ensurePaymentMethodId(currentUser.id, PaymentType.Cash) : 0,
+      };
 
-      const inputs = sections.flatMap(({ service, appointments }) =>
-        appointments.map((apt) => ({
+      const inputs = sections.flatMap((section) => {
+        const { service, appointments } = section;
+        const isCash = wayOf(section) === 'cash';
+        const paymentMethodId = methodFor[wayOf(section)];
+        return appointments.map((apt) => ({
           userId: currentUser.id,
           serviceProviderId: service.serviceProviderId,
           serviceId: apt.service.id,
@@ -227,8 +232,8 @@ export default function ReviewBookingScreen() {
           // client-supplied one would override the measurement that sets the price.
           additionalServiceIds: apt.addonIds,
           note: apt.note,
-        }))
-      );
+        }));
+      });
 
       // Priced again now: the shown total came from the form's quote, and the server books at its
       // own price at this moment. A different total is shown and needs another Confirm.
@@ -507,15 +512,21 @@ export default function ReviewBookingScreen() {
         subtextColor={subtextColor}
         borderColor={borderColor}
         selectedMethod={selectedPaymentMethod}
-        onSelectMethod={setSelectedPaymentMethod}
-        allowCard={allowCard}
-        allowCash={allowCash}
+        onSelectMethod={(way) => setSelectedPaymentMethod(way as PayWay)}
+        allowCard={choice.card}
+        allowCash={choice.cash}
+        fixed={choice.fixed}
       />
       {/* Choosing "online" charges nothing here; the pay sheet is on the booking, once the
         provider has confirmed. Without this the next screen's "sent to the provider" read
         as if a payment had gone missing. */}
       <Text className={`${gutter.px} -mt-2 pb-4 text-xs ${subtextColor}`}>
-        {payingCash ? t('reviewBooking.cashNote') : t('reviewBooking.payLaterNote')}
+        {[
+          anyCard ? t('reviewBooking.payLaterNote') : '',
+          anyCash ? t('reviewBooking.cashNote') : '',
+        ]
+          .filter(Boolean)
+          .join(' ')}
         {asksDeposit ? ` ${t('reviewBooking.depositNote')}` : ''}
       </Text>
 
@@ -546,7 +557,8 @@ export default function ReviewBookingScreen() {
         </Text>
         {[
           t('reviewBooking.nextStep1'),
-          payingCash ? t('reviewBooking.nextStep2Cash') : t('reviewBooking.nextStep2Card'),
+          ...(anyCard ? [t('reviewBooking.nextStep2Card')] : []),
+          ...(anyCash ? [t('reviewBooking.nextStep2Cash')] : []),
           t('reviewBooking.nextStep3'),
         ].map((step, i) => (
           <View key={i} className="mb-3 flex-row items-start">

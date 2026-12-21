@@ -744,6 +744,8 @@ const en = {
   reviewBooking: {
     cardOnly: 'Debit or credit card',
     cashOnly: 'This booking is paid in cash.',
+    paidByCardFor: '{service}: paid by card in the app',
+    paidInCashFor: '{service}: paid in cash at the service',
     depositDue: 'Deposit, once the provider confirms',
     restAfter: 'The rest, after the service',
     nServices: '{count} services',

@@ -725,6 +725,8 @@ const sr: TranslationDict = {
   reviewBooking: {
     cardOnly: 'Debitna ili kreditna kartica',
     cashOnly: 'Ova rezervacija se plaća gotovinom.',
+    paidByCardFor: '{service}: plaćanje karticom u aplikaciji',
+    paidInCashFor: '{service}: plaćanje gotovinom na usluzi',
     depositDue: 'Depozit, kada pružalac potvrdi',
     restAfter: 'Ostatak, nakon usluge',
     nServices: 'usluge: {count}',

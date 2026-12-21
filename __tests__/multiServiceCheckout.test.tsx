@@ -85,6 +85,7 @@ jest.mock('@react-navigation/native', () => ({
 
 import { BookingCartProvider, useBookingCart } from '../context/BookingCartContext';
 import ReviewBookingScreen from '../screens/review-booking-screen/containers/ReviewBookingScreen';
+import { PaymentType } from '../services/bookings';
 
 afterEach(() => {
   jest.clearAllMocks();
@@ -182,5 +183,62 @@ describe('Review with several services', () => {
     mockQuoteTotal.mockImplementation(async (inputs: { totalPrice?: number }[]) =>
       inputs.reduce((sum, i) => sum + (i.totalPrice ?? 0), 0)
     );
+  });
+});
+
+// Each service says which ways of paying it takes (app review 2026-11-13, finding 22), and one
+// checkout can hold services from different partners. The checkout offered only the ways EVERY
+// service takes, so a card-only taxi with a cash-only groomer offered nothing, sent Card for both,
+// and the server refused the whole batch. Each booking now pays its own service's way (the
+// owner's decision, 2026-12-21).
+describe('Review with services that take different ways of paying', () => {
+  const ways = (service: object, acceptedPayments: number) => ({
+    ...service,
+    details: { acceptedPayments },
+  });
+  const sentWays = () =>
+    (mockCreateBookings.mock.calls.at(-1)![0] as { serviceId: number; paymentType: number }[]).map(
+      (b) => [b.serviceId, b.paymentType]
+    );
+
+  beforeEach(() => mockCreateBookings.mockClear());
+
+  it('books a card-only service by card and a cash-only one in cash', async () => {
+    mockParams = {
+      sections: [
+        { service: ways(walk, 1), appointments: [appointment(1, walk, 900)] },
+        { service: ways(groom, 2), appointments: [appointment(2, groom, 3000)] },
+      ],
+    };
+    render(withProviders(<ReviewBookingScreen />));
+    // Nothing to choose: each says how it is paid.
+    expect(await screen.findByText('City Walk: paid by card in the app')).toBeTruthy();
+    expect(screen.getByText('Full Groom: paid in cash at the service')).toBeTruthy();
+
+    fireEvent.press(screen.getByText('Confirm Booking'));
+    await waitFor(() => expect(mockCreateBookings).toHaveBeenCalledTimes(1));
+    expect(sentWays()).toEqual([
+      [7, PaymentType.Card],
+      [8, PaymentType.Cash],
+    ]);
+  });
+
+  it("applies the customer's choice to a service that takes both, and keeps a fixed one", async () => {
+    mockParams = {
+      sections: [
+        { service: ways(walk, 3), appointments: [appointment(1, walk, 900)] },
+        { service: ways(groom, 1), appointments: [appointment(2, groom, 3000)] },
+      ],
+    };
+    render(withProviders(<ReviewBookingScreen />));
+    expect(await screen.findByText('Full Groom: paid by card in the app')).toBeTruthy();
+
+    fireEvent.press(screen.getByText('Pay with Cash'));
+    fireEvent.press(screen.getByText('Confirm Booking'));
+    await waitFor(() => expect(mockCreateBookings).toHaveBeenCalledTimes(1));
+    expect(sentWays()).toEqual([
+      [7, PaymentType.Cash],
+      [8, PaymentType.Card],
+    ]);
   });
 });

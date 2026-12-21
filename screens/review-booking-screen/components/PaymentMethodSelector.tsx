@@ -11,9 +11,11 @@ interface PaymentMethodSelectorProps {
   borderColor: string;
   selectedMethod: string;
   onSelectMethod: (method: string) => void;
-  /** The ways every service in the checkout takes (app review 2026-11-13, finding 22). */
+  /** The ways to choose from (app review 2026-11-13, finding 22; paymentPlan.ts). */
   allowCard?: boolean;
   allowCash?: boolean;
+  /** Services paid their one way whatever is chosen, named under the choice. */
+  fixed?: { name: string; way: 'online' | 'cash' }[];
 }
 
 export default function PaymentMethodSelector({
@@ -25,6 +27,7 @@ export default function PaymentMethodSelector({
   onSelectMethod,
   allowCard = true,
   allowCash = true,
+  fixed = [],
 }: PaymentMethodSelectorProps) {
   const gutter = usePageGutter();
   const { t } = useLocale();
@@ -75,11 +78,20 @@ export default function PaymentMethodSelector({
           </View>
         </TouchableOpacity>
       ) : null}
-      {!allowCard || !allowCash ? (
+      {allowCard !== allowCash ? (
         <Text className={`mt-1 text-xs ${subtextColor}`}>
           {allowCard ? t('reviewBooking.cardOnly') : t('reviewBooking.cashOnly')}
         </Text>
       ) : null}
+      {fixed.map((f) => (
+        <Text
+          key={f.name}
+          className={`mt-1 ${allowCard || allowCash ? 'text-xs' : 'text-sm'} ${subtextColor}`}>
+          {t(f.way === 'online' ? 'reviewBooking.paidByCardFor' : 'reviewBooking.paidInCashFor', {
+            service: f.name,
+          })}
+        </Text>
+      ))}
     </View>
   );
 }
